@@ -82,6 +82,13 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Bust the runtime apt security-upgrade layer every build so freshly
+          # published Debian OS-package fixes (zlib1g, linux-pam, …) actually reach
+          # the shipped image instead of being replayed from the GHA layer cache.
+          # Scoped to the runtime stage, so the cached builder/cargo layers are
+          # unaffected. See the APT_REFRESH ARG in the Dockerfile runtime stage.
+          build-args: |
+            APT_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           # BuildKit-generated SLSA provenance (mode=max = full build metadata) + SBOM,

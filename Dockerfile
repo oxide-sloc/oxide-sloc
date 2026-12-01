@@ -96,10 +96,20 @@ FROM ${RUNTIME_IMAGE}
 # Opt in with `--build-arg INSTALL_CHROMIUM=1` for high-fidelity PDF rendering.
 # For a fully air-gapped Docker host, build this layer from a pre-populated apt mirror.
 ARG INSTALL_CHROMIUM=0
+# Cache-busting token for the runtime security-upgrade layer below. The GHA build
+# cache (type=gha, mode=max) otherwise pins this layer's result indefinitely, so a
+# freshly published Debian security fix (e.g. the zlib1g gz_vacate heap overflow)
+# never reaches the shipped image even though `apt-get upgrade` is present — the
+# cached layer is simply replayed. The workflow passes a value that changes every
+# build (github.run_id) so this layer is re-executed and actually pulls the current
+# patch level. Scoped to the runtime stage only: the builder's packages are never
+# copied into the final image, so the expensive builder/cargo layers stay cached.
+ARG APT_REFRESH=0
 # Versions left unpinned so the patch level tracks upstream; the runtime base
 # image is digest-pinned above to keep the source reproducible.
 # hadolint ignore=DL3005,DL3008
-RUN apt-get update \
+RUN echo "apt security refresh token: ${APT_REFRESH}" \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends ca-certificates \
     && if [ "$INSTALL_CHROMIUM" = "1" ]; then \
