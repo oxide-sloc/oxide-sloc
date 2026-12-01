@@ -3227,7 +3227,7 @@ fn analyze_candidate_file(
         raw_line_categories: analysis.raw,
         effective_counts,
         status: match analysis.parse_mode {
-            ParseMode::Lexical | ParseMode::TreeSitter => FileStatus::AnalyzedExact,
+            ParseMode::Lexical => FileStatus::AnalyzedExact,
             ParseMode::LexicalBestEffort => FileStatus::AnalyzedBestEffort,
         },
         warnings,

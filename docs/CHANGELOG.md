@@ -8,6 +8,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Leaner dependency graph and smaller offline archive.** Removed the unfinished,
+  off-by-default tree-sitter adapter (`sloc-languages`) along with its optional
+  `tree-sitter`, `tree-sitter-c`, and `tree-sitter-python` dependencies, and dropped an
+  unused `tokio` dependency from `sloc-git`. The adapter was never reachable from a normal
+  build (no crate enabled the feature), yet its vendored grammar crates — including the large
+  generated C parser sources — were baked into the committed offline vendor archive. Dropping
+  them shrinks the vendor archive and `Cargo.lock` with no change to analyzer output; the
+  lexical state machine remains the sole, validated counting path. Accurate grammar-based
+  parsing can be reintroduced later as a complete feature.
+
 ---
 
 ## [1.6.32] — 2026-11-27
