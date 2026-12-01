@@ -5,9 +5,12 @@ section. Completed work ships as patch or minor releases; breaking changes targe
 
 ## Planned
 
-- **tree-sitter adapters** — Enable the scaffolded tree-sitter grammars for Python and C/C++ by
-  default in place of the hand-rolled lexical state machines, for more accurate comment / code
-  classification, especially for nested constructs and multi-line strings.
+- **tree-sitter adapters** — Add tree-sitter grammar-based parsing for Python and C/C++ in place
+  of the hand-rolled lexical state machines, for more accurate comment / code classification,
+  especially for nested constructs and multi-line strings. (The earlier scaffold was removed as
+  unfinished — it covered only C/Python, ignored the IEEE 1045-1992 counting policies, and was
+  never wired on; a reintroduction should land as a complete, validated feature across the
+  supported counting policies before being enabled by default.)
 
 - **CSV / XLSX export parity in the web UI** — CSV and 4-sheet Excel export are currently
   CLI-only; surface the same exports from the web UI.
