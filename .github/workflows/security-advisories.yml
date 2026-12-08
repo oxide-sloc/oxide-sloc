@@ -114,6 +114,12 @@ jobs:
           if [ "$FOUND" = "true" ]; then
             BODY="$(cat report.md)"$'\n\n'"${MARKER}"
             if [ -z "$EXISTING" ]; then
+              # Ensure the labels exist so `gh issue create` cannot fail on a
+              # missing label in a repo that has not defined them yet.
+              gh label create security --color d93f0b \
+                --description "Security-related issue or advisory" --force
+              gh label create dependencies --color 0366d6 \
+                --description "Pull requests that update a dependency file" --force
               gh issue create --title "$TITLE" \
                 --label security --label dependencies \
                 --assignee "$ASSIGNEE" --body "$BODY"
