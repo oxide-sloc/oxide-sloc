@@ -35,7 +35,7 @@
 # To bump by hand: docker buildx imagetools inspect registry.access.redhat.com/ubi8/ubi:8.10
 #                  (copy the top-level "Digest:" manifest-list sha256).
 ARG BUILDER_IMAGE=builder-base
-FROM registry.access.redhat.com/ubi8/ubi:8.10@sha256:a5aa7d35f420bc5cc1a6db1987d62b60c054f836cf59ea1262e1b30fb960364e AS builder-base
+FROM registry.access.redhat.com/ubi8/ubi:8.10@sha256:b02de79e6e3a700f8b0d11045ef49d5d507906af65254a72f6871567522d9ea4 AS builder-base
 FROM ${BUILDER_IMAGE} AS builder
 
 # Fail a piped RUN if any stage in the pipe fails (e.g. `echo ... | sha256sum -c`
