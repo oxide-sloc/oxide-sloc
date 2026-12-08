@@ -1100,6 +1100,10 @@ fn resolve_command(command: Option<Commands>, paths: Vec<PathBuf>) -> Commands {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Use the ring crypto provider deliberately: the aws-lc-rs default pulls in cmake +
+    // a C toolchain, which breaks the air-gapped/offline and Windows builds. PQ key
+    // exchange (the reason ring's default_provider is deprecated) is not required here.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     tracing_subscriber::fmt()
         .with_env_filter(
