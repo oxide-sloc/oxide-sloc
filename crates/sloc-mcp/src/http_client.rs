@@ -13,6 +13,10 @@ impl HttpClient {
         // (the error is intentionally ignored via `let _`).
         static CRYPTO: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         CRYPTO.get_or_init(|| {
+            // Use the ring provider deliberately: the aws-lc-rs default needs cmake + a
+            // C toolchain and breaks offline/Windows builds. PQ key exchange (the reason
+            // ring's default_provider is deprecated) is not required for this client.
+            #[allow(deprecated)]
             let _ = rustls::crypto::ring::default_provider().install_default();
         });
         Self {

@@ -12,6 +12,11 @@ use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    // Use the ring crypto provider deliberately: the aws-lc-rs default pulls in
+    // cmake + a C toolchain, which breaks the air-gapped/offline and Windows builds.
+    // Post-quantum key exchange (the reason ring's default_provider is deprecated) is
+    // not required for this localhost MCP stdio client.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     // Tracing goes to stderr — stdout is reserved for the MCP wire protocol.
     tracing_subscriber::fmt()

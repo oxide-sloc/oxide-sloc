@@ -1303,7 +1303,9 @@ mod tests {
 
     #[test]
     fn client_new_empty_username_uses_bearer() {
-        // Install TLS provider so reqwest::Client::new() doesn't panic.
+        // Install TLS provider so reqwest::Client::new() doesn't panic. Ring is used
+        // deliberately (aws-lc-rs needs cmake/C toolchain, breaks offline builds).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         let cfg = ConfluenceConfig {
             tier: ConfluenceTier::Server,
@@ -1398,6 +1400,8 @@ mod http_tests {
     use std::net::SocketAddr;
 
     fn setup_tls() {
+        // Ring provider used deliberately (aws-lc-rs needs cmake/C toolchain).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
 
