@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [1.6.33] — 2026-12-08
+
 ### Changed
 
 - **Leaner dependency graph and smaller offline archive.** Removed the unfinished,
@@ -19,6 +23,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   them shrinks the vendor archive and `Cargo.lock` with no change to analyzer output; the
   lexical state machine remains the sole, validated counting path. Accurate grammar-based
   parsing can be reintroduced later as a complete feature.
+- **Dependency refresh + offline vendor archive rebuild.** Bumped crate dependencies to their
+  latest compatible versions (including a `serde_json` bump clearing RUSTSEC-2026-0649 /
+  RUSTSEC-2026-0650) and regenerated the committed split vendor archive and checksums so the
+  air-gapped build stays current.
+
+### Security Hardening
+
+- **Docker runtime CVE remediation.** Forced the runtime apt security upgrade to bust the
+  GitHub Actions layer cache (so OS-package CVEs such as the `linux-pam` / `zlib1g` advisories
+  are actually re-applied on each build) and moved the base-image digests into real
+  `FROM …@sha256` stages so Dependabot can see and bump them.
+- **Scheduled security automation + CI apt hardening.** Added a scheduled cargo-audit advisory
+  scan and a weekly Rust toolchain auto-bump workflow, ensured the advisory issue's labels
+  exist before opening it, and hardened `apt-get` against the broken Microsoft source on the
+  `ubuntu-latest` (26.04) image so dependency and security jobs no longer flake.
 
 ---
 
