@@ -54,6 +54,55 @@ python3 ci/jenkins/discovery/tests/test_job_template_guards.py
 python3 ci/jenkins/discovery/tests/test_dispatch_event.py
 ```
 
+## Durable approved inventory (DISCOVER → DISPATCH)
+
+`DISCOVER` and `DISPATCH` generally run as **separate builds in separate
+workspaces**, so a dispatch build cannot assume the discover build's
+`inventory.json` is present. Set **`APPROVED_INVENTORY`** to a path that outlives
+a single workspace (controller-side or shared-agent storage):
+
+- `DISCOVER` writes the validated, normalized inventory there via
+  `inventory.py --persist <inventory.json> --approved-out <APPROVED_INVENTORY>`.
+  The schema is **re-validated on write**, so a malformed or secret-bearing
+  document fails `DISCOVER` loudly instead of silently becoming "approved".
+- `DISPATCH` resolves the inventory to trust in priority order:
+  `OFFLINE_INVENTORY` (air-gap transfer) → `APPROVED_INVENTORY` (durable store) →
+  the per-workspace `inventory.json` (single-workspace/demo only).
+
+Every webhook is still resolved **only** against approved inventory entries by
+immutable `repo_id` + `branch`; a clone URL or job name in the payload is never
+trusted. The offline/air-gap path is a first-class input (a transferred,
+hash-recorded inventory JSON requires no controller contact).
+
+## Managed-job parameters (least trust)
+
+The dispatcher passes **only** the SHA-pinned `SCAN_REF` to the managed job. The
+managed job stores its own trusted clone URL and credential **id** (written by
+the seed from the approved inventory) and forwards those to the central scanner.
+Neither the clone URL nor the credential id can be influenced by a webhook.
+
+## Webhook secret binding (`WEBHOOK_CREDENTIAL_ID`)
+
+`DISPATCH` binds the webhook secret from a Jenkins **Secret text** credential only
+when `WEBHOOK_CREDENTIAL_ID` is set; the secret is injected into the dispatcher's
+`WEBHOOK_SECRET` env for HMAC/token verification and never appears in `argv`.
+Leaving it **blank is a deliberate no-secret mode**: `dispatch_event.py` treats an
+empty secret as "verification disabled". Only do that on a trusted, isolated test
+controller — set it on anything reachable by untrusted senders.
+
+## Durable duplicate-delivery state (`DISPATCH_STATE_DIR`)
+
+Duplicate deliveries are collapsed by a per-`(repo_id, SHA)` marker file. Point
+`DISPATCH_STATE_DIR` at a durable directory so suppression holds **across
+independent dispatch builds**; left blank, markers live in the per-workspace
+`.discovery-state` and only suppress within one build.
+
+## Plain-Jenkins startup
+
+`Jenkinsfile.discovery` carries **no `@Library(...)` annotation** — the helpers
+are loaded by path from the checked-out workspace. The pipeline therefore starts
+on a controller with no globally-configured Shared Library.
+
 ## Security model (summary)
 
 - A generated job carries only non-secret metadata (clone URL, Jenkins

@@ -4,11 +4,12 @@
 Writes two artifacts the pipeline consumes in post{success}:
 
   <out>/build-description.txt
-      A multi-line, Unicode bar-chart description set as currentBuild.description.
-      Uses only newlines + Unicode block glyphs, so it renders identically under
-      Jenkins' Plain-text markup formatter (the default) — no HTML, no plugin,
-      no system config required. This is the guaranteed-visible upgrade over the
-      old single plain line.
+      A compact, newline-separated plain-text description set as
+      currentBuild.description. It is emoji-free and uses no HTML or block
+      glyphs, so it renders correctly under Jenkins' default "Plain text" markup
+      formatter (which converts the newlines to <br> itself). A handful of
+      "Label: value" lines read cleanly in Jenkins' proportional font without
+      relying on column alignment, any plugin, or system config.
 
   <out>/build-summary.html
       A styled HTML panel (metric table + coloured language bars + test/coverage
@@ -67,46 +68,46 @@ def _languages(data):
 
 
 def build_description(data, scan_path, tests, coverage, style):
-    """Plain-text, emoji-free description.
+    """Compact, emoji-free, newline-separated plain-text description.
 
-    Clean key/value lines only — no rule bars, no block-glyph bar chart. Jenkins
-    renders this in a proportional font, so decorative alignment never lines up
-    reliably anyway; a simple "Label: value" layout reads cleanly in any font.
+    A handful of "Label: value" lines — no rule bars, no block-glyph bar chart.
+    Jenkins renders this in a proportional font under the default Plain-text
+    markup formatter (which turns the newlines into <br>), so each line stands on
+    its own without relying on column alignment. The language breakdown is folded
+    onto a single "Languages:" line so the whole summary stays short.
     """
     t = data.get("summary_totals", {})
     tool = data.get("tool", {}) if isinstance(data.get("tool"), dict) else {}
     langs = _languages(data)
 
-    title = f"oxide-sloc  ·  {scan_path}" if scan_path else "oxide-sloc report"
-    lines = [title, ""]
+    title = f"oxide-sloc · {scan_path}" if scan_path else "oxide-sloc report"
+    lines = [title]
 
     lines.append(
-        "Totals:   "
-        f"{_fmt(t.get('code_lines', 0))} code, "
-        f"{_fmt(t.get('comment_lines', 0))} comments, "
-        f"{_fmt(t.get('blank_lines', 0))} blank, "
+        "Totals: "
+        f"{_fmt(t.get('code_lines', 0))} code | "
+        f"{_fmt(t.get('comment_lines', 0))} comments | "
+        f"{_fmt(t.get('blank_lines', 0))} blank | "
         f"{_fmt(t.get('files_analyzed', 0))} files"
     )
     if style:
-        lines.append(f"Style:    {style}")
+        lines.append(f"Style: {style}")
     quality = []
     if tests:
         quality.append(f"tests {tests}")
     if coverage not in (None, "", "N/A"):
         quality.append(f"coverage {coverage}%")
     if quality:
-        lines.append("Quality:  " + ", ".join(quality))
+        lines.append("Quality: " + " | ".join(quality))
     if tool.get("version"):
-        lines.append(f"Version:  oxide-sloc {tool['version']}")
+        lines.append(f"Version: oxide-sloc {tool['version']}")
 
     if langs:
         top = langs[:8]
-        lines.append("")
-        lines.append("Languages by code lines")
-        for name, code in top:
-            lines.append(f"  {name}: {_fmt(code)}")
+        parts = [f"{name} {_fmt(code)}" for name, code in top]
         if len(langs) > len(top):
-            lines.append(f"  ... and {len(langs) - len(top)} more")
+            parts.append(f"... {len(langs) - len(top)} more")
+        lines.append("Languages: " + " | ".join(parts))
     return "\n".join(lines)
 
 
