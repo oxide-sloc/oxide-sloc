@@ -81,6 +81,7 @@ jenkins-tests:
 	python3 ci/jenkins/tests/test-repo-url-airgap.py
 	python3 ci/jenkins/tests/test-windows-agent-dispatch.py
 	python3 ci/jenkins/tests/test-bundle-artifacts.py
+	python3 ci/jenkins/tests/test-build-summary.py
 	python3 ci/jenkins/discovery/tests/test_discover_bitbucket.py
 	python3 ci/jenkins/discovery/tests/test_discover_github.py
 	python3 ci/jenkins/discovery/tests/test_discover_gitlab.py

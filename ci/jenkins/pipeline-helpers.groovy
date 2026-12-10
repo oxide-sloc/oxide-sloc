@@ -1685,30 +1685,45 @@ def runPostSuccess() {
             }
         }
 
-        // Rich, multi-line Unicode bar-chart description + HTML summary panel.
-        // build-summary.py renders both; the .txt is set as the description
-        // (renders under the default Plain-text formatter — newlines + block
-        // glyphs, no HTML needed) and the .html feeds the badge summary box.
+        // Rich, multi-line description + HTML summary panel. build-summary.py
+        // renders both: the .txt is a compact, newline-separated plain-text
+        // description set as currentBuild.description (renders cleanly under
+        // Jenkins' default "Plain text" markup formatter, which converts the
+        // newlines to <br> itself), and the .html feeds the badge summary box.
+        //
+        // The generator is non-fatal — a failure must never flip a green build —
+        // but it is NOT silently suppressed (no `|| true`). We capture the exit
+        // code and, on failure, emit a clear console WARNING naming the command
+        // and cause so the fall back to the one-line description is diagnosable
+        // instead of mysterious.
         def richDesc = desc
         try {
+            def summaryCmd =
+                "${pyBin()} ci/jenkins/build-summary.py " +
+                "'${outDir}/result_${proj}.json' '${outDir}' " +
+                "--scan-path \"\${SLOC_SCAN_PATH}\" " +
+                "--tests \"\${SLOC_TESTS}\" " +
+                "--coverage \"\${SLOC_COV}\" " +
+                "--style \"\${SLOC_STYLE}\""
+            def rc = 0
             withEnv(["SLOC_SCAN_PATH=${scanLabel}",
                      "SLOC_TESTS=${testsStr}",
                      "SLOC_COV=${covStr}",
                      "SLOC_STYLE=${styleStr}"]) {
-                shx """
-                    ${pyBin()} ci/jenkins/build-summary.py \
-                        '${outDir}/result_${proj}.json' '${outDir}' \
-                        --scan-path "\${SLOC_SCAN_PATH}" \
-                        --tests "\${SLOC_TESTS}" \
-                        --coverage "\${SLOC_COV}" \
-                        --style "\${SLOC_STYLE}" >/dev/null || true
-                """
+                rc = shxStatus(summaryCmd)
             }
-            if (fileExists("${outDir}/build-description.txt")) {
+            if (rc != 0) {
+                echo "WARNING: build-summary.py exited ${rc}; falling back to the " +
+                     "one-line build description. Failed command:\n  ${summaryCmd}"
+            } else if (fileExists("${outDir}/build-description.txt")) {
                 richDesc = readFile(file: "${outDir}/build-description.txt")
+            } else {
+                echo "WARNING: build-summary.py exited 0 but wrote no " +
+                     "build-description.txt; using the one-line description."
             }
         } catch (Exception ex) {
-            echo "Rich build summary generation skipped: ${ex.message}"
+            echo "WARNING: rich build summary generation threw, using the one-line " +
+                 "description: ${ex.message}"
         }
 
         currentBuild.description = richDesc

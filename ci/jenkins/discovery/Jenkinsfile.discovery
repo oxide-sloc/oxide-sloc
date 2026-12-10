@@ -16,7 +16,12 @@
 // credential ids, folder name, webhook secret) is a parameter or Jenkins
 // credential -- nothing is hardcoded here.
 
-@Library('oxide-sloc-helpers@none') _   // optional; helpers are loaded by path below
+// NOTE: no `@Library(...)` annotation here on purpose.  The pipeline helpers are
+// loaded by *path* from the checked-out workspace (see the "Load helpers" stage:
+// `load 'ci/jenkins/pipeline-helpers.groovy'`), so no globally-configured Shared
+// Library is required.  A `@Library('oxide-sloc-helpers@...')` line would make the
+// controller resolve a global library at startup and fail before the first stage
+// on any controller that does not have one configured.
 
 pipeline {
     agent any
@@ -48,6 +53,15 @@ pipeline {
         booleanParam(name: 'PREFER_SSH', defaultValue: false, description: 'Prefer SSH clone URLs')
         booleanParam(name: 'DRY_RUN', defaultValue: false, description: 'Plan only; create nothing')
 
+        // Durable approved-inventory store (survives individual build workspaces).
+        // DISCOVER writes the validated, normalized inventory here; DISPATCH reads
+        // it back so a webhook build in a *different* workspace resolves only
+        // against the last approved inventory.  Blank = use the workspace copy
+        // (single-workspace / demo only).  Point at controller-side or shared-agent
+        // durable storage in production.
+        string(name: 'APPROVED_INVENTORY', defaultValue: '',
+               description: 'Durable path for the approved inventory (DISCOVER writes, DISPATCH reads)')
+
         // Bounds (fail closed when exceeded).
         string(name: 'MAX_REPOS', defaultValue: '500', description: 'Max repositories to manage')
         string(name: 'MAX_BRANCHES_PER_REPO', defaultValue: '25', description: 'Max branches per repository')
@@ -56,6 +70,21 @@ pipeline {
         text(name: 'EVENT_PAYLOAD', defaultValue: '', description: 'Raw push webhook JSON (DISPATCH)')
         string(name: 'EVENT_SIGNATURE', defaultValue: '', description: 'Signature/token header value (DISPATCH)')
         string(name: 'COOLDOWN_SECONDS', defaultValue: '120', description: 'Duplicate-delivery suppression window')
+
+        // Webhook secret credential (B.4).  A Jenkins *Secret text* credential id
+        // bound into WEBHOOK_SECRET for the dispatcher.  Blank = deliberate
+        // no-secret mode: verification is DISABLED (dispatch_event.py treats an
+        // empty secret as "accept").  Only leave it blank on a trusted, isolated
+        // test controller; set it on anything reachable by untrusted senders.
+        string(name: 'WEBHOOK_CREDENTIAL_ID', defaultValue: '',
+               description: 'Jenkins Secret-text credential id holding the webhook secret (blank = no verification)')
+
+        // Durable duplicate-delivery state (B.5).  seen_recently() marker files
+        // live here; a durable path makes duplicate suppression hold ACROSS
+        // independent DISPATCH builds (each in its own workspace).  Blank = the
+        // per-workspace .discovery-state (suppression only within one build).
+        string(name: 'DISPATCH_STATE_DIR', defaultValue: '',
+               description: 'Durable directory for duplicate-delivery markers (blank = per-workspace)')
     }
 
     options {
@@ -118,6 +147,16 @@ pipeline {
                         }
                     }
                     archiveArtifacts artifacts: env.INVENTORY_PATH, onlyIfSuccessful: true
+                    // Persist the validated, normalized inventory to the durable
+                    // approved store so a later DISPATCH build (different workspace)
+                    // can resolve webhooks against it.  inventory.py re-validates the
+                    // schema on write, so a malformed document fails DISCOVER loudly
+                    // rather than silently approving it.
+                    if (params.APPROVED_INVENTORY?.trim()) {
+                        helpers.shx("python3 ${env.DISC}/inventory.py " +
+                            "--persist ${env.INVENTORY_PATH} " +
+                            "--approved-out '${params.APPROVED_INVENTORY}'")
+                    }
                 }
             }
         }
@@ -154,24 +193,58 @@ pipeline {
                         return
                     }
                     writeFile file: 'event.json', text: params.EVENT_PAYLOAD
-                    // Verify + normalize + resolve against the approved inventory.
-                    def json = helpers.shxStdout(
-                        "WEBHOOK_SECRET=\"\$WEBHOOK_SECRET\" python3 ${env.DISC}/dispatch_event.py " +
-                        "--payload event.json --inventory ${env.INVENTORY_PATH} " +
+
+                    // Resolve which approved inventory to trust (B.2), in priority
+                    // order: an explicit air-gap transfer, then the durable approved
+                    // store, then the per-workspace copy as a last resort.
+                    def inventoryArg = env.INVENTORY_PATH
+                    if (params.OFFLINE_INVENTORY?.trim()) {
+                        inventoryArg = params.OFFLINE_INVENTORY
+                    } else if (params.APPROVED_INVENTORY?.trim()) {
+                        inventoryArg = params.APPROVED_INVENTORY
+                    }
+                    // Durable duplicate-delivery state (B.5): a configured directory
+                    // makes suppression hold across independent DISPATCH builds.
+                    def stateDir = params.DISPATCH_STATE_DIR?.trim() ?
+                        params.DISPATCH_STATE_DIR : env.STATE_DIR
+
+                    def cmd = "python3 ${env.DISC}/dispatch_event.py " +
+                        "--payload event.json --inventory '${inventoryArg}' " +
                         "--branch-policy '${params.BRANCH_POLICY}' " +
                         "--signature '${params.EVENT_SIGNATURE}' " +
-                        "--state-dir ${env.STATE_DIR} --cooldown-seconds ${params.COOLDOWN_SECONDS}").trim()
+                        "--state-dir '${stateDir}' --cooldown-seconds ${params.COOLDOWN_SECONDS}"
+
+                    // Verify + normalize + resolve against the approved inventory.
+                    // Bind the webhook secret only when a credential id is configured
+                    // (B.4).  With none, run unbound: the documented no-secret mode
+                    // for trusted controllers (dispatch_event.py accepts an empty
+                    // secret as "verification disabled").
+                    def json
+                    if (params.WEBHOOK_CREDENTIAL_ID?.trim()) {
+                        withCredentials([string(credentialsId: params.WEBHOOK_CREDENTIAL_ID,
+                                variable: 'WEBHOOK_SECRET')]) {
+                            json = helpers.shxStdout(
+                                "WEBHOOK_SECRET=\"\$WEBHOOK_SECRET\" ${cmd}").trim()
+                        }
+                    } else {
+                        echo 'WEBHOOK_CREDENTIAL_ID not set: webhook signature verification is DISABLED ' +
+                             '(trusted no-secret mode). Set it on any controller reachable by untrusted senders.'
+                        json = helpers.shxStdout(cmd).trim()
+                    }
+
                     def plan = readJSON text: json
                     if (!plan.dispatches) {
                         echo "Ignored: ${plan.ignored?.join('; ')}"
                         return
                     }
+                    // Pass ONLY the SHA-pinned SCAN_REF to the managed job (B.3).  The
+                    // managed job holds its own trusted clone URL + credential id (set
+                    // by the seed from the approved inventory) and forwards those to the
+                    // central scanner, so neither can be influenced by a webhook.
                     for (d in plan.dispatches) {
                         build job: d.job_name, wait: false, propagate: false,
                             parameters: [
-                                string(name: 'SCAN_REPO_URL', value: d.central_params.SCAN_REPO_URL),
                                 string(name: 'SCAN_REF', value: d.central_params.SCAN_REF),
-                                string(name: 'SCAN_CREDENTIALS_ID', value: d.central_params.SCAN_CREDENTIALS_ID),
                             ]
                     }
                 }

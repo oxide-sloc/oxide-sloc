@@ -221,6 +221,65 @@ def test_cooldown() -> None:
         check("cooldown <= 0 disables suppression", not dsp.seen_recently(state, "101", "a" * 40, 0))
 
 
+def test_durable_approved_inventory_cross_workspace() -> None:
+    """B.2: DISCOVER persists to a durable store; a DISPATCH build in a *separate*
+    workspace resolves webhooks against it without sharing the discover workspace."""
+    print("durable approved inventory spans separate DISCOVER/DISPATCH workspaces:")
+    with tempfile.TemporaryDirectory() as discover_ws, \
+            tempfile.TemporaryDirectory() as durable_store, \
+            tempfile.TemporaryDirectory() as dispatch_ws:
+        # --- DISCOVER build: build inventory in its workspace, persist to durable path.
+        raw_path = os.path.join(discover_ws, "inventory.json")
+        with open(raw_path, "w", encoding="utf-8") as handle:
+            handle.write(inv.dump_inventory(_inventory()))
+        approved_path = os.path.join(durable_store, "approved-inventory.json")
+        count = inv.persist_inventory(raw_path, approved_path)
+        check("persist writes all approved entries", count == 3)
+        check("durable approved file exists outside the discover workspace",
+              os.path.isfile(approved_path))
+
+        # --- DISPATCH build: a fresh workspace with NO inventory.json of its own.
+        check("dispatch workspace has no local inventory",
+              not os.path.exists(os.path.join(dispatch_ws, "inventory.json")))
+        entries = inv.load_inventory(approved_path)  # the dispatcher's --inventory arg
+        results = dsp.normalize(_fixture("bitbucket-push-main.json"))
+        trusted = next((dsp.resolve(r, entries) for r in results if dsp.resolve(r, entries)), None)
+        check("push resolves against the durable approved inventory", trusted is not None)
+        check("resolved job comes from approved inventory",
+              trusted["job_name"] == "oxide-sloc-scans/git-example-invalid/PROJ/widget/main")
+
+    # A malformed/secret-bearing inventory must fail the persist (not silently approve).
+    with tempfile.TemporaryDirectory() as store:
+        bad = os.path.join(store, "bad.json")
+        with open(bad, "w", encoding="utf-8") as handle:
+            json.dump([{"repo_id": "1", "token": "leak"}], handle)
+        failed = False
+        try:
+            inv.persist_inventory(bad, os.path.join(store, "approved.json"))
+        except inv.InventoryError:
+            failed = True
+        check("persist rejects a malformed/secret-bearing inventory", failed)
+
+
+def test_cooldown_across_independent_builds() -> None:
+    """B.5: a durable state dir makes duplicate suppression hold across independent
+    DISPATCH builds, each running in its own (separate) workspace."""
+    print("duplicate suppression holds across independent dispatcher builds:")
+    with tempfile.TemporaryDirectory() as durable_state, \
+            tempfile.TemporaryDirectory() as ws_a, \
+            tempfile.TemporaryDirectory() as ws_b:
+        # The two builds share ONLY the durable state dir, not a workspace.
+        check("build A + build B use different workspaces", ws_a != ws_b)
+        first = dsp.seen_recently(durable_state, "101", "a" * 40, 300, now=1000.0)
+        second = dsp.seen_recently(durable_state, "101", "a" * 40, 300, now=1005.0)
+        check("build A first delivery accepted", not first)
+        check("build B redelivery suppressed via durable state", second)
+        # A per-workspace state dir would NOT suppress across builds (contrast).
+        a_only = dsp.seen_recently(os.path.join(ws_a, ".s"), "101", "a" * 40, 300, now=1000.0)
+        b_only = dsp.seen_recently(os.path.join(ws_b, ".s"), "101", "a" * 40, 300, now=1005.0)
+        check("per-workspace state does not suppress across builds", not a_only and not b_only)
+
+
 def main() -> int:
     test_accept_and_sha_pin()
     test_ignored_classes()
@@ -230,6 +289,8 @@ def main() -> int:
     test_gitlab_provider()
     test_signature_verification()
     test_cooldown()
+    test_durable_approved_inventory_cross_workspace()
+    test_cooldown_across_independent_builds()
     print(f"\nPASS - {PASSED} checks")
     return 0
 

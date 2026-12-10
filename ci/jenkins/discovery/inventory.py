@@ -37,6 +37,7 @@ The schema (``REQUIRED_KEYS``) mirrors the example in the feature issue::
 from __future__ import annotations
 
 import json
+import os
 import re
 from urllib.parse import urlsplit, urlunsplit
 
@@ -278,3 +279,49 @@ def load_inventory(source) -> list[dict]:
     if not isinstance(data, list):
         raise InventoryError("inventory document must be a JSON array of entries")
     return normalize_inventory(data)
+
+
+def persist_inventory(source, dest: str) -> int:
+    """Validate ``source`` and write the normalized *approved* inventory to ``dest``.
+
+    This is the durable-approved-inventory write path.  ``dest`` is meant to be a
+    location that OUTLIVES a single Jenkins build workspace (controller-side or
+    shared-agent storage), so a later push-dispatch build — which runs in its own,
+    different workspace — can resolve webhooks against the last approved inventory
+    without sharing the discover workspace or re-contacting the SCM.
+
+    The document is re-validated on write (every entry must satisfy
+    :func:`validate_entry`), so a malformed or secret-bearing inventory fails here
+    instead of silently becoming "approved".  Output is deterministic (sorted,
+    stable), so an unchanged upstream yields a byte-identical approved file.
+    Returns the number of entries written.
+    """
+    entries = load_inventory(source)
+    parent = os.path.dirname(os.path.abspath(dest))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as handle:
+        handle.write(dump_inventory(entries))
+    return len(entries)
+
+
+def main(argv=None) -> int:
+    """Tiny CLI so the pipeline can validate + persist an approved inventory.
+
+    ``inventory.py --persist <source.json> --approved-out <durable-path>`` loads
+    and schema-validates ``source`` then writes the normalized approved inventory
+    to the durable path (used by the DISCOVER stage of Jenkinsfile.discovery).
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate + persist an approved inventory.")
+    parser.add_argument("--persist", required=True, help="Source inventory JSON to validate.")
+    parser.add_argument("--approved-out", required=True, help="Durable destination path.")
+    args = parser.parse_args(argv)
+    count = persist_inventory(args.persist, args.approved_out)
+    print(f"approved inventory persisted: {count} entries -> {args.approved_out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
