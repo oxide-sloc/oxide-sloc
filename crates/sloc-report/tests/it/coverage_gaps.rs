@@ -14,8 +14,11 @@ use sloc_core::{
     FileRecord, FileStatus, LanguageStyleGroup, LanguageSummary, StyleSummary, SubmoduleSummary,
     SummaryTotals, ToolMetadata,
 };
+use sloc_core::{CoverageDiagnostics, CoverageOutcome};
 use sloc_languages::{Language, ParseMode, RawLineCounts};
-use sloc_report::{render_html, write_csv, write_pdf_from_run};
+use sloc_report::{
+    render_html, write_csv, write_html, write_html_with_pdf_link, write_pdf_from_run,
+};
 
 // ── Fixture helpers (local — cannot import from render.rs) ────────────────────
 
@@ -443,6 +446,143 @@ fn write_csv_with_variables_and_imports_columns() {
     write_csv(&run, &path).unwrap();
     let content = std::fs::read_to_string(&path).unwrap();
     assert!(!content.is_empty());
+}
+
+// ── Coverage input provenance staging (A) ─────────────────────────────────────
+
+const SAMPLE_LCOV: &[u8] = b"TN:\nSF:src/lib.rs\nDA:1,1\nDA:2,0\nLF:2\nLH:1\nend_of_record\n";
+
+/// Independent SHA-256 of the given bytes (test-side, not reusing the library helper).
+fn independent_sha256(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::new();
+    h.update(bytes);
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Write a coverage input file and return a run whose diagnostics point at it.
+fn run_with_coverage_at(src: &std::path::Path, outcome: CoverageOutcome) -> AnalysisRun {
+    std::fs::write(src, SAMPLE_LCOV).unwrap();
+    let mut run = make_run();
+    run.coverage_diagnostics = Some(CoverageDiagnostics {
+        resolved_path: src.to_string_lossy().into_owned(),
+        outcome,
+        entries_parsed: 1,
+        files_matched: 1,
+        files_unmatched: 0,
+        detail: String::new(),
+    });
+    run
+}
+
+#[test]
+fn write_html_stages_coverage_input_byte_for_byte_with_provenance() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("lcov.info");
+    let run = run_with_coverage_at(&src, CoverageOutcome::Matched);
+    let report = dir.path().join("report.html");
+    write_html(&run, &report).unwrap();
+
+    // Staged file is a byte-for-byte copy, named only from the safe extension.
+    let staged = dir
+        .path()
+        .join("coverage-inputs")
+        .join("coverage-input.info");
+    let staged_bytes = std::fs::read(&staged).unwrap();
+    assert_eq!(
+        staged_bytes, SAMPLE_LCOV,
+        "staged input must be byte-identical"
+    );
+
+    // Provenance sidecar carries every required field; digest matches an independent one.
+    let prov = std::fs::read_to_string(
+        dir.path()
+            .join("coverage-inputs")
+            .join("coverage-provenance.txt"),
+    )
+    .unwrap();
+    let expected_sha = independent_sha256(SAMPLE_LCOV);
+    assert!(prov.starts_with("Coverage input provenance\n"));
+    assert!(prov.contains(&format!("Source path: {}", src.display())));
+    assert!(prov.contains("Staged file: coverage-inputs/coverage-input.info"));
+    assert!(prov.contains(&format!("SHA-256: {expected_sha}")));
+    assert!(prov.contains(&format!("Bytes: {}", SAMPLE_LCOV.len())));
+    assert!(prov.contains("Source modified (UTC): "));
+    assert!(prov.contains("Captured (UTC): "));
+
+    // The report embeds relative links to both artifacts, before the LCOV badge.
+    let html = std::fs::read_to_string(&report).unwrap();
+    assert!(html.contains("href=\"coverage-inputs/coverage-input.info\""));
+    assert!(html.contains("href=\"coverage-inputs/coverage-provenance.txt\""));
+    assert!(html.contains("Coverage input:"));
+}
+
+#[test]
+fn write_html_without_coverage_input_stages_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = make_run(); // coverage_diagnostics == None
+    let report = dir.path().join("report.html");
+    write_html(&run, &report).unwrap();
+
+    assert!(
+        !dir.path().join("coverage-inputs").exists(),
+        "no dir without input"
+    );
+    let html = std::fs::read_to_string(&report).unwrap();
+    assert!(!html.contains("Coverage input:"), "no links without input");
+}
+
+#[test]
+fn write_html_unreadable_coverage_input_preserves_report_without_links() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut run = make_run();
+    // A resolved path that does not exist — simulates a read failure at report time.
+    run.coverage_diagnostics = Some(CoverageDiagnostics {
+        resolved_path: dir
+            .path()
+            .join("missing.info")
+            .to_string_lossy()
+            .into_owned(),
+        outcome: CoverageOutcome::ReadError,
+        entries_parsed: 0,
+        files_matched: 0,
+        files_unmatched: 0,
+        detail: "could not be read".into(),
+    });
+    let report = dir.path().join("report.html");
+    write_html(&run, &report).unwrap();
+
+    assert!(
+        std::fs::metadata(&report).unwrap().len() > 0,
+        "report still written"
+    );
+    assert!(
+        !dir.path().join("coverage-inputs").exists(),
+        "no staging on read error"
+    );
+    let html = std::fs::read_to_string(&report).unwrap();
+    assert!(
+        !html.contains("coverage-inputs/coverage-input"),
+        "no broken links"
+    );
+}
+
+#[test]
+fn write_html_with_pdf_link_also_stages_coverage_input() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("coverage.lcov");
+    let run = run_with_coverage_at(&src, CoverageOutcome::Matched);
+    let report = dir.path().join("report.html");
+    let pdf = dir.path().join("report.pdf");
+    write_html_with_pdf_link(&run, &report, Some(&pdf)).unwrap();
+
+    let staged = dir
+        .path()
+        .join("coverage-inputs")
+        .join("coverage-input.lcov");
+    assert_eq!(std::fs::read(&staged).unwrap(), SAMPLE_LCOV);
+    let html = std::fs::read_to_string(&report).unwrap();
+    assert!(html.contains("href=\"coverage-inputs/coverage-input.lcov\""));
 }
 
 // ── Submodule table combined with coverage in the PDF ─────────────────────────

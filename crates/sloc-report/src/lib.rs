@@ -146,7 +146,7 @@ pub struct ReportDeltaContext {
 ///
 /// Returns an error if template rendering or configuration serialization fails.
 pub fn render_html(run: &AnalysisRun) -> Result<String> {
-    render_html_inner(run, false, None, None)
+    render_html_inner(run, false, None, None, None)
 }
 
 /// Render a full standalone HTML report with an optional delta panel.
@@ -162,7 +162,7 @@ pub fn render_html_with_delta(
     run: &AnalysisRun,
     delta: Option<&ReportDeltaContext>,
 ) -> Result<String> {
-    render_html_inner(run, false, None, delta)
+    render_html_inner(run, false, None, delta, None)
 }
 
 /// Render an embedded sub-report HTML fragment for the given analysis run.
@@ -171,7 +171,7 @@ pub fn render_html_with_delta(
 ///
 /// Returns an error if template rendering or configuration serialization fails.
 pub fn render_sub_report_html(run: &AnalysisRun, pdf_url: Option<&str>) -> Result<String> {
-    render_html_inner(run, true, pdf_url, None)
+    render_html_inner(run, true, pdf_url, None, None)
 }
 
 fn load_custom_logo(path: &std::path::Path) -> Option<String> {
@@ -472,11 +472,139 @@ fn coverage_diag_detail(d: &sloc_core::CoverageDiagnostics) -> String {
     )
 }
 
+/// Relative links to a coverage input that was staged next to the HTML report.
+///
+/// Both hrefs are relative to the report's own directory so the links work when the
+/// report is opened from disk or published as a flat artifact directory (e.g. Jenkins
+/// HTML Publisher). Present only when a coverage file was supplied and successfully read.
+struct CoverageProvenanceLinks {
+    /// Relative link to the byte-for-byte staged coverage input (`coverage-inputs/coverage-input.<ext>`).
+    input_href: String,
+    /// Relative link to the provenance sidecar (`coverage-inputs/coverage-provenance.txt`).
+    provenance_href: String,
+}
+
+/// Lowercase hex SHA-256 of `bytes`.
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    hasher
+        .finalize()
+        .iter()
+        .fold(String::with_capacity(64), |mut acc, b| {
+            let _ = write!(acc, "{b:02x}");
+            acc
+        })
+}
+
+/// Derive a safe staged-file extension from a coverage source path.
+///
+/// Only the source extension informs the result — never the stem, directory, or any
+/// other untrusted part of the supplied path. The extension is lower-cased and reduced
+/// to ASCII alphanumerics (capped in length); anything that reduces to empty falls back
+/// to `lcov`, the most common coverage format oxide-sloc ingests.
+fn safe_coverage_extension(source: &Path) -> String {
+    let cleaned: String = source
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .take(12)
+        .collect::<String>()
+        .to_ascii_lowercase();
+    if cleaned.is_empty() {
+        "lcov".to_string()
+    } else {
+        cleaned
+    }
+}
+
+/// Stage the exact coverage input used for this run next to the report and write a
+/// provenance sidecar, returning relative links for the report to embed.
+///
+/// Returns `Ok(None)` (and creates nothing) when no coverage file was supplied, when the
+/// file could not be read (so coverage diagnostics still render without dead links), or
+/// when the output path has no usable parent directory. The staged copy and the SHA-256
+/// are both computed from the same source bytes read once, so they are always consistent.
+fn stage_coverage_input(
+    run: &AnalysisRun,
+    output_path: &Path,
+) -> Result<Option<CoverageProvenanceLinks>> {
+    let Some(diag) = run.coverage_diagnostics.as_ref() else {
+        return Ok(None);
+    };
+    // A resolved-but-unreadable file still produces coverage diagnostics; do not stage it
+    // (there are no bytes to copy) and do not emit links that would 404.
+    if diag.outcome == sloc_core::CoverageOutcome::ReadError {
+        return Ok(None);
+    }
+    let source = Path::new(&diag.resolved_path);
+    let Ok(bytes) = fs::read(source) else {
+        // Readable at analysis time but gone/unreadable now — preserve the report.
+        return Ok(None);
+    };
+
+    let out_dir = output_path.parent().filter(|p| !p.as_os_str().is_empty());
+    let Some(out_dir) = out_dir else {
+        return Ok(None);
+    };
+    let cov_dir = out_dir.join("coverage-inputs");
+    fs::create_dir_all(&cov_dir).with_context(|| {
+        format!(
+            "failed to create coverage-inputs directory at {}",
+            cov_dir.display()
+        )
+    })?;
+
+    let ext = safe_coverage_extension(source);
+    let staged_name = format!("coverage-input.{ext}");
+    let staged_path = cov_dir.join(&staged_name);
+    fs::write(&staged_path, &bytes).with_context(|| {
+        format!(
+            "failed to stage coverage input to {}",
+            staged_path.display()
+        )
+    })?;
+
+    let sha = sha256_hex(&bytes);
+    let source_modified = fs::metadata(source).and_then(|m| m.modified()).map_or_else(
+        |_| "unavailable".to_string(),
+        |t| DateTime::<Utc>::from(t).to_rfc3339(),
+    );
+    let captured = Utc::now().to_rfc3339();
+    let provenance = format!(
+        "Coverage input provenance\n\
+         Source path: {source}\n\
+         Staged file: coverage-inputs/{staged_name}\n\
+         SHA-256: {sha}\n\
+         Bytes: {len}\n\
+         Source modified (UTC): {source_modified}\n\
+         Captured (UTC): {captured}\n",
+        source = diag.resolved_path,
+        len = bytes.len(),
+    );
+    let prov_path = cov_dir.join("coverage-provenance.txt");
+    fs::write(&prov_path, provenance).with_context(|| {
+        format!(
+            "failed to write coverage provenance to {}",
+            prov_path.display()
+        )
+    })?;
+
+    Ok(Some(CoverageProvenanceLinks {
+        input_href: format!("coverage-inputs/{staged_name}"),
+        provenance_href: "coverage-inputs/coverage-provenance.txt".to_string(),
+    }))
+}
+
 fn render_html_inner(
     run: &AnalysisRun,
     is_sub_report: bool,
     pdf_url: Option<&str>,
     delta_ctx: Option<&ReportDeltaContext>,
+    coverage_prov: Option<&CoverageProvenanceLinks>,
 ) -> Result<String> {
     let config_json = serde_json::to_string_pretty(&run.effective_configuration)
         .context("failed to serialize effective configuration")?;
@@ -588,6 +716,13 @@ fn render_html_inner(
             .as_ref()
             .map(|d| d.resolved_path.clone()),
         coverage_diag_detail: run.coverage_diagnostics.as_ref().map(coverage_diag_detail),
+        has_coverage_input: coverage_prov.is_some(),
+        coverage_input_href: coverage_prov
+            .map(|c| c.input_href.clone())
+            .unwrap_or_default(),
+        coverage_provenance_href: coverage_prov
+            .map(|c| c.provenance_href.clone())
+            .unwrap_or_default(),
         test_files_count: run
             .per_file_records
             .iter()
@@ -1147,7 +1282,8 @@ fn build_ownership_summary(run: &AnalysisRun) -> OwnershipSummary {
 ///
 /// Returns an error if rendering fails or the file cannot be written.
 pub fn write_html(run: &AnalysisRun, output_path: &Path) -> Result<()> {
-    let html = render_html_inner(run, false, None, None)?;
+    let coverage_prov = stage_coverage_input(run, output_path)?;
+    let html = render_html_inner(run, false, None, None, coverage_prov.as_ref())?;
     fs::write(output_path, html)
         .with_context(|| format!("failed to write HTML report to {}", output_path.display()))
 }
@@ -1175,7 +1311,14 @@ pub fn write_html_with_pdf_link(
             None
         }
     });
-    let html = render_html_inner(run, false, pdf_relative.as_deref(), None)?;
+    let coverage_prov = stage_coverage_input(run, output_path)?;
+    let html = render_html_inner(
+        run,
+        false,
+        pdf_relative.as_deref(),
+        None,
+        coverage_prov.as_ref(),
+    )?;
     fs::write(output_path, html)
         .with_context(|| format!("failed to write HTML report to {}", output_path.display()))
 }
@@ -6473,7 +6616,7 @@ struct WarningOpportunityRow {
         <div>
           <div class="toolbar">
             <div class="toolbar-left"><h2>Tests &amp; Coverage</h2></div>
-            {% if has_coverage_data %}<div class="pill-row"><span class="pill good">LCOV coverage data present</span></div>{% endif %}
+            {% if has_coverage_input || has_coverage_data %}<div class="pill-row">{% if has_coverage_input %}<span class="pill info">Coverage input: <a href="{{ coverage_input_href }}">view/download</a> / <a href="{{ coverage_provenance_href }}">SHA-256 &amp; metadata</a></span>{% endif %}{% if has_coverage_data %}<span class="pill good">LCOV coverage data present</span>{% endif %}</div>{% endif %}
           </div>
           <div class="summary-strip">
             <div class="stat-chip">
@@ -10600,6 +10743,12 @@ struct ReportTemplate<'a> {
     coverage_diag_path: Option<String>,
     /// Longer, human-readable detail/hint about the coverage ingestion outcome.
     coverage_diag_detail: Option<String>,
+    /// True when a coverage input was staged next to the report (links should render).
+    has_coverage_input: bool,
+    /// Relative link to the staged coverage input; empty when `has_coverage_input` is false.
+    coverage_input_href: String,
+    /// Relative link to the coverage provenance sidecar; empty when none was staged.
+    coverage_provenance_href: String,
     test_files_count: u64,
     test_assertion_count: u64,
     test_suite_count: u64,
