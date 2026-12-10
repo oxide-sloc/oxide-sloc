@@ -144,11 +144,11 @@ copy into any project:
 
 ```bash
 # POSIX hosts (Linux, macOS, Git Bash)
-bash scripts/preflight.sh --mode run --server-url "$OXIDE_SLOC_URL" --require-version 1.6.33
+bash scripts/preflight.sh --mode run --server-url "$OXIDE_SLOC_URL" --require-version 1.6.34
 ```
 ```powershell
 # Windows hosts without bash
-pwsh scripts/preflight.ps1 -Mode run -ServerUrl $env:OXIDE_SLOC_URL -RequireVersion 1.6.33
+pwsh scripts/preflight.ps1 -Mode run -ServerUrl $env:OXIDE_SLOC_URL -RequireVersion 1.6.34
 ```
 
 It checks platform/arch, git & curl, mode prerequisites (extraction tooling or a
