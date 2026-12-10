@@ -21,9 +21,11 @@ headless_chrome = "1"
 printpdf = { version = "0.13", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.11"
 sloc-core = { path = "../sloc-core", version = "1.6.33" }
 
 [dev-dependencies]
+sha2 = "0.11"
 tempfile = "3"
 sloc-config = { path = "../sloc-config", version = "1.6.33" }
 sloc-languages = { path = "../sloc-languages", version = "1.6.33" }

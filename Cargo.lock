@@ -2591,6 +2591,7 @@ dependencies = [
  "printpdf",
  "serde",
  "serde_json",
+ "sha2",
  "sloc-config",
  "sloc-core",
  "sloc-languages",
