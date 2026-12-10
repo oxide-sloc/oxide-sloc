@@ -10,6 +10,27 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.6.34] — 2026-12-09
+
+### Added
+
+- **Coverage-input provenance in HTML reports.** When a coverage file is supplied, the HTML
+  report now stages a byte-for-byte copy of that input into a `coverage-inputs/` directory
+  beside the report and writes a `coverage-provenance.txt` sidecar recording the source path,
+  SHA-256, byte length, and capture timestamps. The report links to both with relative paths so
+  they keep working when published as a flat artifact directory (e.g. Jenkins HTML Publisher).
+  Staging is skipped cleanly when no coverage file was supplied or it is no longer readable, so
+  coverage diagnostics never render dead links.
+
+### Changed
+
+- **Hardened Jenkins build-summary rendering and discovery dispatch.** Added an HTML-escaping and
+  language-bar rendering test for the build summary (wired into `make jenkins-tests`) and extended
+  the discovery pipeline with per-workspace durable dispatch state so build redeliveries are
+  suppressed.
+
+---
+
 ## [1.6.33] — 2026-12-08
 
 ### Changed
