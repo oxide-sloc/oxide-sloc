@@ -10,6 +10,49 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.6.35] — 2026-12-15
+
+### Security
+
+- **Context-correct output encoding across generated artifacts.** HTML report and web JSON-in-script
+  escapers now neutralize `<` so scanned content cannot terminate an inline `<script>`; git branch/
+  author fields are JS-escaped in the report metadata block; the Confluence wiki-markup export
+  entity-escapes interpolated fields; CSV exports neutralize leading formula characters; and
+  reflected query parameters are escaped in both script and HTML contexts.
+- **Tighter trust boundaries on the web surface.** Uploaded file paths are restricted to plain
+  relative components; `git` runs inside scanned trees with helper-spawning config pinned inert;
+  git-metadata reads are confined and remote-URL credentials redacted; auto-cleanup directory
+  removal is confined to the output root; and bundle/MCP identifiers are validated before use.
+- **Outbound request validation.** The Confluence URL is parsed with the same WHATWG parser the
+  HTTP client uses, IPv4-mapped IPv6 literals are canonicalized in the SSRF classifiers, and a
+  stored Confluence credential is re-bound to its base URL.
+- **Auth, transport, and availability hardening.** Login lockout is enforced before credential
+  comparison and on the login form; stale session cookies no longer count as failures; the
+  trusted-proxy configuration is unified and the client IP is taken from the right-most forwarded
+  hop; the `Host` header is validated in desktop mode; state-changing git GET endpoints are gated
+  for CSRF and read-only credentials; webhook secrets are redacted from the schedule list; deleted
+  poll schedules stop running; the audit chain tip is anchored in a keyed sidecar; the clone-cache
+  directory name is injective; and the PDF export renderer is hardened against local-file inclusion.
+
+### Fixed
+
+- **Scan Delta submodule table** no longer force-bolds submodule names or the before→after code
+  values; emphasis is reserved for the active row.
+- **Scan Delta** thousands-separates the "work since last scan" chip counts, and the language-delta
+  chart omits an `Unknown` category whose net code delta is zero.
+- **Submodule scope controls** stay available on the Scan Delta page after an include/exclude
+  pattern is applied — a detected, checked-out submodule is preserved in the run even when the
+  filters leave it with zero analyzed files.
+- **Guided scan setup** subtitle no longer orphans a single word at desktop widths.
+- **Saved scan profiles** now show which profile is active, mark the form "customized" once edited
+  away from it, and clear the state when the active profile is deleted.
+- **Live Explorer preview** uses a higher bounded entry cap (matching the submodule preview) with
+  an accurate truncation message.
+- **Standalone HTML reports** no longer falsely claim to be the baseline when no comparison data is
+  embedded; the wording points to the running server / history bundle for comparison.
+
+---
+
 ## [1.6.34] — 2026-12-09
 
 ### Added
