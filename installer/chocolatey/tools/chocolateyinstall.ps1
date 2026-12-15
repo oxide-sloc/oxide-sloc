@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
-$version  = '1.6.34'
+$version  = '1.6.35'
 $url      = "https://github.com/oxide-sloc/oxide-sloc/releases/download/v$version/oxide-sloc-windows-x64.zip"
-$checksum = '8c9e0d50462d5f92112d323e4ec0eb34cafa91b5225abf709b2d9f9a4b30c2bc'
+$checksum = '8894491ab45c164f91038b013a550b420dfb17efe5fd1af4d26c464958b44849'
 
 $packageArgs = @{
     packageName    = $env:ChocolateyPackageName
