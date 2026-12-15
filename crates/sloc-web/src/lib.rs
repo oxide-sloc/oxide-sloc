@@ -21021,7 +21021,12 @@ fn build_preview_html(
     let mut languages = Vec::new();
     let mut budget = PreviewBudget {
         shown: 0,
-        max_entries: 600,
+        // Matches the per-submodule preview cap. 600 truncated the flat row set
+        // so early that even the collapsed high-level directory view was cut off
+        // before the tree could be fully expanded; 2000 keeps the top-level view
+        // complete and lets expansion reveal substantially more, while staying a
+        // bounded DOM size (no unbounded recursive rendering).
+        max_entries: 2000,
         max_depth: 9,
     };
     let mut next_row_id = 1usize;
@@ -21135,7 +21140,17 @@ fn build_preview_html(
         write!(out, r#"<div class="tree-row kind-{} status-{}" data-kind="{}" data-status="{}" data-language="{}" data-row-id="{}" data-parent-id="{}" data-dir="{}" data-relpath="{}" data-expanded="true" data-name-lower="{}" data-sort-name="{}" data-sort-date="{}" data-sort-type="{}" data-sort-status="{}"><div class="tree-name-cell" data-sx-style="--depth:{}">{}{}<span class="tree-node {}">{}</span></div><div class="tree-date-cell">{}</div><div class="tree-type-cell">{}</div><div class="tree-status-cell"><span class="badge {}">{}</span></div></div>"#, if row.is_dir { "dir" } else { "file" }, row.kind.filter_key(), if row.is_dir { "dir" } else { "file" }, row.kind.filter_key(), escape_html(lang_attr), row.row_id, row.parent_row_id.map(|id| id.to_string()).unwrap_or_default(), if row.is_dir { "true" } else { "false" }, escape_html(&row.rel_path), escape_html(&row.name.to_ascii_lowercase()), escape_html(&row.name.to_ascii_lowercase()), escape_html(&row.modified), escape_html(&row.type_label.to_ascii_lowercase()), escape_html(status_label), row.depth, check_html, toggle_html, if row.is_dir { "tree-node-dir" } else { row.kind.node_class() }, escape_html(&row.name), escape_html(&row.modified), escape_html(&row.type_label), row.kind.badge_class(), status_label).ok();
     }
     if budget.shown >= budget.max_entries {
-        out.push_str(r#"<div class="tree-row more-row" data-kind="file" data-status="more" data-row-id="999999" data-parent-id="" data-dir="false" data-expanded="true" data-name-lower="preview truncated"><div class="tree-name-cell sx-a008a1ed" ><span class="tree-bullet">•</span><span class="tree-node tree-node-more">... preview truncated for readability ...</span></div><div class="tree-date-cell">-</div><div class="tree-type-cell">Preview note</div><div class="tree-status-cell"></div></div>"#);
+        let note = format!(
+            "Preview limited to the first {} entries — deeper items are omitted here \
+             but are still scanned. Narrow the include/exclude filters to inspect a \
+             specific area.",
+            budget.max_entries
+        );
+        let _ = write!(
+            out,
+            r#"<div class="tree-row more-row" data-kind="file" data-status="more" data-row-id="999999" data-parent-id="" data-dir="false" data-expanded="true" data-name-lower="preview truncated"><div class="tree-name-cell sx-a008a1ed" ><span class="tree-bullet">•</span><span class="tree-node tree-node-more">{}</span></div><div class="tree-date-cell">-</div><div class="tree-type-cell">Preview note</div><div class="tree-status-cell"></div></div>"#,
+            escape_html(&note)
+        );
     }
     out.push_str(r"</div></div></div>");
 
@@ -21925,7 +21940,7 @@ struct SubmoduleRow {
     .wizard-progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--line); overflow: hidden; }
     .wizard-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--oxide), var(--accent)); transition: width 0.22s ease; }
     .card-title { margin:0; font-size: 22px; font-weight: 850; letter-spacing: -0.03em; }
-    .card-subtitle { margin: 10px 0 0; padding-bottom: 22px; color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 920px; }
+    .card-subtitle { margin: 10px 0 0; padding-bottom: 22px; color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 920px; text-wrap: pretty; }
     .card-body { padding: 22px; }
     .wizard-step { display:none; opacity: 0; transform: translateY(8px); }
     .wizard-step.active { display:block; animation: stepFade 220ms ease both; }
@@ -21972,6 +21987,12 @@ struct SubmoduleRow {
     .profiles-panel + .profiles-panel { border-left:1px solid var(--line); }
     .profiles-panel-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
     .profiles-panel-row { display:flex; align-items:center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .profile-active-status { font-size: 12px; font-weight: 700; display:flex; align-items:center; gap:6px; }
+    .profile-active-status::before { content:''; width:8px; height:8px; border-radius:50%; background: var(--oxide); flex:0 0 auto; }
+    .profile-active-status .pa-name { color: var(--text); }
+    .profile-active-status.is-customized { color: var(--muted); }
+    .profile-active-status.is-customized::before { background: var(--muted-2); }
+    .profile-active-status .pa-tag { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color: var(--muted-2); }
     .profiles-panel-actions .mini-button { flex: 1 1 auto; text-align: center; }
     .profile-select { flex: 1 1 190px; min-height: 38px; min-width: 190px; border-radius: 10px; border:1px solid var(--line-strong); background: var(--surface); color: var(--text); padding: 0 10px; font-size: 13px; font-weight: 700; }
     .profiles-bar .mini-button { min-height: 38px; font-size: 13px; }
@@ -22664,7 +22685,7 @@ struct SubmoduleRow {
           <div class="card-title-row">
             <div>
               <h1 class="card-title">Guided scan configuration</h1>
-              <p class="card-subtitle">Split setup into steps so each group of options has room for examples, explanations, and stronger customization.</p>
+              <p class="card-subtitle">Each step groups related options, with room for examples and clear explanations.</p>
             </div>
             <div class="wizard-progress" aria-label="Scan setup progress">
               <div class="wizard-progress-top">
@@ -22689,6 +22710,7 @@ struct SubmoduleRow {
                   <button type="button" class="mini-button" id="profile-load-btn" title="Load the selected profile into the form">Load</button>
                   <button type="button" class="mini-button profiles-danger" id="profile-delete-btn" title="Delete the selected profile">Delete</button>
                 </div>
+                <div class="profile-active-status" id="profile-active-status" aria-live="polite" hidden></div>
               </div>
               <div class="profiles-panel">
                 <div class="profiles-panel-label">Save &amp; reuse</div>
@@ -25959,11 +25981,49 @@ int main() { … }   ← code
       var loadBtn = document.getElementById('profile-load-btn');
       var deleteBtn = document.getElementById('profile-delete-btn');
       var saveBtn = document.getElementById('profile-save-btn');
+      var activeStatus = document.getElementById('profile-active-status');
       var profileParams = {};
+      var profileNames = {};
+      // Which saved profile the form currently reflects, and a snapshot of its
+      // params, so edits after load/save can be reported as "customized" rather
+      // than silently claiming the form still matches the profile.
+      var activeProfileId = null;
+      var activeSnapshot = null;
 
       function toast(msg, kind) {
         if (window.slocToast) window.slocToast(msg, { type: kind || 'info' });
         else if (kind === 'error') window.alert(msg);
+      }
+
+      function snapshotOf(params) {
+        try { return JSON.stringify(params); } catch (e) { return null; }
+      }
+      function updateActiveIndicator() {
+        if (!activeStatus) return;
+        if (!activeProfileId || !profileNames[activeProfileId]) {
+          // No profile is the source of the current form — say nothing rather
+          // than claim an arbitrary one is active.
+          activeStatus.hidden = true;
+          activeStatus.classList.remove('is-customized');
+          activeStatus.innerHTML = '';
+          if (select && !select.value) { /* leave placeholder */ }
+          return;
+        }
+        var name = profileNames[activeProfileId];
+        var current = snapshotOf(window.collectScanParams ? window.collectScanParams() : {});
+        var customized = activeSnapshot !== null && current !== null && current !== activeSnapshot;
+        activeStatus.hidden = false;
+        activeStatus.classList.toggle('is-customized', customized);
+        activeStatus.innerHTML = customized
+          ? 'Based on <span class="pa-name"></span> <span class="pa-tag">· customized</span>'
+          : 'Active profile: <span class="pa-name"></span>';
+        activeStatus.querySelector('.pa-name').textContent = name;
+      }
+      function setActive(id) {
+        activeProfileId = id;
+        activeSnapshot = snapshotOf(window.collectScanParams ? window.collectScanParams() : {});
+        if (select && id) select.value = id;
+        updateActiveIndicator();
       }
 
       // ── Re-run last scan ─────────────────────────────────────────────────────
@@ -26000,6 +26060,7 @@ int main() { … }   ← code
       function renderProfiles(list) {
         if (!select) return;
         profileParams = {};
+        profileNames = {};
         while (select.options.length) select.remove(0);
         var ph = document.createElement('option');
         ph.value = '';
@@ -26007,11 +26068,19 @@ int main() { … }   ← code
         select.appendChild(ph);
         list.forEach(function (p) {
           profileParams[p.id] = p.params;
+          profileNames[p.id] = p.name;
           var opt = document.createElement('option');
           opt.value = p.id;
           opt.textContent = p.name;
           select.appendChild(opt);
         });
+        // If the active profile was deleted elsewhere, drop the stale claim.
+        if (activeProfileId && !profileNames[activeProfileId]) {
+          activeProfileId = null;
+          activeSnapshot = null;
+        }
+        if (activeProfileId && select) select.value = activeProfileId;
+        updateActiveIndicator();
       }
       function loadProfiles() {
         fetch('/api/scan-profiles', { headers: { 'Accept': 'application/json' } })
@@ -26024,6 +26093,7 @@ int main() { … }   ← code
           var id = select ? select.value : '';
           if (!id || !profileParams[id]) { toast('Select a saved profile first.', 'error'); return; }
           window.applyScanParams(profileParams[id]);
+          setActive(id);
           toast('Profile loaded into the form.');
         });
       }
@@ -26034,13 +26104,26 @@ int main() { … }   ← code
           if (name === null) return;
           name = name.trim();
           if (!name) { toast('Profile name cannot be empty.', 'error'); return; }
+          var savedParams = window.collectScanParams();
           fetch('/api/scan-profiles', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: name, params: window.collectScanParams() })
+            body: JSON.stringify({ name: name, params: savedParams })
           })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function () { toast('Profile "' + name + '" saved.'); loadProfiles(); })
+            .then(function (res) {
+              var newId = (res && res.id) || (res && res.profile && res.profile.id) || null;
+              // The freshly saved profile is now the active one and the form
+              // matches it exactly.
+              if (newId) {
+                profileNames[newId] = name;
+                profileParams[newId] = savedParams;
+                activeProfileId = newId;
+                activeSnapshot = snapshotOf(savedParams);
+              }
+              toast('Profile "' + name + '" saved.');
+              loadProfiles();
+            })
             .catch(function (e) { toast('Could not save profile: ' + e.message, 'error'); });
         });
       }
@@ -26052,9 +26135,20 @@ int main() { … }   ← code
           if (!window.confirm('Delete the profile "' + label + '"? This cannot be undone.')) return;
           fetch('/api/scan-profiles/' + encodeURIComponent(id), { method: 'DELETE' })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function () { toast('Profile deleted.'); loadProfiles(); })
+            .then(function () {
+              // Deleting the active profile clears the active state safely.
+              if (id === activeProfileId) { activeProfileId = null; activeSnapshot = null; }
+              toast('Profile deleted.');
+              loadProfiles();
+            })
             .catch(function (e) { toast('Could not delete profile: ' + e.message, 'error'); });
         });
+      }
+      // Editing any form control after loading/saving a profile should surface
+      // that the form no longer exactly matches the active profile.
+      if (form) {
+        form.addEventListener('input', updateActiveIndicator);
+        form.addEventListener('change', updateActiveIndicator);
       }
       loadProfiles();
     })();
@@ -27616,13 +27710,19 @@ struct ScanSetupTemplate {
        the dialog reads as one coherent danger surface instead of a red/blue mix. */
     #delete-run-btn, #delete-run-confirm { color:#fff; border-color:#9a2727; background:linear-gradient(135deg,#c1382f,#9a2727); box-shadow:0 12px 24px rgba(178,48,48,0.22); }
     #delete-run-btn:hover, #delete-run-confirm:hover { background:linear-gradient(135deg,#a12a22,#7f1f1f); border-color:#7f1f1f; }
-    #delete-run-cancel, #delete-run-confirm { min-width:132px; }
-    /* Wide + shallow: use the horizontal room so the warning wraps to fewer lines and
-       the whole card stays short instead of a tall narrow column. */
-    #delete-run-modal .sx-93c3c708 { padding:26px 40px; max-width:760px; }
-    #delete-run-modal .sx-97551196 { font-size:20px; margin-bottom:6px; }
-    #delete-run-modal .sx-aed4a64d { font-size:15px; line-height:1.5; margin:0 0 16px; }
-    #delete-run-modal .sx-f154314f { gap:12px; margin-top:4px; }
+    #delete-run-cancel, #delete-run-confirm { min-width:120px; }
+    /* Compact, contained confirmation dialog: a constrained readable width with
+       no empty-whitespace bulk, centered by the app.css overlay. Stays usable on
+       narrow screens (width:92%). */
+    #delete-run-modal .sx-93c3c708 { padding:24px 26px; max-width:440px; width:92%; border-radius:16px; }
+    #delete-run-modal .sx-97551196 { font-size:19px; margin-bottom:8px; }
+    #delete-run-modal .sx-aed4a64d { font-size:14px; line-height:1.55; margin:0 0 18px; color:var(--muted); }
+    #delete-run-modal .sx-f154314f { gap:10px; margin-top:4px; flex-wrap:wrap; }
+    @media (max-width:460px){
+      #delete-run-modal .sx-93c3c708 { padding:20px 18px; }
+      #delete-run-modal .sx-f154314f { flex-direction:column-reverse; }
+      #delete-run-modal .sx-f154314f .button { width:100%; }
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
     .path-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
     .path-item { padding: 14px 16px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
@@ -28322,8 +28422,8 @@ struct ScanSetupTemplate {
       </div>
       {% endif %}
       <div class="sx-aff736e5" id="delete-run-modal" >
-        <div class="sx-93c3c708" >
-          <div class="sx-97551196" >Delete run &mdash; irreversible</div>
+        <div class="sx-93c3c708" role="dialog" aria-modal="true" aria-labelledby="delete-run-title" >
+          <div class="sx-97551196" id="delete-run-title" >Delete run &mdash; irreversible</div>
           <p class="sx-aed4a64d" >This will permanently delete all artifacts for this run from disk (HTML, PDF, JSON, CSV, scan config). <strong>This cannot be undone</strong> and the run will no longer be accessible by anyone.</p>
           <div class="sx-1db0ab8d" id="delete-run-status" ></div>
           <div class="sx-f154314f" >
@@ -29862,12 +29962,33 @@ struct ScanSetupTemplate {
     var cancelBtn = document.getElementById('delete-run-cancel');
     var confirmBtn= document.getElementById('delete-run-confirm');
     if (!deleteBtn || !modal) return;
-    deleteBtn.addEventListener('click', function() {
+    var lastFocused = null;
+    function openModal() {
       document.getElementById('delete-run-status').style.display = 'none';
       modal.style.display = 'flex';
+      lastFocused = document.activeElement;
+      // Move focus into the dialog, defaulting to the non-destructive action.
+      if (cancelBtn) cancelBtn.focus();
+    }
+    function closeModal() {
+      modal.style.display = 'none';
+      // Restore focus to the trigger so keyboard users are not stranded.
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    }
+    deleteBtn.addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+    // Escape dismisses; Tab is kept inside the dialog (simple two-control trap).
+    modal.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key === 'Tab') {
+        var f = [cancelBtn, confirmBtn].filter(function(b){ return b && !b.disabled; });
+        if (f.length === 0) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
-    cancelBtn.addEventListener('click', function() { modal.style.display = 'none'; });
-    modal.addEventListener('click', function(e) { if (e.target === modal) modal.style.display = 'none'; });
     confirmBtn.addEventListener('click', async function() {
       confirmBtn.disabled = true;
       cancelBtn.disabled = true;
@@ -33774,8 +33895,11 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
 .submod-row.changed:hover{background:rgba(212,160,23,0.14);}
 .submod-row.active{box-shadow:inset 3px 0 0 var(--oxide);background:rgba(196,92,16,0.12);}
 .submod-name-cell{display:inline-flex;align-items:center;gap:8px;}
-.submod-name-link{font-weight:800;color:var(--text);text-decoration:none;}
+.submod-name-link{font-weight:500;color:var(--text);text-decoration:none;}
+.submod-row.active .submod-name-link{font-weight:800;}
 .submod-row:hover .submod-name-link{color:var(--oxide);}
+.submod-fromto{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.submod-fromto .ft-sep{color:var(--muted-2);font-size:11px;margin:0 4px;}
 .submod-churn .pos{color:#1e7e34;font-weight:700;}.submod-churn .neg{color:var(--neg);font-weight:700;}
 .submod-checksum{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);}
 .submod-scope-hint{font-size:12px;color:var(--muted);font-style:italic;margin-left:6px;}
@@ -34080,10 +34204,10 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           <div class="delta-card-label">Work since last scan</div>
           <div class="work-since-grid">
           {% for w in work_since_rows %}
-            <div class="ws-chip" style="border-left:4px solid {{ w.color }};"><span class="ws-count" style="color:{{ w.color }};">{{ w.count }}</span><span class="ws-label">{{ w.label }}</span></div>
+            <div class="ws-chip" style="border-left:4px solid {{ w.color }};"><span class="ws-count" style="color:{{ w.color }};">{{ w.count|commas }}</span><span class="ws-label">{{ w.label }}</span></div>
           {% endfor %}
           </div>
-          <div class="delta-card-from" style="margin-top:8px;">{{ work_since_total }} merged {% if work_since_total == 1 %}branch{% else %}branches{% endif %} in this interval</div>
+          <div class="delta-card-from" style="margin-top:8px;">{{ work_since_total|commas }} merged {% if work_since_total == 1 %}branch{% else %}branches{% endif %} in this interval</div>
         </div>
         {% endif %}
       </div>
@@ -34159,7 +34283,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
             {% for s in submodule_rows %}
             <tr class="submod-row{% if s.active %} active{% endif %}{% if s.changed %} changed{% endif %}" data-href="{{ s.scope_href }}" title="{% if s.active %}Scoped to {{ s.name }} — click to return to the full scan{% else %}Click to scope the comparison to {{ s.name }}{% endif %}">
               <td><span class="submod-name-cell">{% if s.code_changed %}<span class="submod-flag" title="Submodule code changed between the two scans (real content change)">!</span>{% else if s.commit_changed %}<span class="submod-flag pointer" title="Submodule pinned commit changed (pointer move)">&bull;</span>{% endif %}<a href="{{ s.scope_href }}" class="submod-name-link">{{ s.name }}</a></span></td>
-              <td><strong>{{ s.baseline_code_fmt }}</strong><span class="ft-sep">&rarr;</span><strong>{{ s.current_code_fmt }}</strong></td>
+              <td class="submod-fromto">{{ s.baseline_code_fmt }}<span class="ft-sep">&rarr;</span>{{ s.current_code_fmt }}</td>
               <td class="submod-churn"><span class="pos">+{{ s.lines_added|commas }}</span> <span class="neg">&minus;{{ s.lines_removed|commas }}</span></td>
               <td><span class="delta-val {{ s.code_delta_class }}">{{ s.code_delta_str }}</span></td>
               <td>{{ s.files_changed|commas }}</td>
@@ -34942,7 +35066,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       // Language map
       var lm={};
       dr.forEach(function(r){var l=r[1]||'Unknown',d=parseInt(r[5])||0;if(!lm[l])lm[l]={f:0,d:0};lm[l].f++;lm[l].d+=d;});
-      var langs=Object.keys(lm).sort(function(a,b){return Math.abs(lm[b].d)-Math.abs(lm[a].d);}).slice(0,12);
+      var langs=Object.keys(lm).filter(function(l){return l!=='Unknown'||lm[l].d!==0;}).sort(function(a,b){return Math.abs(lm[b].d)-Math.abs(lm[a].d);}).slice(0,12);
 
       // Builds onmouse* attrs for interactive tooltip on each SVG element
       function barTT(label,val){
@@ -35147,7 +35271,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       function addTT(el){if(!el)return;el.addEventListener('mouseover',function(e){var t=e.target.closest('[data-ttl]');if(t){var ttl=t.getAttribute('data-ttl');icTT(e,ttl,t.getAttribute('data-ttv'));el.querySelectorAll('[data-ttl]').forEach(function(x){x.style.filter='';x.style.opacity='';});el.querySelectorAll('[data-ttl]').forEach(function(x){if(x.getAttribute('data-ttl')===ttl)x.style.filter='brightness(1.2)';});}else{icHT();el.querySelectorAll('[data-ttl]').forEach(function(x){x.style.filter='';x.style.opacity='';})}});el.addEventListener('mouseleave',function(){icHT();el.querySelectorAll('[data-ttl]').forEach(function(x){x.style.filter='';x.style.opacity='';});});el.addEventListener('mousemove',function(e){icMT(e);});}
       var dr=getDeltaExportRows(),sd=_sd,lm={};
       dr.forEach(function(r){var l=r[1]||'Unknown',d=parseInt(r[5])||0;if(!lm[l])lm[l]={f:0,d:0};lm[l].f++;lm[l].d+=d;});
-      var langs=Object.keys(lm).sort(function(a,b){return Math.abs(lm[b].d)-Math.abs(lm[a].d);}).slice(0,12);
+      var langs=Object.keys(lm).filter(function(l){return l!=='Unknown'||lm[l].d!==0;}).sort(function(a,b){return Math.abs(lm[b].d)-Math.abs(lm[a].d);}).slice(0,12);
       // Chart 1: Baseline vs Current grouped bars. Height grows to fill the card so
       // the bars are as tall as the (usually taller) Language Code Delta sibling that
       // shares the same grid row, instead of sitting short at the top.

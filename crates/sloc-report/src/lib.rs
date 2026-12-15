@@ -6484,9 +6484,9 @@ struct WarningOpportunityRow {
         </div>
       </div>
       {% else %}
-      <div class="prev-scan-banner prev-scan-banner-empty" aria-label="No previous scan">
+      <div class="prev-scan-banner prev-scan-banner-empty" aria-label="No comparison data embedded">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        No previous scan found for this project &#x2014; this report is the baseline.
+        This report has no embedded comparison data. Open it on the running server or through a history bundle to compare against previous scans.
       </div>
       {% endif %}
 
