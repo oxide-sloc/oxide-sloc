@@ -747,19 +747,31 @@ fn is_ssrf_blocked_host(host: &str) -> bool {
     h.parse::<std::net::IpAddr>().is_ok_and(is_ssrf_blocked_ip)
 }
 
+/// IPv4-level SSRF classification. Blocks loopback, link-local, unspecified,
+/// broadcast, multicast, and the Alibaba metadata IP. Allows RFC 1918 / ULA.
+fn is_ssrf_blocked_v4(v4: std::net::Ipv4Addr) -> bool {
+    v4.is_loopback()
+        || v4.is_link_local()
+        || v4.is_unspecified()
+        || v4.is_broadcast()
+        || v4.is_multicast()
+        || v4.octets() == [100, 100, 100, 200] // Alibaba Cloud metadata
+}
+
 /// IP-level SSRF classification. Blocks loopback, link-local, unspecified,
 /// broadcast, multicast, and the Alibaba metadata IP. Allows RFC 1918 / ULA.
+///
+/// IPv4-mapped IPv6 literals (e.g. `::ffff:127.0.0.1`) are canonicalized to
+/// their embedded IPv4 address and run through the V4 rules — otherwise a
+/// dual-stack socket would deliver the connection to the blocked IPv4 target
+/// while the V6 arm classified it as allowed.
 fn is_ssrf_blocked_ip(ip: std::net::IpAddr) -> bool {
     match ip {
-        std::net::IpAddr::V4(v4) => {
-            v4.is_loopback()
-                || v4.is_link_local()
-                || v4.is_unspecified()
-                || v4.is_broadcast()
-                || v4.is_multicast()
-                || v4.octets() == [100, 100, 100, 200] // Alibaba Cloud metadata
-        }
+        std::net::IpAddr::V4(v4) => is_ssrf_blocked_v4(v4),
         std::net::IpAddr::V6(v6) => {
+            if let Some(mapped) = v6.to_ipv4_mapped() {
+                return is_ssrf_blocked_v4(mapped);
+            }
             v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
@@ -1579,6 +1591,20 @@ mod tests {
         assert!(is_ssrf_blocked_host("127.0.0.1"));
         assert!(is_ssrf_blocked_host("[::1]"));
         assert!(is_ssrf_blocked_host("169.254.169.254"));
+    }
+
+    #[test]
+    fn is_ssrf_blocked_ip_canonicalizes_ipv4_mapped_v6() {
+        // IPv4-mapped IPv6 literals must be unmapped and run through the V4
+        // rules — a dual-stack socket delivers them to the embedded V4 target.
+        assert!(is_ssrf_blocked_ip("::ffff:127.0.0.1".parse().unwrap()));
+        assert!(is_ssrf_blocked_ip(
+            "::ffff:169.254.169.254".parse().unwrap()
+        ));
+        assert!(is_ssrf_blocked_host("[::ffff:127.0.0.1]"));
+        assert!(is_ssrf_blocked_host("[::ffff:169.254.169.254]"));
+        // A mapped public address stays allowed.
+        assert!(!is_ssrf_blocked_ip("::ffff:8.8.8.8".parse().unwrap()));
     }
 
     #[test]

@@ -24,12 +24,36 @@ pub async fn get_metrics_history(
         .await
 }
 
+/// Validate an LLM-supplied `run_id` before it is interpolated into an
+/// authenticated server URL. Without this, dot-segment values like
+/// `../schedules` are normalized by the URL parser into a different endpoint
+/// (e.g. `GET /api/schedules`, which returns plaintext webhook secrets) while
+/// still carrying the operator's bearer token — a confused-deputy URL
+/// injection. Mirrors the server-side `[A-Za-z0-9._-]{1,128}` rule and
+/// explicitly rejects the `.`/`..` dot-segments the charset alone would admit.
+fn validate_run_id(run_id: &str) -> Result<()> {
+    if run_id.is_empty() || run_id.len() > 128 {
+        anyhow::bail!("run_id must be 1-128 characters");
+    }
+    if run_id == "." || run_id == ".." {
+        anyhow::bail!("run_id must not be a path segment");
+    }
+    if !run_id
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+    {
+        anyhow::bail!("run_id contains invalid characters");
+    }
+    Ok(())
+}
+
 pub async fn get_run_metrics(
     run_id: String,
     server_url: Option<String>,
     cfg: &McpConfig,
     http: &HttpClient,
 ) -> Result<Value> {
+    validate_run_id(&run_id)?;
     let base = cfg.resolve_server_url(server_url.as_deref())?;
     http.get_json(&format!("{base}/api/metrics/{run_id}")).await
 }
@@ -85,6 +109,36 @@ mod tests {
     fn resolve_url_mismatch_errors() {
         let c = cfg("http://localhost:4317");
         assert!(c.resolve_server_url(Some("http://evil.com")).is_err());
+    }
+
+    // ── run_id validation (confused-deputy URL injection) ─────────────────────
+
+    #[test]
+    fn validate_run_id_accepts_uuid_shaped_ids() {
+        assert!(validate_run_id("550e8400-e29b-41d4-a716-446655440000").is_ok());
+        assert!(validate_run_id("run_2026.08.25").is_ok());
+    }
+
+    #[test]
+    fn validate_run_id_rejects_path_traversal_and_url_metachars() {
+        assert!(validate_run_id("../schedules").is_err());
+        assert!(validate_run_id("..").is_err());
+        assert!(validate_run_id(".").is_err());
+        assert!(validate_run_id("a/b").is_err());
+        assert!(validate_run_id("a\\b").is_err());
+        assert!(validate_run_id("a?x=1").is_err());
+        assert!(validate_run_id("a#frag").is_err());
+        assert!(validate_run_id("").is_err());
+        assert!(validate_run_id(&"a".repeat(129)).is_err());
+    }
+
+    #[tokio::test]
+    async fn get_run_metrics_rejects_traversal_before_request() {
+        let c = cfg("http://127.0.0.1:19999");
+        let http = unreachable_http();
+        // Rejected by validation, never reaches the (unreachable) server.
+        let result = get_run_metrics("../schedules".into(), None, &c, &http).await;
+        assert!(result.is_err());
     }
 
     // ── get_metrics_latest ────────────────────────────────────────────────────

@@ -4420,7 +4420,7 @@ fn run_prune(args: &PruneArgs) -> Result<()> {
         return Ok(());
     }
 
-    let report = execute_run_prune(&mut registry, &plan);
+    let report = execute_run_prune(&mut registry, &plan, &output_root);
     if !plan.is_empty() {
         registry
             .save(&registry_path)
@@ -4527,7 +4527,7 @@ fn emit_prune_json(
     let mut deleted = 0usize;
     if args.yes {
         let registry_path = resolve_registry_path(output_root);
-        let report = execute_run_prune(registry, plan);
+        let report = execute_run_prune(registry, plan, output_root);
         if !plan.is_empty() {
             registry.save(&registry_path)?;
         }

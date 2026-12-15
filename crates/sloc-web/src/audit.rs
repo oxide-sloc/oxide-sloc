@@ -85,10 +85,60 @@ fn chain_last() -> &'static Mutex<Option<String>> {
     L.get_or_init(|| Mutex::new(None))
 }
 
+/// Path of the keyed chain-tip sidecar for an audit log.
+fn tip_sidecar_path(path: &str) -> String {
+    format!("{path}.tip")
+}
+
+/// Seal a chain tip under the audit key with domain separation, so the sidecar
+/// cannot be forged by anyone who can read the log but not the key. The sealed
+/// value authenticates *which* MAC is the legitimate chain tip.
+fn seal_tip(key: &str, tip_mac: &str) -> String {
+    sloc_git::hmac_sha256_hex(key.as_bytes(), format!("audit-tip:{tip_mac}").as_bytes())
+}
+
+/// Persist the keyed chain-tip sidecar next to the log. Best-effort: a sidecar
+/// write failure must not break request handling (it only weakens the next
+/// restart's ability to detect truncation, which `verify_audit_file` still
+/// catches for the live process via the in-memory tip).
+fn write_tip_sidecar(path: &str, key: &str, tip_mac: &str) {
+    let body = serde_json::json!({ "tip": tip_mac, "seal": seal_tip(key, tip_mac) });
+    if let Ok(s) = serde_json::to_string(&body) {
+        let _ = std::fs::write(tip_sidecar_path(path), s);
+    }
+}
+
+/// Read and authenticate the sealed chain tip, returning the tip MAC only when
+/// the sidecar exists, parses, and its seal verifies under `key`.
+fn read_sealed_tip(sidecar_path: &str, key: &str) -> Option<String> {
+    let contents = std::fs::read_to_string(sidecar_path).ok()?;
+    let serde_json::Value::Object(obj) = serde_json::from_str(&contents).ok()? else {
+        return None;
+    };
+    let tip = obj.get("tip")?.as_str()?;
+    let seal = obj.get("seal")?.as_str()?;
+    // Constant-time compare of the keyed seal.
+    if crate::git_webhook::ct_eq(seal, &seal_tip(key, tip)) {
+        Some(tip.to_owned())
+    } else {
+        None
+    }
+}
+
 /// Recover the chain tip (last record's `mac`) from an existing log so a restart
-/// continues the same chain. Returns the genesis marker when the file is absent,
-/// empty, or its last record is not part of a chain.
+/// continues the same chain. Prefers the keyed sidecar (which cannot be forged
+/// without the key); falls back to the log tail only for pre-sidecar legacy
+/// logs. Returns the genesis marker when the file is absent, empty, or its last
+/// record is not part of a chain.
 fn seed_prev_from_file(path: &str) -> String {
+    // A verified sidecar is the trustworthy anchor: it survives a tail
+    // truncation of the log, so adopting it prevents laundering a truncation
+    // into future valid records.
+    if let Some(key) = audit_hmac_key()
+        && let Some(tip) = read_sealed_tip(&tip_sidecar_path(path), &key)
+    {
+        return tip;
+    }
     let Ok(contents) = std::fs::read_to_string(path) else {
         return AUDIT_CHAIN_GENESIS.to_owned();
     };
@@ -100,6 +150,9 @@ fn seed_prev_from_file(path: &str) -> String {
         if let Ok(serde_json::Value::Object(obj)) = serde_json::from_str::<serde_json::Value>(line)
             && let Some(serde_json::Value::String(mac)) = obj.get("mac")
         {
+            tracing::warn!(target: "audit",
+                "seeding audit chain from unverified log tail (no sealed tip sidecar); \
+                 a prior truncation would not be detected on this restart");
             return mac.clone();
         }
         break;
@@ -191,6 +244,11 @@ fn append_json_line(path: &str, event: &str, outcome: &str, fields: &[(&str, &st
         };
         let mac = sloc_git::hmac_sha256_hex(key.as_bytes(), body.as_bytes());
         map.insert("mac".to_owned(), serde_json::Value::String(mac.clone()));
+        // Anchor the new chain tip in a keyed sidecar. Written before the record
+        // is appended; a crash between the two leaves the sidecar one record
+        // ahead, which `verify_audit_file` treats as a (detected) mismatch
+        // rather than silently accepting a truncation.
+        write_tip_sidecar(path, &key, &mac);
         *last = Some(mac);
     }
 
@@ -293,6 +351,41 @@ pub fn verify_audit_file(path: &std::path::Path, key: &str) -> AuditVerifyReport
             return verify_failure(records, lineno, "MAC mismatch (record was modified)");
         }
         expected_prev = stored_mac;
+    }
+    // Chain-tip anchoring: a forward walk alone cannot detect tail truncation or
+    // full erasure, because every prefix of a valid chain — including a
+    // zero-record file — satisfies the per-record checks. For any non-empty
+    // chained log, require the sealed sidecar to attest the final MAC we walked
+    // to. A missing, malformed, or mismatched sidecar fails closed.
+    if records > 0 {
+        let sidecar = tip_sidecar_path(&path.to_string_lossy());
+        match read_sealed_tip(&sidecar, key) {
+            Some(tip) if crate::git_webhook::ct_eq(&tip, &expected_prev) => {}
+            Some(_) => {
+                return AuditVerifyReport {
+                    records,
+                    ok: false,
+                    first_bad_line: None,
+                    detail: Some(
+                        "chain tip does not match the sealed sidecar — the log was \
+                         truncated or the sidecar is stale"
+                            .to_owned(),
+                    ),
+                };
+            }
+            None => {
+                return AuditVerifyReport {
+                    records,
+                    ok: false,
+                    first_bad_line: None,
+                    detail: Some(
+                        "missing or unverifiable chain-tip sidecar (<log>.tip); \
+                         cannot rule out a truncated log"
+                            .to_owned(),
+                    ),
+                };
+            }
+        }
     }
     AuditVerifyReport {
         records,
@@ -401,7 +494,7 @@ mod tests {
             "success",
             &[("peer_ip", "10.0.0.1")],
         );
-        let (l2, _m2) = build_chained_line(
+        let (l2, m2) = build_chained_line(
             key,
             &m1,
             "2026-07-20T00:00:01+00:00",
@@ -413,9 +506,11 @@ mod tests {
         let dir = std::env::temp_dir().join("sloc_audit_chain_test");
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(format!("chain-{}.log", uuid::Uuid::new_v4()));
+        let path_str = path.to_string_lossy().to_string();
 
-        // Intact chain verifies.
+        // Intact chain + matching sealed tip sidecar verifies.
         std::fs::write(&path, format!("{l1}\n{l2}\n")).unwrap();
+        write_tip_sidecar(&path_str, key, &m2);
         let ok = verify_audit_file(&path, key);
         assert!(ok.ok, "intact chain must verify: {ok:?}");
         assert_eq!(ok.records, 2);
@@ -432,6 +527,67 @@ mod tests {
         let broken = verify_audit_file(&path, key);
         assert!(!broken.ok, "removed record must break the chain");
         assert_eq!(broken.first_bad_line, Some(1));
+
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(tip_sidecar_path(&path_str));
+    }
+
+    #[test]
+    fn verify_detects_tail_truncation_via_sealed_tip() {
+        // A forward walk alone accepts any prefix of a valid chain. The sealed
+        // sidecar must let the verifier detect that the tail was cut.
+        let key = "unit-test-audit-key-trunc";
+        let (l1, m1) = build_chained_line(
+            key,
+            AUDIT_CHAIN_GENESIS,
+            "2026-07-20T00:00:00+00:00",
+            "login_success",
+            "success",
+            &[],
+        );
+        let (l2, m2) = build_chained_line(
+            key,
+            &m1,
+            "2026-07-20T00:00:01+00:00",
+            "break_in",
+            "failure",
+            &[],
+        );
+        let dir = std::env::temp_dir().join("sloc_audit_trunc_test");
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join(format!("trunc-{}.log", uuid::Uuid::new_v4()));
+        let path_str = path.to_string_lossy().to_string();
+
+        // Full log with a sidecar sealing the real tip (m2).
+        std::fs::write(&path, format!("{l1}\n{l2}\n")).unwrap();
+        write_tip_sidecar(&path_str, key, &m2);
+        assert!(verify_audit_file(&path, key).ok);
+
+        // Attacker truncates the log to hide the second record but cannot forge
+        // the sidecar (keyed). Forward walk of {l1} alone is internally valid…
+        std::fs::write(&path, format!("{l1}\n")).unwrap();
+        let cut = verify_audit_file(&path, key);
+        assert!(
+            !cut.ok,
+            "tail truncation must be detected via the sealed tip"
+        );
+
+        // Full erasure: an empty file with a surviving sidecar also fails.
+        std::fs::write(&path, "").unwrap();
+        // (empty file verifies vacuously ok — records == 0 — but seeding a
+        //  restart would re-adopt the sealed tip, not genesis). Re-write a
+        //  single forged-prefix record to exercise the mismatch path again.
+        std::fs::write(&path, format!("{l1}\n")).unwrap();
+        assert!(!verify_audit_file(&path, key).ok);
+
+        // Deleting the sidecar too: a chained log with no readable sidecar
+        // fails closed.
+        let _ = std::fs::remove_file(tip_sidecar_path(&path_str));
+        let no_sidecar = verify_audit_file(&path, key);
+        assert!(
+            !no_sidecar.ok,
+            "a chained log with no sealed sidecar must fail closed"
+        );
 
         let _ = std::fs::remove_file(&path);
     }

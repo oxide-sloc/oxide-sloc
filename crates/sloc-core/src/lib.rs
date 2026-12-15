@@ -708,8 +708,27 @@ fn resolve_git_file_pointer(file: &Path, base_dir: &Path) -> Option<PathBuf> {
     // canonicalize resolves ".." components and symlinks; fall back to the
     // un-canonicalized path if it fails (e.g. some Windows configurations
     // return a UNC "\\?\" prefix that confuses later path operations).
-    let final_path = resolved.canonicalize().unwrap_or(resolved);
-    if final_path.is_dir() {
+    let final_path = match resolved.canonicalize() {
+        Ok(p) => p,
+        Err(_) => {
+            // When the path can't be canonicalized we cannot normalize `..`
+            // components, so refuse any pointer that contains them — an
+            // untrusted `.git` file (e.g. delivered inside an uploaded tarball)
+            // must not redirect metadata reads out of the tree via traversal.
+            if resolved
+                .components()
+                .any(|c| c == std::path::Component::ParentDir)
+            {
+                return None;
+            }
+            resolved
+        }
+    };
+    // Only follow a pointer that lands on a real git directory (one carrying a
+    // `HEAD`). This stops a crafted pointer from aiming metadata reads at an
+    // arbitrary host directory while still resolving genuine worktrees and
+    // submodule gitdirs.
+    if final_path.is_dir() && final_path.join("HEAD").is_file() {
         Some(final_path)
     } else {
         None
@@ -719,6 +738,17 @@ fn resolve_git_file_pointer(file: &Path, base_dir: &Path) -> Option<PathBuf> {
 /// Resolve a git ref name (e.g. `refs/heads/main`) to a full 40-char commit SHA.
 /// Checks loose ref files first, then `packed-refs`.
 fn resolve_ref(git_dir: &Path, refname: &str) -> Option<String> {
+    // The refname comes from an untrusted `HEAD`/`packed-refs` file in the
+    // scanned tree. Reject any value that could escape `git_dir` when joined
+    // component-wise (`..`, absolute, or backslash-bearing), so a crafted HEAD
+    // cannot make us read arbitrary hex-shaped files from the host.
+    if refname.is_empty()
+        || refname.starts_with('/')
+        || refname.contains('\\')
+        || refname.split('/').any(|c| c == ".." || c == ".")
+    {
+        return None;
+    }
     // Build the OS-native path to the loose ref file by joining each
     // forward-slash component individually.  This produces the correct
     // separator on every platform without any manual replacement.
@@ -760,7 +790,28 @@ fn parse_url_line(line: &str) -> Option<&str> {
     if url.is_empty() { None } else { Some(url) }
 }
 
+/// Remove any `userinfo` component (`user:pass@`) from a remote URL so embedded
+/// credentials are never published into a report. The host and path are kept.
+fn redact_url_credentials(url: &str) -> String {
+    // Only the authority (between `://` and the first `/`) can carry userinfo.
+    let Some(scheme_end) = url.find("://") else {
+        // scp-like syntax `user@host:path` — strip a leading `user@`.
+        return match url.split_once('@') {
+            Some((_, rest)) if !rest.is_empty() => rest.to_owned(),
+            _ => url.to_owned(),
+        };
+    };
+    let (scheme, rest) = url.split_at(scheme_end + 3);
+    let (authority, tail) = rest.split_once('/').map_or((rest, ""), |(a, t)| (a, t));
+    let sep = if tail.is_empty() { "" } else { "/" };
+    match authority.rsplit_once('@') {
+        Some((_, host)) => format!("{scheme}{host}{sep}{tail}"),
+        None => url.to_owned(),
+    }
+}
+
 /// Parse `.git/config` and return the URL of the `origin` remote, if present.
+/// Embedded credentials are redacted so they cannot leak into a report.
 fn read_git_remote_url(git_dir: &Path) -> Option<String> {
     let config = fs::read_to_string(git_dir.join("config")).ok()?;
     let mut in_origin = false;
@@ -769,7 +820,7 @@ fn read_git_remote_url(git_dir: &Path) -> Option<String> {
         if trimmed.starts_with('[') {
             in_origin = trimmed == r#"[remote "origin"]"#;
         } else if in_origin && let Some(url) = parse_url_line(trimmed) {
-            return Some(url.to_owned());
+            return Some(redact_url_credentials(url));
         }
     }
     None
@@ -871,7 +922,21 @@ fn run_git_cmd(dir: &Path, args: &[&str]) -> Option<String> {
     ];
     for &exe in candidates {
         let result = std::process::Command::new(exe)
+            // `safe.directory=*` is retained deliberately: scanning trees owned
+            // by another user is a core feature. But the scanned tree is
+            // untrusted, and git honors repo-local `.git/config`, so a planted
+            // config could name a program git executes (code execution as the
+            // scanning user). Command-line `-c` has the highest config
+            // precedence (beating repo config and `include.path`), so we pin
+            // every key that can spawn a helper to an inert value. These cover
+            // the log/tag/describe metadata reads this module performs.
             .args(["-c", "safe.directory=*"])
+            .args(["-c", "core.fsmonitor=false"])
+            .args(["-c", "core.hooksPath=/dev/null"])
+            .args(["-c", "log.showSignature=false"])
+            .args(["-c", "gpg.program=false"])
+            .args(["-c", "gpg.ssh.program=false"])
+            .args(["-c", "diff.external=false"])
             .args(args)
             .current_dir(dir)
             .output()
@@ -5469,6 +5534,7 @@ author-mail <other@example.com>
         // Create a real target directory (the "real" git dir)
         let real_git = dir.path().join("real.git");
         fs::create_dir_all(&real_git).unwrap();
+        fs::write(real_git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
         // Write a .git file pointing at the real git dir
         let git_file = dir.path().join(".git");
         fs::write(&git_file, format!("gitdir: {}\n", real_git.display())).unwrap();
@@ -5515,6 +5581,7 @@ author-mail <other@example.com>
         let dir = tempfile::tempdir().unwrap();
         let real_git = dir.path().join("real_git_dir");
         fs::create_dir_all(&real_git).unwrap();
+        fs::write(real_git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
         let git_file = dir.path().join(".git");
         // Relative path — should be resolved relative to base_dir
         fs::write(&git_file, "gitdir: real_git_dir\n").unwrap();
@@ -5522,7 +5589,55 @@ author-mail <other@example.com>
         assert!(result.is_some());
     }
 
+    #[test]
+    fn resolve_git_file_pointer_rejects_non_git_directory() {
+        // A pointer that resolves to a real directory without a HEAD must not be
+        // followed — otherwise a crafted .git file could aim metadata reads at
+        // an arbitrary host directory.
+        let dir = tempfile::tempdir().unwrap();
+        let plain = dir.path().join("not_a_git_dir");
+        fs::create_dir_all(&plain).unwrap();
+        let git_file = dir.path().join(".git");
+        fs::write(&git_file, format!("gitdir: {}\n", plain.display())).unwrap();
+        assert!(resolve_git_file_pointer(&git_file, dir.path()).is_none());
+    }
+
     // ── resolve_ref ──────────────────────────────────────────────────────────
+
+    #[test]
+    fn resolve_ref_rejects_traversal_refnames() {
+        let dir = tempfile::tempdir().unwrap();
+        let git_dir = dir.path();
+        // Plant a hex-shaped secret two levels up from the git dir.
+        let secret = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef";
+        fs::write(git_dir.join("secret"), format!("{secret}\n")).unwrap();
+        // A crafted HEAD refname using `..` must not escape the git dir.
+        assert!(resolve_ref(git_dir, "../secret").is_none());
+        assert!(resolve_ref(git_dir, "refs/../../secret").is_none());
+        assert!(resolve_ref(git_dir, "/etc/hostname").is_none());
+        assert!(resolve_ref(git_dir, "refs\\heads\\main").is_none());
+    }
+
+    #[test]
+    fn redact_url_credentials_strips_userinfo() {
+        assert_eq!(
+            redact_url_credentials("https://user:token@github.com/a/b.git"),
+            "https://github.com/a/b.git"
+        );
+        assert_eq!(
+            redact_url_credentials("https://github.com/a/b.git"),
+            "https://github.com/a/b.git"
+        );
+        assert_eq!(
+            redact_url_credentials("git@github.com:a/b.git"),
+            "github.com:a/b.git"
+        );
+        // No userinfo, no path.
+        assert_eq!(
+            redact_url_credentials("https://user:pw@host:8443"),
+            "https://host:8443"
+        );
+    }
 
     #[test]
     fn resolve_ref_from_loose_file() {

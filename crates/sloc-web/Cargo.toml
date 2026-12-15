@@ -22,6 +22,10 @@ prometheus.workspace = true
 secrecy = { version = "0.10" }
 serde_json = "1"
 subtle = "2"
+# Already in the dependency graph transitively via reqwest; depended on directly
+# so the Confluence SSRF validator parses URLs with the exact same WHATWG parser
+# the HTTP client uses (validated host can never diverge from the connected host).
+url = "2"
 flate2 = "1"
 tar = "0.4.46"
 http-body = "1"
