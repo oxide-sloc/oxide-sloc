@@ -13,8 +13,8 @@
 class OxideSloc < Formula
   desc "IEEE 1045-1992 SLOC analysis, test detection, and code metrics workbench"
   homepage "https://github.com/oxide-sloc/oxide-sloc"
-  url "https://github.com/oxide-sloc/oxide-sloc/archive/refs/tags/v1.6.34.tar.gz"
-  sha256 "e3379e0e4a3016fb64d7eb4f03f5127f1da2925990f26a7cddbad187578fe0e5"
+  url "https://github.com/oxide-sloc/oxide-sloc/archive/refs/tags/v1.6.35.tar.gz"
+  sha256 "c4a449301342d284dd4d0f8a7f12c16b3b5e684106ccde6a502a8829d80b6a36"
   license "AGPL-3.0-or-later"
   head "https://github.com/oxide-sloc/oxide-sloc.git", branch: "main"
 
