@@ -3785,7 +3785,15 @@ fn build_submodule_summaries(
                 git_remote_url: git.remote_url,
             }
         })
-        .filter(|s| s.files_analyzed > 0)
+        // Keep a detected submodule even when the active include/exclude filters
+        // leave it with zero analyzed files: a real (checked-out) submodule is a
+        // valid comparison scope, and dropping it here is what made the Scan
+        // Delta scope controls disappear as soon as an exclude pattern was set.
+        // Only phantom/uninitialized entries (no files AND no resolved git
+        // metadata) are pruned.
+        .filter(|s| {
+            s.files_analyzed > 0 || s.git_commit_short.is_some() || s.git_commit_long.is_some()
+        })
         .collect()
 }
 
