@@ -93,7 +93,23 @@ pub struct CiUpstream {
 
 pub async fn api_list_schedules(State(state): State<AppState>) -> impl IntoResponse {
     let store = state.schedules.lock().await;
-    Json(serde_json::json!({ "schedules": store.schedules }))
+    // The webhook HMAC secret doubles as the on-disk persistence field, so the
+    // ScanSchedule Serialize impl includes it. Redact it at the HTTP boundary:
+    // the list response must never ship the secret, or a read-only key could
+    // read it from GET /api/schedules and forge signed deliveries to the public
+    // /webhooks/* receivers. The secret is returned only once, from the create
+    // response. `webhook_secret` is `skip_serializing_if = Option::is_none`, so
+    // clearing it drops the key entirely rather than emitting null.
+    let redacted: Vec<_> = store
+        .schedules
+        .iter()
+        .map(|s| {
+            let mut s = s.clone();
+            s.webhook_secret = None;
+            s
+        })
+        .collect();
+    Json(serde_json::json!({ "schedules": redacted }))
 }
 
 pub async fn api_create_schedule(
@@ -644,6 +660,23 @@ pub async fn poll_loop(state: AppState, mut schedule: ScanSchedule, interval_sec
     ticker.tick().await;
     loop {
         ticker.tick().await;
+        // Re-check the store at the top of every tick and exit when this
+        // schedule has been deleted (or disabled). The loop owns a spawn-time
+        // clone with no handle back to the store, and api_delete_schedule only
+        // removes the store entry — without this re-read a deleted schedule
+        // would keep cloning, scanning, and registering results until process
+        // restart (silent revocation failure). Delete+recreate issues a fresh
+        // UUID, so the old loop's id is gone and it terminates here.
+        let still_active = {
+            let store = state.schedules.lock().await;
+            store
+                .schedules
+                .iter()
+                .any(|s| s.id == schedule.id && s.enabled)
+        };
+        if !still_active {
+            break;
+        }
         if let Err(e) = poll_once(&state, &mut schedule).await {
             eprintln!("[sloc-poll] '{}': {e:#}", schedule.label);
         }
@@ -728,7 +761,7 @@ fn header_str(headers: &HeaderMap, name: &str) -> String {
         .to_owned()
 }
 
-fn ct_eq(a: &str, b: &str) -> bool {
+pub(crate) fn ct_eq(a: &str, b: &str) -> bool {
     use subtle::ConstantTimeEq;
     a.as_bytes().ct_eq(b.as_bytes()).into()
 }
@@ -1439,6 +1472,36 @@ mod tests {
         assert_eq!(
             header_str(&headers, "x-hub-signature"),
             "sha256=bitbucket-sig"
+        );
+    }
+
+    // ── webhook secret redaction in the list response ─────────────────────────
+
+    #[test]
+    fn redacted_schedule_omits_webhook_secret_in_json() {
+        // Mirrors the api_list_schedules redaction: clearing webhook_secret on a
+        // clone must drop the key entirely (skip_serializing_if), so a read-only
+        // caller can never recover the HMAC secret from GET /api/schedules.
+        let mut s = ScanSchedule::new_webhook(
+            "https://github.com/org/repo.git".into(),
+            "main".into(),
+            ScanScheduleProvider::GitHub,
+            "test".into(),
+            Some("super-secret-value".into()),
+        );
+        // Sanity: the un-redacted schedule DOES contain the secret.
+        let raw = serde_json::to_string(&s).unwrap();
+        assert!(raw.contains("super-secret-value"));
+
+        s.webhook_secret = None;
+        let redacted = serde_json::to_string(&s).unwrap();
+        assert!(
+            !redacted.contains("super-secret-value"),
+            "redacted schedule must not contain the secret: {redacted}"
+        );
+        assert!(
+            !redacted.contains("webhook_secret"),
+            "the webhook_secret key must be omitted entirely: {redacted}"
         );
     }
 

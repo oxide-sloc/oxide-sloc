@@ -24,33 +24,30 @@ use super::{AppState, recover_artifacts_from_registry};
 /// Validate a Confluence base URL to prevent SSRF.
 /// Only https:// and http:// are accepted; private/reserved IP ranges and
 /// cloud metadata endpoints are blocked regardless of scheme.
-fn validate_confluence_url(url: &str) -> Result<(), String> {
-    let url = url.trim();
-    if url.is_empty() {
+fn validate_confluence_url(raw: &str) -> Result<(), String> {
+    let raw = raw.trim();
+    if raw.is_empty() {
         return Ok(()); // Empty URL: no connection will be made, save is a clear/reset.
     }
-    let lower = url.to_lowercase();
-    if !lower.starts_with("https://") && !lower.starts_with("http://") {
-        return Err(format!(
-            "Confluence URL must start with https:// or http:// (got {url:?})"
-        ));
+    // Parse with the same WHATWG URL parser `reqwest` uses so the host we
+    // validate here is exactly the host the HTTP client will connect to.
+    // A hand-rolled splitter diverges from the connector on `@`-in-path,
+    // backslash-as-slash, `?`/`#` authority termination, and octal/decimal
+    // IPv4 literals — every one of those is an SSRF bypass. Unparseable URLs
+    // fail closed.
+    let parsed = url::Url::parse(raw)
+        .map_err(|e| format!("Confluence URL is not a valid URL ({e}): {raw:?}"))?;
+    match parsed.scheme() {
+        "https" | "http" => {}
+        other => {
+            return Err(format!(
+                "Confluence URL must use https:// or http:// (got scheme {other:?})"
+            ));
+        }
     }
-    // Extract the host portion (between "://" and the first "/" or end of string).
-    let after_scheme = lower
-        .find("://")
-        .map_or(lower.as_str(), |i| &lower[i + 3..]);
-    // Strip credentials (user:pass@host) if present.
-    let after_creds = after_scheme
-        .find('@')
-        .map_or(after_scheme, |i| &after_scheme[i + 1..]);
-    // Strip path/query, leaving host[:port] (or "[ipv6]:port").
-    let authority = after_creds.split('/').next().unwrap_or(after_creds);
-    // Strip the port. For bracketed IPv6 literals ("[::1]:8090") keep the bracketed
-    // host intact rather than splitting on the IPv6 colons.
-    let host = authority.strip_prefix('[').map_or_else(
-        || authority.split(':').next().unwrap_or(authority),
-        |stripped| stripped.split(']').next().unwrap_or(stripped),
-    );
+    let host = parsed
+        .host_str()
+        .ok_or_else(|| format!("Confluence URL has no host: {raw:?}"))?;
 
     if is_blocked_confluence_host(host) {
         return Err(format!(
@@ -92,6 +89,17 @@ fn is_blocked_confluence_host(host: &str) -> bool {
                 || v4.octets() == [100, 100, 100, 200] // Alibaba Cloud metadata
         }
         Ok(std::net::IpAddr::V6(v6)) => {
+            // IPv4-mapped literals (e.g. ::ffff:127.0.0.1) are delivered to the
+            // embedded IPv4 target by a dual-stack socket — canonicalize and run
+            // the V4 rules so they cannot bypass the blocklist.
+            if let Some(mapped) = v6.to_ipv4_mapped() {
+                return mapped.is_loopback()
+                    || mapped.is_link_local()
+                    || mapped.is_unspecified()
+                    || mapped.is_broadcast()
+                    || mapped.is_multicast()
+                    || mapped.octets() == [100, 100, 100, 200];
+            }
             v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
@@ -658,10 +666,18 @@ pub async fn api_save_confluence_config(
         _ => ConfluenceTier::Cloud,
     };
 
+    let normalized_url = body.base_url.trim_end_matches('/');
     let mut store = state.confluence.lock().await;
+    // Only reuse the stored credential on a blank submission when the base URL
+    // is unchanged. A stored secret must stay bound to the destination it was
+    // entered for — otherwise an attacker could rebind base_url to a host they
+    // control and have the next /api/confluence/test send the token there
+    // (one-request credential exfiltration). URL change + blank credential
+    // clears the secret and forces re-entry (fail-closed).
     let existing_credential = store
         .config
         .as_ref()
+        .filter(|c| c.base_url == normalized_url)
         .map(|c| c.credential.clone())
         .unwrap_or_default();
 
@@ -1040,6 +1056,32 @@ mod tests {
         assert!(validate_confluence_url("http://127.0.0.1:8090/").is_err());
         assert!(validate_confluence_url("http://localhost/wiki").is_err());
         assert!(validate_confluence_url("http://[::1]/wiki").is_err());
+    }
+
+    #[test]
+    fn validate_confluence_url_rejects_at_in_path_ssrf_bypass() {
+        // The connected host is 127.0.0.1 (authority ends at the first '/'),
+        // not the 'y' a naive @-split would validate.
+        assert!(validate_confluence_url("http://127.0.0.1:8090/x@y").is_err());
+        assert!(validate_confluence_url("http://169.254.169.254/x@evil.example.com").is_err());
+        // Backslash-as-slash: WHATWG terminates the authority at '\'.
+        assert!(validate_confluence_url("http://127.0.0.1\\@evil.example.com").is_err());
+        // '?'/'#' also terminate the authority.
+        assert!(validate_confluence_url("http://127.0.0.1?@evil.example.com").is_err());
+    }
+
+    #[test]
+    fn validate_confluence_url_rejects_ipv4_mapped_v6_literal() {
+        assert!(validate_confluence_url("http://[::ffff:127.0.0.1]:8090/").is_err());
+        assert!(validate_confluence_url("http://[::ffff:169.254.169.254]/").is_err());
+    }
+
+    #[test]
+    fn is_blocked_confluence_host_blocks_ipv4_mapped_v6() {
+        assert!(is_blocked_confluence_host("::ffff:127.0.0.1"));
+        assert!(is_blocked_confluence_host("[::ffff:169.254.169.254]"));
+        // Mapped public address stays allowed.
+        assert!(!is_blocked_confluence_host("::ffff:8.8.8.8"));
     }
 
     #[test]

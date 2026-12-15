@@ -10,6 +10,13 @@ pub async fn analyze_path(
     cfg: &McpConfig,
 ) -> Result<Value> {
     cfg.check_path_allowed(&path)?;
+    // The config file is passed to the subprocess as `--config <cf>`; without
+    // the same fail-closed allowlist gate as `path`, an untrusted client could
+    // load any TOML on disk and leak its contents through the parse-error text
+    // that round-trips back through stderr. Gate it exactly like `path`.
+    if let Some(cf) = &config_file {
+        cfg.check_path_allowed(cf)?;
+    }
     let (_scratch, tmp) = scratch_result_file("sloc-mcp-")?;
     let mut cmd = Command::new(&cfg.bin_path);
     cmd.arg("analyze")
@@ -330,6 +337,30 @@ mod tests {
             analyze_path("/nonexistent/__sloc_test_path_xyz__".to_owned(), None, &cfg).await;
         // Either Ok (empty result) or Err (binary rejected it) — no panic either way
         let _ = result;
+    }
+
+    #[tokio::test]
+    async fn analyze_path_disallowed_config_file_returns_error() {
+        // config_file outside the allowed roots must be rejected before the
+        // subprocess runs, even when `path` itself is allowed.
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("lib.rs"), "fn main() {}\n").unwrap();
+        let cfg = McpConfig {
+            server_url: None,
+            bin_path: "oxide-sloc".into(),
+            api_key: None,
+            allowed_roots: vec![dir.path().to_path_buf()],
+        };
+        let result = analyze_path(
+            dir.path().to_str().unwrap().to_owned(),
+            Some("/etc/passwd".to_owned()),
+            &cfg,
+        )
+        .await;
+        assert!(
+            result.is_err(),
+            "config_file outside allowed roots must be rejected"
+        );
     }
 
     #[tokio::test]

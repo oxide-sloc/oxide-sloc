@@ -250,22 +250,51 @@ pub struct PruneReport {
 /// via [`ScanRegistry::save`]. Directory-removal failures are collected rather
 /// than aborting so one locked run does not block reclaiming the rest.
 #[must_use]
-pub fn execute_run_prune(reg: &mut ScanRegistry, plan: &PrunePlan) -> PruneReport {
+pub fn execute_run_prune(
+    reg: &mut ScanRegistry,
+    plan: &PrunePlan,
+    output_root: &Path,
+) -> PruneReport {
     use std::collections::HashSet;
 
     let mut report = PruneReport::default();
     let mut removed_ids: HashSet<String> = HashSet::new();
 
+    // Destructive housekeeping must stay confined to the output root it claims.
+    // Registry entries can be influenced by watched-folder imports, so a target
+    // derived by `run_output_dir` could otherwise resolve to the root itself or
+    // a directory outside it. Canonicalize the root once; a root that cannot be
+    // resolved fails every containment check (fail-closed, nothing deleted).
+    let canonical_root = output_root.canonicalize().ok();
+
     for run in &plan.runs {
-        if let Some(dir) = &run.output_dir
-            && dir.exists()
-            && let Err(e) = std::fs::remove_dir_all(dir)
-            && e.kind() != std::io::ErrorKind::NotFound
-        {
-            report
-                .failures
-                .push((dir.display().to_string(), e.to_string()));
-            continue;
+        if let Some(dir) = &run.output_dir {
+            // Resolve the real target (following symlinks / `..`) and require it
+            // to be strictly inside the output root — never the root itself.
+            let contained = canonical_root.as_ref().is_some_and(|root| {
+                dir.canonicalize()
+                    .ok()
+                    .is_some_and(|canon| canon != *root && canon.starts_with(root))
+            });
+            if !contained {
+                report.failures.push((
+                    dir.display().to_string(),
+                    "refused: output directory is not contained within the output root".to_owned(),
+                ));
+                continue;
+            }
+            // Delete the canonicalized path so a post-check symlink swap cannot
+            // redirect the removal.
+            let target = dir.canonicalize().unwrap_or_else(|_| dir.clone());
+            if target.exists()
+                && let Err(e) = std::fs::remove_dir_all(&target)
+                && e.kind() != std::io::ErrorKind::NotFound
+            {
+                report
+                    .failures
+                    .push((target.display().to_string(), e.to_string()));
+                continue;
+            }
         }
         report.bytes_freed += run.bytes;
         report.deleted_runs += 1;
@@ -473,7 +502,7 @@ mod tests {
         reg.entries.push(entry("kept", 1, &root));
 
         let plan = plan_run_prune(&reg, Some(30), None);
-        let report = execute_run_prune(&mut reg, &plan);
+        let report = execute_run_prune(&mut reg, &plan, &root);
 
         assert_eq!(report.deleted_runs, 1);
         assert!(report.failures.is_empty());
@@ -618,10 +647,63 @@ mod tests {
         // failure-collection branch without racing on OS file locks.
         let bogus = root.join("target").join("json").join("result.json");
         plan.runs[0].output_dir = Some(bogus);
-        let report = execute_run_prune(&mut reg, &plan);
+        let report = execute_run_prune(&mut reg, &plan, &root);
         assert_eq!(report.deleted_runs, 0);
         assert_eq!(report.failures.len(), 1);
         assert!(reg.entries.iter().any(|e| e.run_id == "target"));
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn execute_run_prune_refuses_dir_outside_output_root() {
+        // A registry entry whose derived output dir resolves outside the output
+        // root (e.g. via a forged watched-folder import) must be refused, not
+        // recursively deleted.
+        let root = tmp();
+        let outside = tmp(); // a sibling temp dir, NOT under `root`
+        std::fs::create_dir_all(outside.join("victim")).unwrap();
+        std::fs::write(outside.join("victim").join("keep.txt"), b"important").unwrap();
+
+        let mut reg = ScanRegistry::default();
+        let mut e = entry("evil", 40, &root);
+        e.json_path = Some(outside.join("victim").join("result.json"));
+        reg.entries.push(e);
+
+        let mut plan = plan_run_prune(&reg, Some(30), None);
+        plan.runs[0].output_dir = Some(outside.join("victim"));
+        let report = execute_run_prune(&mut reg, &plan, &root);
+
+        assert_eq!(
+            report.deleted_runs, 0,
+            "out-of-root dir must not be deleted"
+        );
+        assert_eq!(report.failures.len(), 1, "refusal recorded as a failure");
+        assert!(
+            outside.join("victim").join("keep.txt").exists(),
+            "victim directory outside the output root must survive"
+        );
+        // The entry stays in the registry since nothing was removed.
+        assert!(reg.entries.iter().any(|e| e.run_id == "evil"));
+        std::fs::remove_dir_all(&root).ok();
+        std::fs::remove_dir_all(&outside).ok();
+    }
+
+    #[test]
+    fn execute_run_prune_refuses_root_itself() {
+        // A derivation that climbs all the way to the output root must be refused.
+        let root = tmp();
+        let mut reg = ScanRegistry::default();
+        let e = entry("r", 40, &root);
+        reg.entries.push(e);
+        let mut plan = plan_run_prune(&reg, Some(30), None);
+        plan.runs[0].output_dir = Some(root.clone());
+        let report = execute_run_prune(&mut reg, &plan, &root);
+        assert_eq!(report.deleted_runs, 0);
+        assert_eq!(report.failures.len(), 1);
+        assert!(
+            root.exists(),
+            "the output root itself must never be deleted"
+        );
         std::fs::remove_dir_all(&root).ok();
     }
 

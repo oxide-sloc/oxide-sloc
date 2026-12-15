@@ -517,6 +517,29 @@ fn render_html_git_branch_present() {
 }
 
 #[test]
+fn render_html_js_meta_escapes_backslash_in_branch_and_author() {
+    // A branch or author ending in a backslash must not swallow the closing
+    // quote of its _SLOC_META string literal (HTML autoescape passes `\`
+    // through, which would shift the following field into JS code position).
+    let mut run = make_run();
+    run.git_branch = Some("feature\\".into());
+    run.git_commit_author = Some("Mallory \\".into());
+    let html = render_html(&run).unwrap();
+    let meta_line = html
+        .lines()
+        .find(|l| l.contains("var _SLOC_META="))
+        .expect("_SLOC_META line present");
+    assert!(
+        meta_line.contains("branch:_slocUnh(\"feature\\\\\")"),
+        "backslash in branch must be doubled inside the JS literal: {meta_line}"
+    );
+    assert!(
+        meta_line.contains("lastCommitBy:_slocUnh(\"Mallory \\\\\")"),
+        "backslash in author must be doubled inside the JS literal: {meta_line}"
+    );
+}
+
+#[test]
 fn render_html_multi_language() {
     let run = make_multi_lang_run();
     let html = render_html(&run).unwrap();
@@ -710,6 +733,23 @@ fn write_csv_with_per_file_records() {
     );
 }
 
+#[test]
+fn write_csv_neutralizes_leading_formula_characters() {
+    let tmp = tempfile::NamedTempFile::new().unwrap();
+    let mut run = make_run();
+    run.per_file_records[0].relative_path = "=SUM(1,2).rs".into();
+    write_csv(&run, tmp.path()).unwrap();
+    let content = std::fs::read_to_string(tmp.path()).unwrap();
+    assert!(
+        !content.contains("\"=SUM(1,2).rs\""),
+        "formula-leading path must not be emitted with a live '=' prefix:\n{content}"
+    );
+    assert!(
+        content.contains("\"'=SUM(1,2).rs\""),
+        "formula-leading path must be neutralized with a leading apostrophe:\n{content}"
+    );
+}
+
 // ── write_xlsx ───────────────────────────────────────────────────────────────
 
 #[test]
@@ -788,6 +828,23 @@ fn render_confluence_wiki_markup_multi_language() {
     let out = render_confluence_wiki_markup(&run);
     assert!(!out.is_empty());
     assert!(out.contains("Rust") || out.contains("Python"));
+}
+
+#[test]
+fn render_confluence_wiki_markup_escapes_git_metadata() {
+    // Git refnames may legally contain wiki-markup metacharacters; they must
+    // not close the {info} macro or inject links/tables into the output.
+    let mut run = make_run();
+    run.git_branch = Some("feat/{info}[x|http://evil]".into());
+    let out = render_confluence_wiki_markup(&run);
+    assert!(
+        !out.contains("feat/{info}"),
+        "branch name must not be interpolated as raw wiki markup"
+    );
+    assert!(
+        out.contains("feat/&#123;info&#125;&#91;x&#124;http://evil&#93;"),
+        "wiki metacharacters in branch name must be entity-escaped"
+    );
 }
 
 // ── Additional render_html edge cases ─────────────────────────────────────────

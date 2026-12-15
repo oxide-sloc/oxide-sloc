@@ -3175,22 +3175,68 @@ fn effective_allowed_hosts() -> Option<Vec<String>> {
 /// allowlist (`SLOC_ALLOWED_HOSTS`). This blocks DNS-rebinding and Host-header
 /// injection against a network-facing deployment. A no-op when the allowlist is unset
 /// or in desktop mode, so default deployments and IP access are unaffected.
+/// True when `host` (a `Host` header value, possibly with a port) is either
+/// `localhost` or an IP literal. A DNS-rebinding page always arrives with the
+/// attacker's *domain name* in the Host header — a browser cannot forge an
+/// IP-literal Host for a name-based origin — so restricting desktop mode to
+/// localhost / IP-literal hosts defeats the rebind while still admitting every
+/// legitimate local access (`localhost`, `127.0.0.1`, `[::1]`, operator LAN-IP
+/// binds, which must parse as a `SocketAddr`).
+fn host_is_local_or_ip_literal(host: &str) -> bool {
+    let host = host.trim();
+    if host.is_empty() {
+        // Browsers always send Host; a missing one is a non-browser client and
+        // not a rebinding vector. Mirror csrf_protect's permissive stance.
+        return true;
+    }
+    // Strip the optional port, keeping bracketed IPv6 literals intact.
+    let bare = if let Some(rest) = host.strip_prefix('[') {
+        rest.split(']').next().unwrap_or(rest)
+    } else {
+        host.rsplit_once(':').map_or(host, |(h, _)| h)
+    };
+    bare.eq_ignore_ascii_case("localhost") || bare.parse::<std::net::IpAddr>().is_ok()
+}
+
 async fn host_allowlist_guard(
     State(state): State<AppState>,
     req: Request<Body>,
     next: Next,
 ) -> Response {
-    if !state.server_mode || host_check_exempt(req.uri().path()) {
+    if host_check_exempt(req.uri().path()) {
         return next.run(req).await;
     }
-    let Some(allowed) = effective_allowed_hosts() else {
-        return next.run(req).await;
-    };
     let host = req
         .headers()
         .get(header::HOST)
         .and_then(|v| v.to_str().ok())
         .unwrap_or("");
+
+    if !state.server_mode {
+        // Desktop mode: open auth + loopback bind make this the DNS-rebinding
+        // target. A same-origin rebound request passes csrf_protect's
+        // Origin==Host check and never triggers CORS, so Host validation is the
+        // only defense. Accept only localhost / IP-literal hosts.
+        if host_is_local_or_ip_literal(host) {
+            return next.run(req).await;
+        }
+        audit::record("host_rejected", "denied", &[("host", host)]);
+        tracing::warn!(
+            event = "host_rejected",
+            host,
+            "non-local Host header rejected in desktop mode (possible DNS rebinding)"
+        );
+        return (
+            StatusCode::MISDIRECTED_REQUEST,
+            "421 Misdirected Request — this host is not served here\n",
+        )
+            .into_response();
+    }
+
+    // Server mode: honor the explicit SLOC_ALLOWED_HOSTS allowlist when set.
+    let Some(allowed) = effective_allowed_hosts() else {
+        return next.run(req).await;
+    };
     if host_is_allowed(host, &allowed) {
         return next.run(req).await;
     }
@@ -4042,11 +4088,14 @@ async fn add_security_headers(
 async fn csrf_protect(req: Request<Body>, next: Next) -> Response {
     use axum::http::Method;
 
+    let path = req.uri().path();
+    // Also treat the clone/scan/compare git-browser endpoints as state-changing:
+    // they are mounted on GET but clone repos, create worktrees, and write
+    // registry entries, so a cross-site GET to them is a real CSRF vector.
     let is_state_changing = matches!(
         *req.method(),
         Method::POST | Method::PUT | Method::PATCH | Method::DELETE
-    );
-    let path = req.uri().path();
+    ) || crate::auth::is_state_changing_get_path(path);
     let has_token_auth = req.headers().contains_key("X-API-Key")
         || req
             .headers()
@@ -4412,6 +4461,25 @@ async fn inject_page_fade_into_html(resp: &mut Response, nonce: &str) {
     *resp.body_mut() = Body::from(new_html);
 }
 
+/// Resolve the rate-limit identity from `X-Forwarded-For` the spoof-resistant
+/// way: walk the appended chain right-to-left (across every XFF header instance,
+/// most-recently-appended first) and return the first hop that is NOT a
+/// configured trusted proxy — i.e. the real client as observed by the innermost
+/// trusted proxy. Taking the leftmost entry instead would trust a fully
+/// client-controlled value, letting any client behind the proxy mint unlimited
+/// fresh buckets or pin a victim's IP. Returns `None` if no untrusted hop is
+/// found (caller falls back to the TCP peer).
+fn forwarded_client_ip(headers: &axum::http::HeaderMap, trusted: &[IpAddr]) -> Option<IpAddr> {
+    headers
+        .get_all("X-Forwarded-For")
+        .iter()
+        .rev()
+        .flat_map(|v| v.to_str().ok())
+        .flat_map(|s| s.split(',').rev())
+        .filter_map(|s| s.trim().parse::<IpAddr>().ok())
+        .find(|ip| !trusted.contains(ip))
+}
+
 async fn rate_limit(State(state): State<AppState>, req: Request<Body>, next: Next) -> Response {
     let peer_ip = req
         .extensions()
@@ -4424,11 +4492,7 @@ async fn rate_limit(State(state): State<AppState>, req: Request<Body>, next: Nex
     let ip = peer_ip
         .and_then(|peer| {
             if state.trust_proxy && state.trusted_proxy_ips.contains(&peer) {
-                req.headers()
-                    .get("X-Forwarded-For")
-                    .and_then(|v| v.to_str().ok())
-                    .and_then(|s| s.split(',').next())
-                    .and_then(|s| s.trim().parse::<IpAddr>().ok())
+                forwarded_client_ip(req.headers(), &state.trusted_proxy_ips)
             } else {
                 None
             }
@@ -4546,7 +4610,9 @@ async fn index(
                 .unwrap_or(90),
             attribution: query.attribution.as_deref() != Some("disabled"),
         };
-        serde_json::to_string(&cfg).unwrap_or_else(|_| "{}".to_string())
+        // Reflected query params flow into a <script> via {{ prefill_json|safe }};
+        // make `<`/`>`/`&` inert so a `</script>` payload cannot break out.
+        script_safe_json(&serde_json::to_string(&cfg).unwrap_or_else(|_| "{}".to_string()))
     } else {
         "{}".to_string()
     };
@@ -4560,9 +4626,11 @@ async fn index(
     } else {
         desktop_dir().join(&git_label).display().to_string()
     };
-    let git_label_json = serde_json::to_string(&git_label).unwrap_or_else(|_| "\"\"".to_owned());
-    let git_output_dir_json =
-        serde_json::to_string(&git_output_dir).unwrap_or_else(|_| "\"\"".to_owned());
+    let git_label_json =
+        script_safe_json(&serde_json::to_string(&git_label).unwrap_or_else(|_| "\"\"".to_owned()));
+    let git_output_dir_json = script_safe_json(
+        &serde_json::to_string(&git_output_dir).unwrap_or_else(|_| "\"\"".to_owned()),
+    );
 
     let template = IndexTemplate {
         version: env!("CARGO_PKG_VERSION"),
@@ -5414,21 +5482,26 @@ async fn write_upload_files(
 
     for entry in files {
         let rel = std::path::Path::new(&entry.path);
-        if rel
+        // Every path component must be a plain name. An allowlist (rather than a
+        // `..`-only denylist) also rejects absolute paths and Windows drive
+        // prefixes: `Path::join` with an absolute right-hand side discards the
+        // staging base entirely, which would let an entry like
+        // `/home/svc/.ssh/authorized_keys` be written anywhere the server can.
+        if !rel
             .components()
-            .any(|c| matches!(c, std::path::Component::ParentDir))
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
         {
-            // Reject the entire upload on the first path traversal attempt.
+            // Reject the entire upload on the first unsafe path.
             let _ = tokio::fs::remove_dir_all(staging).await;
             tracing::warn!(
                 event = "upload_path_traversal",
                 upload_id = %upload_id,
                 path = %entry.path,
-                "Upload rejected: path traversal component detected"
+                "Upload rejected: non-relative or traversing path component detected"
             );
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(serde_json::json!({"error": "Upload rejected: path traversal detected"})),
+                Json(serde_json::json!({"error": "Upload rejected: unsafe path detected"})),
             )
                 .into_response());
         }
@@ -5977,7 +6050,13 @@ pub(crate) async fn register_artifacts_in_registry(
         return;
     };
     let mut entry = registry_entry_from_run(run, json_path, html_path);
-    entry.project_label = label.to_owned();
+    // Sanitize at the single storage choke point so every producer stores an
+    // inert `[a-z0-9-]` slug. /api/ingest (and webhook/poll schedule labels)
+    // previously stored the raw ?label= verbatim, which later rendered inside a
+    // single-quoted JS string and unescaped card HTML on /multi-compare — a
+    // stored-XSS vector. sanitize_project_label is idempotent on an existing
+    // slug, so already-sanitized callers are unaffected.
+    entry.project_label = sanitize_project_label(label);
     {
         let mut reg = state.registry.lock().await;
         reg.add_entry(entry);
@@ -7194,7 +7273,10 @@ struct SuggestCoverageResponse {
     hint: Option<&'static str>,
 }
 
-async fn api_suggest_coverage(Query(query): Query<SuggestCoverageQuery>) -> impl IntoResponse {
+async fn api_suggest_coverage(
+    State(state): State<AppState>,
+    Query(query): Query<SuggestCoverageQuery>,
+) -> impl IntoResponse {
     const CANDIDATES: &[&str] = &[
         // LCOV — cargo-llvm-cov, gcov, lcov
         "coverage/lcov.info",
@@ -7220,6 +7302,21 @@ async fn api_suggest_coverage(Query(query): Query<SuggestCoverageQuery>) -> impl
         "coverage/coverage.json",
     ];
     let root = resolve_input_path(query.path.as_deref().unwrap_or(""));
+
+    // In server mode, apply the same fail-closed allowed-roots gate the sibling
+    // preview/analyze handlers use. Without it this endpoint is a host-wide
+    // filesystem existence oracle (which directories exist, build system in use,
+    // canonical paths of hits) for any authenticated caller — including a
+    // least-privilege read-only key. On rejection, return an all-null body so
+    // neither hits nor build markers leak.
+    if state.server_mode && authorize_preview_path(&state, &root).is_err() {
+        return Json(SuggestCoverageResponse {
+            found: None,
+            tool: None,
+            hint: None,
+        });
+    }
+
     let found = CANDIDATES
         .iter()
         .map(|rel| root.join(rel))
@@ -8591,9 +8688,24 @@ async fn async_run_result_handler(
     )
 }
 
-/// Escape backslashes and double quotes for embedding a value inside a JSON string literal.
+/// Escape backslashes, double quotes, and `<` for embedding a value inside a
+/// JSON string literal. `<` becomes a unicode escape so the value cannot
+/// terminate the inline `<script>` element the JSON is embedded in.
 fn json_escape(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('"', "\\\"")
+    s.replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('<', "\\u003c")
+}
+
+/// Make a `serde_json`-serialized document safe to embed via `{{ x|safe }}`
+/// inside a `<script>` element. `serde_json` leaves `<`, `>`, and `&`
+/// unescaped, so a value containing `</script>` would break out into HTML
+/// context. Rewriting them to their `\uXXXX` forms yields a byte-identical
+/// value after JSON parsing but no literal `<`/`>`/`&` in the raw HTML.
+fn script_safe_json(json: &str) -> String {
+    json.replace('<', "\\u003c")
+        .replace('>', "\\u003e")
+        .replace('&', "\\u0026")
 }
 
 /// Per-language line/symbol totals summed across every language in a run.
@@ -12981,7 +13093,7 @@ async fn multi_compare_handler(
             let html = format!(
                 "<p style='font-family:sans-serif;padding:2rem'>Scan ID <code>{}</code> not \
                  found. <a href=\"/compare-scans\">Go back</a></p>",
-                run_ids[i]
+                html_escape(&run_ids[i])
             );
             return Html(html).into_response();
         }
@@ -14336,7 +14448,8 @@ fn multi_compare_page(
       var rows=[header.map(function(h){{return '"'+h.replace(/"/g,'""')+'"';}}).join(',')];
       var filtered=getFiltered();
       filtered.forEach(function(f){{
-        var cols=['"'+f.p.replace(/"/g,'""')+'"','"'+(f.l||'')+'"','"'+f.s+'"'];
+        var pc=f.p.charCodeAt(0);var p0=(pc===61||pc===43||pc===45||pc===64||pc===9||pc===13)?"'"+f.p:f.p;
+        var cols=['"'+p0.replace(/"/g,'""')+'"','"'+(f.l||'')+'"','"'+f.s+'"'];
         for(var j=0;j<N;j++){{
           cols.push(f.c[j]!=null?f.c[j]:'');
           if(j<N-1)cols.push(f.d[j+1]!=null?f.d[j+1]:'');
@@ -19612,6 +19725,23 @@ pub fn bundle_run(
     run_id: &str,
     label: Option<&str>,
 ) -> Result<PathBuf> {
+    // `run_id` is joined into the output path below. It defaults to
+    // `run.tool.run_id` taken verbatim from the (possibly attacker-supplied)
+    // result JSON, so validate it with the same charset rule /api/ingest
+    // enforces before its identical join. The charset forbids `/` and `\`, so a
+    // traversal needs a separator that cannot appear here — `.`/`..` alone form
+    // a single literal `{label}_..` component and cannot escape out_root.
+    let run_id_safe = !run_id.is_empty()
+        && run_id.len() <= 128
+        && run_id
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | '.'));
+    if !run_id_safe {
+        anyhow::bail!(
+            "invalid run_id {run_id:?}: must be 1-128 alphanumeric/dash/underscore/dot characters"
+        );
+    }
+
     // Project label: caller override, else derived exactly as the web UI derives it from the
     // first input root (falling back to a generic slug when there are no roots).
     let project_label = match label.map(str::trim).filter(|s| !s.is_empty()) {
@@ -20000,8 +20130,66 @@ struct ExportPdfRequest {
     filename: Option<String>,
 }
 
+/// Neutralize the highest-impact server-side-fetch vectors in client-supplied
+/// HTML before it is rendered to PDF by headless Chrome / wkhtmltopdf. The
+/// renderer runs as the server user from a `file://` origin, so an injected
+/// `file:` URL or framed local/internal target would otherwise read local files
+/// (e.g. `file:///proc/self/environ`, leaking `SLOC_API_KEYS`/`SLOC_GIT_CRED_*`)
+/// or fetch internal services into the returned PDF. Legitimate exported reports
+/// are self-contained (inline CSS/JS, canvas charts), so none of these are used
+/// by real input and stripping them does not regress the feature.
+fn neutralize_untrusted_pdf_html(html: &str) -> String {
+    // Defang the `file:` scheme wherever it appears (href/src/CSS url()/srcset),
+    // case-insensitively, so no sub-resource can resolve to a local file.
+    let mut out = String::with_capacity(html.len());
+    let bytes = html.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let rest = &html[i..];
+        if rest.len() >= 5 && rest[..5].eq_ignore_ascii_case("file:") {
+            out.push_str("blocked:");
+            i += 5;
+        } else {
+            let ch = rest.chars().next().unwrap();
+            out.push(ch);
+            i += ch.len_utf8();
+        }
+    }
+    // Remove framing/embedding elements entirely — reports never use them, and
+    // they are the primary internal-SSRF / local-file inclusion vector.
+    strip_html_elements(&out, &["iframe", "frame", "object", "embed", "base"])
+}
+
+/// Remove every occurrence of the named HTML elements (opening tag through the
+/// matching closing tag, plus self-closing/void forms). Case-insensitive,
+/// allocation-light, and intentionally conservative — it only targets a fixed
+/// allowlist of elements that legitimate reports never contain.
+fn strip_html_elements(html: &str, tags: &[&str]) -> String {
+    let mut result = html.to_string();
+    for tag in tags {
+        let lower_tag = tag.to_ascii_lowercase();
+        loop {
+            let lower = result.to_ascii_lowercase();
+            let open_pat = format!("<{lower_tag}");
+            let Some(start) = lower.find(&open_pat) else {
+                break;
+            };
+            // Find the end of this element: the matching `</tag>` if present,
+            // otherwise the end of the opening tag (`>`) for void/self-closing.
+            let close_pat = format!("</{lower_tag}>");
+            let end = lower[start..]
+                .find(&close_pat)
+                .map(|rel| start + rel + close_pat.len())
+                .or_else(|| lower[start..].find('>').map(|rel| start + rel + 1))
+                .unwrap_or(result.len());
+            result.replace_range(start..end, "");
+        }
+    }
+    result
+}
+
 async fn export_pdf_handler(Json(body): Json<ExportPdfRequest>) -> impl IntoResponse {
-    let html_content = body.html;
+    let html_content = neutralize_untrusted_pdf_html(&body.html);
     let filename = body.filename.unwrap_or_else(|| "report.pdf".to_string());
     if html_content.is_empty() {
         return (StatusCode::BAD_REQUEST, "Missing html field").into_response();
@@ -20213,7 +20401,13 @@ fn resolve_git_clones_dir(output_root: &Path) -> PathBuf {
 /// Build a deterministic filesystem path for a cloned remote repository.
 /// Keeps only filename-safe characters and caps at 80 chars to avoid path-length issues.
 pub(crate) fn git_clone_dest(repo_url: &str, clones_dir: &Path) -> PathBuf {
-    let safe: String = repo_url
+    // The sanitized prefix alone is lossy: distinct URLs collapse separators to
+    // `_` and truncate, so `a/b_c` and `a_b/c` (and any two URLs sharing an
+    // 80-char sanitized prefix) would map to one cache directory — and the
+    // fetch path would then serve a victim repo's results from an
+    // attacker-chosen clone. Append a fingerprint of the FULL URL so the mapping
+    // is injective; keep the whole name within the original 80-char cap.
+    let prefix: String = repo_url
         .chars()
         .map(|c| {
             if c.is_alphanumeric() || c == '-' || c == '_' || c == '.' {
@@ -20222,9 +20416,15 @@ pub(crate) fn git_clone_dest(repo_url: &str, clones_dir: &Path) -> PathBuf {
                 '_'
             }
         })
-        .take(80)
+        .take(63)
         .collect();
-    clones_dir.join(safe)
+    let fingerprint = {
+        use std::hash::{Hash as _, Hasher as _};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        repo_url.hash(&mut h);
+        format!("{:016x}", h.finish())
+    };
+    clones_dir.join(format!("{prefix}_{fingerprint}"))
 }
 
 /// Run a scan on `scan_path`, persist HTML + JSON artifacts, and return the run ID.
@@ -31994,7 +32194,7 @@ struct RelocateScanTemplate {
 
       // ── Export helpers ────────────────────────────────────────────────────
       function slocEscXml(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-      function slocEscCsv(v){var s=String(v);return(s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)?'"'+s.replace(/"/g,'""')+'"':s;}
+      function slocEscCsv(v){var s=String(v);var c=s.charCodeAt(0);if(c===61||c===43||c===45||c===64||c===9||c===13)s="'"+s;return(s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)?'"'+s.replace(/"/g,'""')+'"':s;}
       function slocDownload(data,name,mime){var b=new Blob([data],{type:mime});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},200);}
       function slocCsv(fname,hdrs,rows){slocDownload([hdrs.map(slocEscCsv).join(',')].concat(rows.map(function(r){return r.map(slocEscCsv).join(',');})).join('\r\n'),fname,'text/csv;charset=utf-8;');}
       function slocXlsx(fname,sheet,hdrs,rows){
@@ -34600,7 +34800,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
 
     // ── Export helpers ────────────────────────────────────────────────────────
     function slocEscXml(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-    function slocEscCsv(v){var s=String(v);return(s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)?'"'+s.replace(/"/g,'""')+'"':s;}
+    function slocEscCsv(v){var s=String(v);var c=s.charCodeAt(0);if(c===61||c===43||c===45||c===64||c===9||c===13)s="'"+s;return(s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)?'"'+s.replace(/"/g,'""')+'"':s;}
     function slocDownload(data,name,mime){var b=new Blob([data],{type:mime});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},200);}
     function slocMakeXlsx(fname,sd,dr){
       var enc=new TextEncoder();
@@ -38149,6 +38349,71 @@ mod utility_tests {
             git_clone_dest(url, &dir),
             "same URL must always give same clone dest"
         );
+    }
+
+    #[test]
+    fn git_clone_dest_sanitization_collisions_are_separated_by_fingerprint() {
+        // These two URLs sanitize to the identical `_`-collapsed prefix; the
+        // URL fingerprint must still keep their cache directories distinct so a
+        // victim repo is never served from an attacker's clone.
+        let dir = PathBuf::from("/tmp/clones");
+        let a = git_clone_dest("https://h/a/b_c", &dir);
+        let b = git_clone_dest("https://h/a_b/c", &dir);
+        assert_ne!(
+            a, b,
+            "URLs with colliding sanitized prefixes must not share a cache dir"
+        );
+
+        // Two long URLs sharing the first 63 sanitized chars still differ.
+        let long_a = format!("https://github.com/{}/a", "x".repeat(80));
+        let long_b = format!("https://github.com/{}/b", "x".repeat(80));
+        assert_ne!(git_clone_dest(&long_a, &dir), git_clone_dest(&long_b, &dir));
+    }
+
+    #[test]
+    fn neutralize_untrusted_pdf_html_defangs_file_and_frames() {
+        let html = r#"<html><body>
+            <iframe src="file:///proc/self/environ"></iframe>
+            <img src="FILE:///etc/passwd">
+            <object data="file:///etc/shadow"></object>
+            <p>ok</p></body></html>"#;
+        let out = neutralize_untrusted_pdf_html(html);
+        assert!(
+            !out.to_ascii_lowercase().contains("file:"),
+            "all file: schemes must be defanged: {out}"
+        );
+        assert!(
+            !out.to_ascii_lowercase().contains("<iframe"),
+            "iframes removed"
+        );
+        assert!(
+            !out.to_ascii_lowercase().contains("<object"),
+            "objects removed"
+        );
+        assert!(out.contains("<p>ok</p>"), "benign content preserved");
+    }
+
+    #[test]
+    fn neutralize_untrusted_pdf_html_keeps_same_origin_and_charts() {
+        // A self-contained report (same-origin images, inline script) is untouched.
+        let html = r#"<img src="/images/logo.png"><script>new Chart(x);</script>"#;
+        let out = neutralize_untrusted_pdf_html(html);
+        assert!(out.contains("/images/logo.png"));
+        assert!(out.contains("new Chart(x);"));
+    }
+
+    #[test]
+    fn host_is_local_or_ip_literal_accepts_local_rejects_names() {
+        // Legitimate desktop access.
+        assert!(host_is_local_or_ip_literal("localhost:4317"));
+        assert!(host_is_local_or_ip_literal("127.0.0.1:4317"));
+        assert!(host_is_local_or_ip_literal("[::1]:4317"));
+        assert!(host_is_local_or_ip_literal("192.168.1.5:4317"));
+        assert!(host_is_local_or_ip_literal("")); // non-browser client
+        // DNS-rebinding always carries the attacker's domain name.
+        assert!(!host_is_local_or_ip_literal("evil.example.com"));
+        assert!(!host_is_local_or_ip_literal("evil.example.com:4317"));
+        assert!(!host_is_local_or_ip_literal("localhost.attacker.example"));
     }
 
     // ── fmt_delta ─────────────────────────────────────────────────────────────

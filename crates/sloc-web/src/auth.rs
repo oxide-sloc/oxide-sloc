@@ -26,17 +26,38 @@ use askama::Template as _;
 
 // ── Trusted-proxy / client-IP resolution ───────────────────────────────────────
 
-/// Trusted reverse-proxy addresses parsed once from `SLOC_TRUSTED_PROXIES`
-/// (comma-separated IPs). Only when the direct peer is one of these do we believe
-/// the `X-Forwarded-For` header — never trust XFF from an arbitrary client.
+/// Parse the trusted-proxy list from the documented configuration pair:
+/// `SLOC_TRUST_PROXY` must gate the feature on (value `1`, matching
+/// `load_runtime_security_config`), and `SLOC_TRUSTED_PROXY_IPS` supplies the
+/// comma-separated proxy IPs. A trust flag with no IP list trusts nothing.
+/// Split out as a pure function so it is testable without env mutation.
+fn parse_trusted_proxies(trust_flag: Option<&str>, ip_list: Option<&str>) -> Vec<IpAddr> {
+    if trust_flag.map(str::trim) != Some("1") {
+        return Vec::new();
+    }
+    ip_list
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|s| s.trim().parse::<IpAddr>().ok())
+        .collect()
+}
+
+/// Trusted reverse-proxy addresses parsed once. Only when the direct peer is one
+/// of these do we believe the `X-Forwarded-For` header — never trust XFF from an
+/// arbitrary client.
+///
+/// Reads the SAME variables the rate limiter and startup warnings use
+/// (`SLOC_TRUST_PROXY` + `SLOC_TRUSTED_PROXY_IPS`). An earlier version read a
+/// phantom `SLOC_TRUSTED_PROXIES` that appeared nowhere else, so lockout/audit
+/// keyed every request to the shared proxy IP — one anonymous client could lock
+/// out everyone behind the proxy.
 fn trusted_proxies() -> &'static [IpAddr] {
     static TP: OnceLock<Vec<IpAddr>> = OnceLock::new();
     TP.get_or_init(|| {
-        std::env::var("SLOC_TRUSTED_PROXIES")
-            .unwrap_or_default()
-            .split(',')
-            .filter_map(|s| s.trim().parse::<IpAddr>().ok())
-            .collect()
+        parse_trusted_proxies(
+            std::env::var("SLOC_TRUST_PROXY").ok().as_deref(),
+            std::env::var("SLOC_TRUSTED_PROXY_IPS").ok().as_deref(),
+        )
     })
 }
 
@@ -90,7 +111,7 @@ fn unconfigured_server_mode_response(req: &Request<Body>) -> Response {
         "denied",
         &[("path", req.uri().path())],
     );
-    if is_browser_request(req) {
+    if is_browser_request(req.headers()) {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             Html(
@@ -130,6 +151,18 @@ const fn is_mutating(method: &axum::http::Method) -> bool {
 const fn is_safe_method(method: &axum::http::Method) -> bool {
     use axum::http::Method;
     matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
+}
+
+/// Paths that are state-changing even though they are served over GET: they
+/// clone/fetch attacker-supplied repo URLs, create worktrees, run scans, and
+/// write persistent registry entries. They must be treated like a mutating
+/// method — denied to read-only credentials and subject to CSRF origin checks —
+/// so a safe-method classification does not wave them through.
+pub(crate) fn is_state_changing_get_path(path: &str) -> bool {
+    matches!(
+        path,
+        "/api/git/refs" | "/api/git/scan-ref" | "/api/git/compare-refs"
+    )
 }
 
 /// True if any provided credential constant-time-matches a configured API key.
@@ -241,11 +274,24 @@ pub(crate) async fn require_api_key(
         .map_or(IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED), |c| c.0.ip());
     let peer_ip = client_ip_from(req.headers(), conn_ip);
 
+    // Lockout is checked BEFORE any credential comparison, so a correct guess
+    // during an active lockout window is still refused and no session is minted.
+    // (Previously this ran only after the valid-credential early return, making
+    // the lockout cosmetic on the credentialed path.)
+    if state.rate_limiter.is_auth_locked_out(peer_ip) {
+        return auth_lockout_response(req.headers(), &state.rate_limiter, peer_ip);
+    }
+
     let (auth_header, x_api_key, session_cookie) = extract_credentials(&req);
 
     let session_valid = check_session_valid(session_cookie.as_deref(), &state);
-    let any_credential_provided =
-        auth_header.is_some() || x_api_key.is_some() || session_cookie.is_some();
+    // A session cookie is NOT counted as "a credential provided". A stale or
+    // expired cookie (the in-memory session store is cleared on restart while
+    // the browser cookie lives for hours) must fall through to the login
+    // redirect and must never increment the lockout counter — otherwise a user
+    // locks out their own IP just by reloading a page. Only explicit Bearer /
+    // X-API-Key values count as a credential guess.
+    let any_credential_provided = auth_header.is_some() || x_api_key.is_some();
     let valid = session_valid || any_key_matches(&[&auth_header, &x_api_key], keys);
 
     if valid {
@@ -259,7 +305,7 @@ pub(crate) async fn require_api_key(
     if !state.readonly_api_keys.is_empty()
         && any_key_matches(&[&auth_header, &x_api_key], &state.readonly_api_keys)
     {
-        if is_safe_method(req.method()) {
+        if is_safe_method(req.method()) && !is_state_changing_get_path(req.uri().path()) {
             return next.run(req).await;
         }
         audit::record(
@@ -277,10 +323,6 @@ pub(crate) async fn require_api_key(
             "403 Forbidden — read-only credential cannot perform this action\n",
         )
             .into_response();
-    }
-
-    if state.rate_limiter.is_auth_locked_out(peer_ip) {
-        return auth_lockout_response(&req, &state.rate_limiter, peer_ip);
     }
 
     if any_credential_provided {
@@ -303,7 +345,7 @@ pub(crate) async fn require_api_key(
     }
 
     // No credential — redirect browsers, plain 401 for API clients.
-    if is_browser_request(&req) {
+    if is_browser_request(req.headers()) {
         let next_path = req.uri().path_and_query().map_or("/", |pq| pq.as_str());
         let next_path = sanitize_next(next_path);
         let login_url = format!("/auth/login?next={}", urlencode_path(next_path));
@@ -346,7 +388,7 @@ fn check_session_valid(token: Option<&str>, state: &AppState) -> bool {
 }
 
 fn auth_lockout_response(
-    req: &Request<Body>,
+    headers: &HeaderMap,
     rate_limiter: &crate::IpRateLimiter,
     peer_ip: IpAddr,
 ) -> Response {
@@ -358,7 +400,7 @@ fn auth_lockout_response(
     let remaining = rate_limiter.auth_lockout_remaining_secs(peer_ip);
     let retry_after =
         HeaderValue::from_str(&remaining.to_string()).unwrap_or(HeaderValue::from_static("3600"));
-    if is_browser_request(req) {
+    if is_browser_request(headers) {
         let minutes = remaining.div_ceil(60).max(1);
         let s = if minutes == 1 { "" } else { "s" };
         let body = format!(
@@ -407,8 +449,8 @@ fn extract_session_cookie(cookie_header: &str) -> Option<&str> {
     })
 }
 
-fn is_browser_request(req: &Request<Body>) -> bool {
-    req.headers()
+fn is_browser_request(headers: &HeaderMap) -> bool {
+    headers
         .get(header::ACCEPT)
         .and_then(|v| v.to_str().ok())
         .is_some_and(|a| a.contains("text/html"))
@@ -418,10 +460,19 @@ fn is_browser_request(req: &Request<Body>) -> bool {
 /// after login.  Any value that could cause a redirect loop or open redirect
 /// (e.g. `/auth/login*`, `//host`, paths containing `://`) is replaced with `/`.
 fn sanitize_next(raw: &str) -> &str {
+    // A post-login redirect must stay same-origin under every browser URL
+    // normalization rule. Besides `//` and `://`, reject:
+    //   * any backslash — WHATWG browsers normalize `\` to `/`, so `/\evil.com`
+    //     resolves to the scheme-relative `//evil.com`;
+    //   * any ASCII control byte (< 0x20 or 0x7f) — e.g. a tab in `/<TAB>/evil.com`
+    //     (reachable via a percent-decoded `%09`) is stripped by browsers,
+    //     again yielding `//evil.com`.
     if raw.starts_with('/')
         && !raw.starts_with("//")
         && !raw.contains("://")
         && !raw.starts_with("/auth/")
+        && !raw.contains('\\')
+        && !raw.bytes().any(|b| b < 0x20 || b == 0x7f)
     {
         raw
     } else {
@@ -504,6 +555,15 @@ pub(crate) async fn auth_login_post(
     Form(mut form): Form<LoginFormData>,
 ) -> Response {
     let peer_ip = client_ip_from(&headers, peer_addr.ip());
+
+    // The login form is registered on the public router and so never passes
+    // through require_api_key's lockout gate. Enforce lockout here too, before
+    // comparing the submitted key, so brute force against POST /auth/login is
+    // bounded by the same policy the login page advertises.
+    if state.rate_limiter.is_auth_locked_out(peer_ip) {
+        return auth_lockout_response(&headers, &state.rate_limiter, peer_ip);
+    }
+
     let next_url = form
         .next
         .as_deref()
@@ -820,15 +880,61 @@ mod tests {
 
     #[test]
     fn is_browser_request_true_for_html_accept() {
-        assert!(is_browser_request(&req_with_accept(Some("text/html,*/*"))));
+        assert!(is_browser_request(
+            req_with_accept(Some("text/html,*/*")).headers()
+        ));
     }
 
     #[test]
     fn is_browser_request_false_for_json_or_missing_accept() {
-        assert!(!is_browser_request(&req_with_accept(Some(
-            "application/json"
-        ))));
-        assert!(!is_browser_request(&req_with_accept(None)));
+        assert!(!is_browser_request(
+            req_with_accept(Some("application/json")).headers()
+        ));
+        assert!(!is_browser_request(req_with_accept(None).headers()));
+    }
+
+    // ── sanitize_next hardening (backslash / control bytes) ───────────────────
+
+    #[test]
+    fn sanitize_next_rejects_backslash_open_redirect() {
+        // WHATWG browsers normalize `\` to `/`, so `/\evil.com` == `//evil.com`.
+        assert_eq!(sanitize_next("/\\evil.com"), "/");
+        assert_eq!(sanitize_next("/\\/evil.com"), "/");
+    }
+
+    #[test]
+    fn sanitize_next_rejects_control_bytes() {
+        // A tab (from a decoded %09) is stripped by browsers → `//evil.com`.
+        assert_eq!(sanitize_next("/\t/evil.com"), "/");
+        assert_eq!(sanitize_next("/\r\n/evil.com"), "/");
+    }
+
+    // ── trusted-proxy env pair is the documented one ─────────────────────────
+
+    #[test]
+    fn parse_trusted_proxies_requires_trust_flag() {
+        // No flag ⇒ trust nothing, even with an IP list.
+        assert!(parse_trusted_proxies(None, Some("10.0.0.1")).is_empty());
+        assert!(parse_trusted_proxies(Some("0"), Some("10.0.0.1")).is_empty());
+    }
+
+    #[test]
+    fn parse_trusted_proxies_parses_documented_pair() {
+        let ips = parse_trusted_proxies(Some("1"), Some("10.0.0.1, 10.0.0.2"));
+        assert_eq!(ips.len(), 2);
+        assert!(ips.contains(&"10.0.0.1".parse().unwrap()));
+        assert!(ips.contains(&"10.0.0.2".parse().unwrap()));
+        // Flag on, empty list ⇒ trust nothing (fail-safe).
+        assert!(parse_trusted_proxies(Some("1"), None).is_empty());
+    }
+
+    #[test]
+    fn state_changing_get_paths_recognized() {
+        assert!(is_state_changing_get_path("/api/git/refs"));
+        assert!(is_state_changing_get_path("/api/git/scan-ref"));
+        assert!(is_state_changing_get_path("/api/git/compare-refs"));
+        assert!(!is_state_changing_get_path("/api/metrics/latest"));
+        assert!(!is_state_changing_get_path("/healthz"));
     }
 
     #[test]
