@@ -23,9 +23,49 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # ── Gate: only (re)bundle when the toolchain version actually changed ─────
+  # A push that rewrites history (e.g. a vendor/.git purge) makes GitHub treat
+  # every file — rust-toolchain.toml included — as "changed", so the path
+  # filter above still fires this workflow.  The re-bundle can never be
+  # byte-reproducible (the Windows job code-signs the binaries, embedding a
+  # fresh signature + timestamp each run), so create-pull-request always sees
+  # the archives as modified and would open a spurious PR re-adding ~1 GB of
+  # identical-toolchain blobs.  This gate compares the version already baked
+  # into the committed bundle (from the checksums header) against
+  # rust-toolchain.toml and short-circuits unless it genuinely differs.
+  # workflow_dispatch always proceeds, so a manual re-bundle is still possible.
+  check:
+    name: Check toolchain version changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.cmp.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Compare committed bundle version to rust-toolchain.toml
+        id: cmp
+        run: |
+          want=$(grep 'channel' rust-toolchain.toml | sed 's/.*= *"\(.*\)"/\1/' | tr -d '[:space:]')
+          have=$(sed -n 's/^# Rust \([0-9][0-9.]*\).*/\1/p' toolchain/checksums.sha256 | head -n1)
+          echo "rust-toolchain.toml wants: '$want'; committed bundle has: '$have'"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual dispatch — forcing a re-bundle."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$want" ] && [ "$want" = "$have" ]; then
+            echo "Toolchain already bundled at $have — nothing to do (skipping)."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Version change detected ($have -> $want) — re-bundling."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # ── Linux x86_64 (native) ────────────────────────────────────────────────
   linux-x86_64:
     name: Bundle linux-x86_64
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -45,6 +85,8 @@ jobs:
   # ── Linux arm64 (native arm64 runner) ───────────────────────────────────
   linux-arm64:
     name: Bundle linux-arm64
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -64,6 +106,8 @@ jobs:
   # ── Windows x64 (native, gzip via Git Bash) ─────────────────────────────
   windows-x64:
     name: Bundle windows-x64
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -115,7 +159,8 @@ jobs:
   # ── Commit all platform parts back to main ───────────────────────────────
   commit:
     name: Commit toolchain archives
-    needs: [linux-x86_64, linux-arm64, windows-x64]
+    needs: [check, linux-x86_64, linux-arm64, windows-x64]
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
