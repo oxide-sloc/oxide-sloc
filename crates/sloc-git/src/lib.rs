@@ -39,26 +39,6 @@ pub(crate) fn reject_traversal(path: &std::path::Path) -> std::io::Result<std::p
     Ok(std::path::PathBuf::from(text))
 }
 
-#[cfg(test)]
-mod pathsafe_tests {
-    use super::reject_traversal;
-    use std::path::{Path, PathBuf};
-
-    #[test]
-    fn accepts_plain_path() {
-        assert_eq!(
-            reject_traversal(Path::new("clones/repo")).expect("plain path"),
-            PathBuf::from("clones/repo")
-        );
-    }
-
-    #[test]
-    fn rejects_traversal() {
-        assert!(reject_traversal(Path::new("clones/../../etc")).is_err());
-        assert!(reject_traversal(Path::new(r"clones\..\secret")).is_err());
-    }
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum GitRefKind {
@@ -89,4 +69,24 @@ pub struct RepoRefs {
     pub branches: Vec<GitRef>,
     pub tags: Vec<GitRef>,
     pub recent_commits: Vec<GitCommit>,
+}
+
+#[cfg(test)]
+mod pathsafe_tests {
+    use super::reject_traversal;
+    use std::path::{Path, PathBuf};
+
+    #[test]
+    fn accepts_plain_path() {
+        assert_eq!(
+            reject_traversal(Path::new("clones/repo")).expect("plain path"),
+            PathBuf::from("clones/repo")
+        );
+    }
+
+    #[test]
+    fn rejects_traversal() {
+        assert!(reject_traversal(Path::new("clones/../../etc")).is_err());
+        assert!(reject_traversal(Path::new(r"clones\..\secret")).is_err());
+    }
 }

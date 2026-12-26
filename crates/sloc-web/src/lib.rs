@@ -3837,10 +3837,15 @@ fn build_tls_config(cert_path: &str, key_path: &str) -> Result<rustls::ServerCon
     // rustls's safe defaults; stated here so the accepted set is auditable). rustls
     // ships only modern AEAD cipher suites — no CBC/RC4/3DES — so no suite pinning is
     // needed to exclude weak ciphers.
-    let builder = rustls::ServerConfig::builder_with_protocol_versions(&[
-        &rustls::version::TLS13,
-        &rustls::version::TLS12,
-    ]);
+    // Use the ring crypto provider deliberately: the aws-lc-rs default pulls in cmake +
+    // a C toolchain, which breaks the air-gapped/offline and Windows builds. PQ key
+    // exchange (the reason ring's default_provider is deprecated) is not required here.
+    #[allow(deprecated)]
+    let builder = rustls::ServerConfig::builder_with_provider(Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
+    .context("failed to configure TLS protocol versions")?;
 
     // Opt-in mutual TLS: when SLOC_TLS_CLIENT_CA points to a PEM CA bundle, require
     // every client to present a certificate that chains to it — a transport-layer
@@ -3878,9 +3883,16 @@ fn client_cert_verifier() -> Result<Option<Arc<dyn rustls::server::danger::Clien
             .add(cert)
             .context("failed to add client CA certificate to root store")?;
     }
-    let verifier = rustls::server::WebPkiClientVerifier::builder(Arc::new(roots))
-        .build()
-        .context("failed to build client certificate verifier")?;
+    // ring provider chosen deliberately (see TLS server config above): aws-lc-rs would
+    // drag in cmake + a C toolchain and break offline/Windows builds; PQ key exchange
+    // (the reason ring's default_provider is deprecated) is not needed for client auth.
+    #[allow(deprecated)]
+    let verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(
+        Arc::new(roots),
+        Arc::new(rustls::crypto::ring::default_provider()),
+    )
+    .build()
+    .context("failed to build client certificate verifier")?;
     Ok(Some(verifier))
 }
 
