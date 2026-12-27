@@ -10,6 +10,7 @@
 mod api_functions;
 mod audit_verify;
 mod auth_readonly;
+mod batch_page;
 mod bundle_run;
 mod coverage_boost;
 mod coverage_extra2;

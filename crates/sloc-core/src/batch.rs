@@ -6,9 +6,9 @@
 //!
 //! A batch is declared one of two ways, auto-detected from the `--from` source:
 //!
-//! * **A directory** — every immediate subdirectory is treated as one project
+//! * **A directory** - every immediate subdirectory is treated as one project
 //!   and scanned with the single default profile.
-//! * **A manifest file** — either a plain-text list (one project per line,
+//! * **A manifest file** - either a plain-text list (one project per line,
 //!   `path[, profile]`, `#` comments allowed) or a JSON array of objects
 //!   `{ "path": "...", "profile": "...", "label": "...", "config": "..." }`.
 //!
@@ -346,6 +346,100 @@ mod tests {
         ]);
         assert_eq!(entries[0].label, "proj");
         assert_eq!(entries[1].label, "proj-2");
+    }
+
+    #[test]
+    fn parse_batch_text_rejects_empty() {
+        let err = parse_batch_text("   \n# only a comment\n", None).unwrap_err();
+        assert!(err.to_string().contains("no projects"));
+    }
+
+    #[test]
+    fn parse_batch_text_dedupes_labels() {
+        let entries = parse_batch_text("/x/proj\n/y/proj\n", None).unwrap();
+        assert_eq!(entries[0].label, "proj");
+        assert_eq!(entries[1].label, "proj-2");
+    }
+
+    #[test]
+    fn manifest_missing_source_errors() {
+        let missing = std::path::Path::new("/nonexistent/batch/source/xyz");
+        let err = parse_batch_manifest(missing, None).unwrap_err();
+        assert!(err.to_string().contains("batch source not found"));
+    }
+
+    #[test]
+    fn manifest_from_directory_scans_subdirs() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir(tmp.path().join("alpha")).unwrap();
+        std::fs::create_dir(tmp.path().join("beta")).unwrap();
+        // A plain file at the top level must be ignored (only subdirs count).
+        std::fs::write(tmp.path().join("notes.txt"), "ignore me").unwrap();
+
+        let entries = parse_batch_manifest(tmp.path(), Some("strict")).unwrap();
+        assert_eq!(entries.len(), 2);
+        // parse_directory sorts, so alpha precedes beta.
+        assert_eq!(entries[0].label, "alpha");
+        assert_eq!(entries[1].label, "beta");
+        assert_eq!(entries[0].profile.as_deref(), Some("strict"));
+        assert!(entries[0].config.is_none());
+    }
+
+    #[test]
+    fn manifest_empty_directory_errors() {
+        let tmp = tempfile::tempdir().unwrap();
+        let err = parse_batch_manifest(tmp.path(), None).unwrap_err();
+        assert!(err.to_string().contains("no projects to scan"));
+    }
+
+    #[test]
+    fn manifest_from_text_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let manifest = tmp.path().join("projects.txt");
+        std::fs::write(&manifest, "/proj/one\n/proj/two, strict\n").unwrap();
+        let entries = parse_batch_manifest(&manifest, Some("default")).unwrap();
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].profile.as_deref(), Some("default"));
+        assert_eq!(entries[1].profile.as_deref(), Some("strict"));
+    }
+
+    #[test]
+    fn manifest_json_detected_by_extension() {
+        let tmp = tempfile::tempdir().unwrap();
+        let manifest = tmp.path().join("projects.json");
+        std::fs::write(
+            &manifest,
+            r#"[{"path": "/proj/a", "label": "Proj A", "config": "/cfg/a.toml"}]"#,
+        )
+        .unwrap();
+        let entries = parse_batch_manifest(&manifest, None).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].label, "Proj-A");
+        assert_eq!(entries[0].config.as_deref(), Some(Path::new("/cfg/a.toml")));
+    }
+
+    #[test]
+    fn manifest_json_detected_by_leading_bracket() {
+        // No .json extension - detection must fall back to the leading `[`.
+        let tmp = tempfile::tempdir().unwrap();
+        let manifest = tmp.path().join("projects.list");
+        std::fs::write(&manifest, "  [{\"path\": \"/proj/a\"}]").unwrap();
+        let entries = parse_batch_manifest(&manifest, None).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].label, "a");
+    }
+
+    #[test]
+    fn json_manifest_rejects_malformed() {
+        let err = parse_json("not json at all", None).unwrap_err();
+        assert!(err.to_string().contains("JSON batch manifest"));
+    }
+
+    #[test]
+    fn label_from_path_handles_degenerate_paths() {
+        assert_eq!(label_from_path(Path::new("/a/b/project")), "project");
+        assert_eq!(label_from_path(Path::new("/")), "project");
+        assert_eq!(label_from_path(Path::new("..")), "project");
     }
 
     #[test]
