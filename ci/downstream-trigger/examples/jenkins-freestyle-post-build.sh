@@ -1,11 +1,11 @@
 #!/bin/sh
-# Example: LEGACY Jenkins freestyle job — no pipeline, no plugins, no Groovy.
+# Example: LEGACY Jenkins freestyle job - no pipeline, no plugins, no Groovy.
 #
 # This is the "very outdated pipeline" path. Add an "Execute shell" build step as
 # the LAST step of the freestyle job and paste this in (or, better, check the
 # trigger script into the repo and just call it). Freestyle runs later build
 # steps only if earlier ones passed, so reaching this step already implies the
-# build succeeded — but we still pass --status success (and the script's gate
+# build succeeded - but we still pass --status success (and the script's gate
 # would skip a non-success value if you wire one in).
 #
 # Configure these as Jenkins global properties or job environment variables:
@@ -29,7 +29,7 @@ BRANCH="${GIT_BRANCH#origin/}"
 COMMIT="${GIT_COMMIT:-$(git rev-parse HEAD)}"
 
 # If you have not checked the script into the repo, fetch it once to the
-# workspace (offline mirrors work too — it is plain POSIX sh):
+# workspace (offline mirrors work too - it is plain POSIX sh):
 #   curl -fsSL "$OXIDE_SLOC_URL/... " -o trigger-oxide-sloc.sh   # or copy it in
 TRIGGER="${TRIGGER:-ci/downstream-trigger/trigger-oxide-sloc.sh}"
 

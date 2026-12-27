@@ -1,6 +1,6 @@
 # Server Deployment
 
-> **Default install:** run `bash scripts/run.sh` for personal local use — it installs on first
+> **Default install:** run `bash scripts/run.sh` for personal local use - it installs on first
 > run automatically, then opens the web UI at `http://127.0.0.1:4317`.
 > This guide is for hosting oxide-sloc persistently so **other users** can reach it.
 
@@ -38,7 +38,7 @@ The scan registry and report artifacts are shared across all sessions.
 
 ---
 
-## Option A — Docker Compose (recommended)
+## Option A - Docker Compose (recommended)
 
 ```bash
 # Build and start (survives reboots via restart: unless-stopped)
@@ -51,7 +51,7 @@ docker compose logs -f
 docker compose down
 ```
 
-The container runs with `--server` by default — binds to `0.0.0.0:4317`,
+The container runs with `--server` by default - binds to `0.0.0.0:4317`,
 browser auto-open is suppressed, and the native file picker is replaced by
 browser-based directory upload.
 
@@ -77,12 +77,12 @@ Users then enter `/repo` in the path field of the web form.
 
 ---
 
-## Option B — systemd (Linux bare-metal / VPS)
+## Option B - systemd (Linux bare-metal / VPS)
 
 > **Before you can scan server-side paths:** server mode rejects every path scan
 > with HTTP 403 until `SLOC_ALLOWED_ROOTS` lists the directories you want
 > analyzable (colon-separated absolute paths). `install-systemd.sh` writes a
-> commented `SLOC_ALLOWED_ROOTS=` line into `/etc/oxide-sloc/oxide-sloc.env` —
+> commented `SLOC_ALLOWED_ROOTS=` line into `/etc/oxide-sloc/oxide-sloc.env` -
 > uncomment it, set your paths, and `sudo systemctl restart oxide-sloc`. The UI
 > loads and authenticates without it, but "Analyze &lt;path&gt;" will not run. The
 > Browse / directory-upload flow works regardless.
@@ -123,7 +123,7 @@ ExecStart=/usr/local/bin/oxide-sloc serve --server --config /etc/oxide-sloc/conf
 
 ### 4. Install and enable the service
 
-**Preferred — use the installer script** (automates all steps above):
+**Preferred - use the installer script** (automates all steps above):
 
 ```bash
 sudo bash scripts/internal/install-systemd.sh
@@ -146,7 +146,7 @@ sudo journalctl -u oxide-sloc -f
 
 ---
 
-## Option C — Windows service (Task Scheduler)
+## Option C - Windows service (Task Scheduler)
 
 The Windows analogue of the systemd unit. `install-service.ps1` registers a
 scheduled task named **OxideSLOC** that runs `oxide-sloc serve --server` at system
@@ -160,7 +160,7 @@ all profiles.
 # From an elevated PowerShell (the script self-elevates via UAC if needed):
 powershell -ExecutionPolicy Bypass -File scripts\internal\install-service.ps1
 
-# With HTTPS (provide a cert/key — see "HTTPS from the launcher" below to generate one):
+# With HTTPS (provide a cert/key - see "HTTPS from the launcher" below to generate one):
 .\install-service.ps1 -TlsCert C:\oxide-sloc\tls\server.crt -TlsKey C:\oxide-sloc\tls\server.key
 
 # Restrict which paths may be scanned (server mode is fail-closed on this):
@@ -197,7 +197,7 @@ SLOC_TLS_CERT=/path/server.crt SLOC_TLS_KEY=/path/server.key \
 # routable LAN IP, and is reused on subsequent launches until it expires:
 bash scripts/serve-server.sh --with-auth --tls --tls-generate
 
-# Mutual TLS — also require clients to present a cert signed by your CA:
+# Mutual TLS - also require clients to present a cert signed by your CA:
 bash scripts/serve-server.sh --with-auth --tls --mtls /path/client-ca.crt
 ```
 
@@ -213,7 +213,7 @@ bash scripts/internal/gen-tls-cert.sh --out /etc/oxide-sloc/tls --san sloc.corp.
 - **Linux / macOS / curl built against OpenSSL:** `curl --cacert ca.crt https://host:4317/healthz`,
   or copy `ca.crt` into the system trust store (`/etc/pki/ca-trust/source/anchors/`
   on RHEL, then `update-ca-trust`).
-- **Windows:** the bundled `curl` uses schannel and ignores `--cacert` — import the
+- **Windows:** the bundled `curl` uses schannel and ignores `--cacert` - import the
   CA into the current-user store instead:
   `certutil -user -addstore Root ca.crt`. Browsers then trust it too.
 - A CA-issued (public or internal-PKI) certificate needs none of this.
@@ -252,7 +252,7 @@ server {
 ### Caddy
 
 Caddy issues and renews certificates automatically (public ACME, or its internal
-CA for a LAN — clients trust Caddy's root once):
+CA for a LAN - clients trust Caddy's root once):
 
 ```caddy
 sloc.corp.local {
@@ -261,7 +261,7 @@ sloc.corp.local {
 }
 ```
 
-### Apache (httpd) — `mod_proxy`
+### Apache (httpd) - `mod_proxy`
 
 ```apache
 <VirtualHost *:443>
@@ -276,7 +276,7 @@ sloc.corp.local {
 ```
 Enable `mod_proxy`, `mod_proxy_http`, `mod_headers`, and `mod_ssl`.
 
-### IIS — Application Request Routing (ARR) + URL Rewrite
+### IIS - Application Request Routing (ARR) + URL Rewrite
 
 Install **ARR** and **URL Rewrite**, enable proxying (ARR → Server Proxy Settings →
 Enable proxy), then add a reverse-proxy rule in the site's `web.config`:
@@ -308,7 +308,7 @@ Bind the site to HTTPS with your certificate in IIS Manager; ARR forwards
 ### Authentication (`SLOC_API_KEYS` / `SLOC_API_KEY`)
 
 Set `SLOC_API_KEYS` (a comma-separated list, the form `install-systemd.sh` and
-`deploy/corp.env.example` write) — or the singular `SLOC_API_KEY` — to require a
+`deploy/corp.env.example` write) - or the singular `SLOC_API_KEY` - to require a
 bearer token on every request. When set, clients must supply one of:
 
 - `Authorization: Bearer <key>` header
@@ -331,7 +331,7 @@ oxide-sloc serve --server
 
 When both are set the server prints `OxideSLOC server running at https://… (TLS)` and accepts HTTPS connections. When running in `--server` mode without TLS, a cleartext warning is logged at startup.
 
-For production deployments a **reverse proxy** (Nginx, Caddy) with `bind_address = "127.0.0.1:4317"` is the preferred approach — TLS termination at the proxy layer avoids certificate management in the binary.
+For production deployments a **reverse proxy** (Nginx, Caddy) with `bind_address = "127.0.0.1:4317"` is the preferred approach - TLS termination at the proxy layer avoids certificate management in the binary.
 
 ### Rate limiting
 
@@ -348,7 +348,7 @@ A sliding-window rate limiter enforces **60 requests per 60-second window per cl
 | `SLOC_BROWSER_NOSANDBOX` | Set to `1` to add `--no-sandbox` to Chromium args (required in Docker) | unset |
 | `SLOC_REGISTRY_PATH` | Override path for `registry.json` | `<out-dir>/registry.json` |
 | `SLOC_API_KEYS` | **Comma-separated** full-access API keys (server mode). This is what `install-systemd.sh` and `deploy/corp.env.example` write. | unset |
-| `SLOC_API_KEY` | Singular alias — a single bearer token. Either variable is honored; `SLOC_API_KEYS` is preferred for rotation. | unset (no auth) |
+| `SLOC_API_KEY` | Singular alias - a single bearer token. Either variable is honored; `SLOC_API_KEYS` is preferred for rotation. | unset (no auth) |
 | `SLOC_BIND` | Listen address (`ip:port`). Overridden by `--bind`; overrides the config file. | `0.0.0.0:4317` (server) / `127.0.0.1:4317` (local) |
 | `SLOC_ALLOWED_ROOTS` | **Colon-separated** absolute paths the web UI may scan. **Server mode is fail-closed:** while unset, every server-side path scan is rejected with HTTP 403. Uploaded folders (Browse) always work regardless. | unset ⇒ no server-side path scanning |
 | `SLOC_RATE_LIMIT` | Per-client-IP request budget per 60-second window | `120` (server) / `60` (local) |
@@ -358,7 +358,7 @@ A sliding-window rate limiter enforces **60 requests per 60-second window per cl
 | `SLOC_AUTH_LOCKOUT_SECS` | Lockout duration in seconds after `SLOC_AUTH_LOCKOUT_FAILS` failures | `3600` |
 | `SLOC_TLS_CERT` | Path to PEM certificate file for native TLS | unset |
 | `SLOC_TLS_KEY` | Path to PEM private key file for native TLS | unset |
-| `SLOC_ALLOWED_HOSTS` | Comma/space-separated `Host` header allowlist. When set (server mode), requests with any other `Host` are rejected `421` — blocks DNS-rebinding / Host-header injection. Health/metrics/webhook paths are exempt; the `SLOC_PUBLIC_URL` host is auto-trusted. | unset ⇒ any Host accepted |
+| `SLOC_ALLOWED_HOSTS` | Comma/space-separated `Host` header allowlist. When set (server mode), requests with any other `Host` are rejected `421` - blocks DNS-rebinding / Host-header injection. Health/metrics/webhook paths are exempt; the `SLOC_PUBLIC_URL` host is auto-trusted. | unset ⇒ any Host accepted |
 | `SLOC_PUBLIC_URL` | Canonical URL clients use (e.g. `https://sloc.corp.local`). Printed at startup with a DNS-resolution check and the exact A-record / hosts-file line to add so LAN users can reach the server by name. | unset |
 | `SLOC_ADMIN_KEY` | Separate operator admin credential. When set, `GET /api/admin/config` (effective-config view) requires it specifically, not a regular user key. | unset ⇒ falls back to the API-key gate |
 | `SLOC_MAX_DISK_MB` | Hard ceiling (MB) on the total size of retained scan artifacts. A background guard deletes the oldest runs when the tree exceeds it, uploads are refused `507` when staging is full, and the UI cleanup policy can only tighten below it. | unset ⇒ no size cap |
@@ -379,7 +379,7 @@ A sliding-window rate limiter enforces **60 requests per 60-second window per cl
 ## Hosting on a corporate LAN / VLAN / VPN / air-gap
 
 Everything below is configured by the **host operator** (environment / systemd unit /
-config TOML). LAN users never touch these settings — the watched-folder, cleanup, disk,
+config TOML). LAN users never touch these settings - the watched-folder, cleanup, disk,
 export, and hostname controls are all operator-owned.
 
 ### Let users reach the server by hostname (not a bare IP)
@@ -392,7 +392,7 @@ SLOC_PUBLIC_URL=https://sloc.corp.local:4317
 ```
 
 At startup the server prints whether `sloc.corp.local` resolves to this machine and, if
-not, the exact record to add — either a DNS **A record** on your DNS server, or a
+not, the exact record to add - either a DNS **A record** on your DNS server, or a
 per-client `hosts` line (`C:\Windows\System32\drivers\etc\hosts` / `/etc/hosts`). Then
 pin the names the server will answer to (defense against DNS-rebinding / Host-header
 injection):
@@ -406,7 +406,7 @@ metrics, and webhook endpoints are exempt so load-balancer probes keep working.
 
 ### Cap disk usage (garbage collection)
 
-Bound how much disk retained artifacts can consume — a background guard deletes the
+Bound how much disk retained artifacts can consume - a background guard deletes the
 **oldest** runs when the tree exceeds the cap, and uploads are refused with `507` when
 the staging area is full:
 
@@ -415,7 +415,7 @@ SLOC_MAX_DISK_MB=20000     # 20 GB hard ceiling
 ```
 
 This is the operator ceiling. The in-UI auto-cleanup policy (age / count / size) can only
-set an *equal or tighter* size cap — never loosen beyond `SLOC_MAX_DISK_MB`.
+set an *equal or tighter* size cap - never loosen beyond `SLOC_MAX_DISK_MB`.
 
 ### Publish reports off-box
 
@@ -431,7 +431,7 @@ SLOC_EXPORT_AUTO=1                       # optional: auto-publish every scan to 
 SLOC_EXPORT_GIT_REPO=https://git.corp.local/team/sloc-reports.git
 SLOC_EXPORT_GIT_BRANCH=oxide-sloc-reports   # default shown
 
-# 3) Confluence — uses the existing Confluence integration (configure at /integrations)
+# 3) Confluence - uses the existing Confluence integration (configure at /integrations)
 ```
 
 Git export reuses the same host-allowlist, per-host credential resolution
@@ -442,7 +442,7 @@ locked-down VLAN or through a corporate proxy.
 
 With `SLOC_ADMIN_KEY` set, `GET /api/admin/config` returns the effective security posture
 (which controls are active, the disk ceiling, export target, hostname settings) and
-requires that admin key specifically — a regular user key is not enough:
+requires that admin key specifically - a regular user key is not enough:
 
 ```bash
 curl -H "X-Admin-Key: $SLOC_ADMIN_KEY" https://sloc.corp.local:4317/api/admin/config
@@ -467,7 +467,7 @@ Three equivalent endpoints return `200 OK` with body `ok`:
 |---|---|
 | `GET /healthz` | Traditional; used by the Docker `HEALTHCHECK` directive |
 | `GET /api/health` | Conventional REST API path; preferred for monitoring tools |
-| `GET /api/version` | Returns `{"name":"oxide-sloc","version":"X.Y.Z"}` — use when the version is needed |
+| `GET /api/version` | Returns `{"name":"oxide-sloc","version":"X.Y.Z"}` - use when the version is needed |
 
 ```bash
 curl http://localhost:4317/healthz

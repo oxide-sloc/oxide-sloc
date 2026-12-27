@@ -47,14 +47,14 @@ pub async fn batch_page_handler(
     let (label, tip, note) = if state.server_mode {
         (
             "Server",
-            "OxideSLOC is running in server mode &mdash; accessible on your LAN.",
+            "OxideSLOC is running in server mode - accessible on your LAN.",
             "In server mode, every path must resolve under a configured scan root \
              (SLOC_ALLOWED_ROOTS); projects outside are reported as failed and skipped.",
         )
     } else {
         (
             "Local",
-            "OxideSLOC is running locally &mdash; only accessible from this machine.",
+            "OxideSLOC is running locally - only accessible from this machine.",
             "Paths are scanned on this machine. Add a comma and a profile name after a path to \
              override the default profile for that project only.",
         )

@@ -5,26 +5,26 @@
 # Default output directory: coverage/
 #
 # Tool priority:
-#   1. cargo-llvm-cov  — preferred; produces LCOV with line + branch coverage
+#   1. cargo-llvm-cov  - preferred; produces LCOV with line + branch coverage
 #        (BRH/BRF LCOV records) and Cobertura XML with function-level data.
 #        Vendored in ci/tools/Cargo.toml for offline install on air-gapped agents.
 #        Install (online):  cargo install cargo-llvm-cov
 #        Install (offline): cargo install --offline cargo-llvm-cov
 #        Also requires:     rustup component add llvm-tools
-#   2. cargo-tarpaulin — cross-platform fallback; produces LCOV (line coverage
-#        only — no branch data) and Cobertura XML.
+#   2. cargo-tarpaulin - cross-platform fallback; produces LCOV (line coverage
+#        only - no branch data) and Cobertura XML.
 #        Install: cargo install cargo-tarpaulin
 #
 # Output files written to OUTPUT_DIR:
-#   lcov.info            — LCOV format; consumed by:
+#   lcov.info            - LCOV format; consumed by:
 #                            • recordCoverage(parser: 'LCOV') in Jenkinsfile
 #                            • sonar.rust.lcov.reportPaths in sonar-project.properties
 #                            • genhtml for HTML fallback report
-#   sonar-coverage.xml   — Cobertura XML; consumed by:
+#   sonar-coverage.xml   - Cobertura XML; consumed by:
 #                            • recordCoverage(parser: 'COBERTURA') in Jenkinsfile
-#                            (sonar.coverageReportPaths is intentionally disabled —
+#                            (sonar.coverageReportPaths is intentionally disabled -
 #                            it expects Generic Coverage format, not Cobertura)
-#   coverage-summary.txt — human-readable line/branch coverage summary
+#   coverage-summary.txt - human-readable line/branch coverage summary
 
 set -euo pipefail
 
@@ -77,7 +77,7 @@ if has_cargo_subcommand llvm-cov; then
     # as a no-op safeguard for environments that didn't install from the toolchain file.
     rustup component add llvm-tools 2>/dev/null || true
 
-    # LCOV output — includes both line coverage (LH/LF) and branch coverage
+    # LCOV output - includes both line coverage (LH/LF) and branch coverage
     # (BRH/BRF) from LLVM source-based instrumentation.  Branch data is used by
     # the Jenkins Coverage plugin's branch % metric and genhtml's branch report.
     cargo llvm-cov \
@@ -90,7 +90,7 @@ if has_cargo_subcommand llvm-cov; then
     # under any mount point (host path or /usr/src inside sonar-scanner-cli).
     sed -i "s|^SF:$(pwd)/|SF:|" "${OUTPUT_DIR}/lcov.info"
 
-    # Cobertura XML — provides function-level hit counts in addition to line
+    # Cobertura XML - provides function-level hit counts in addition to line
     # coverage; consumed by recordCoverage(parser: 'COBERTURA') and SonarQube.
     cargo llvm-cov \
         --workspace \
@@ -106,7 +106,7 @@ fi
 # ── cargo-tarpaulin ───────────────────────────────────────────────────────────
 if has_cargo_subcommand tarpaulin; then
     echo "==> Generating coverage with cargo-tarpaulin"
-    echo "    NOTE: tarpaulin produces line coverage only — no branch data (BRH/BRF)."
+    echo "    NOTE: tarpaulin produces line coverage only - no branch data (BRH/BRF)."
     echo "    Install cargo-llvm-cov for full line + branch coverage."
 
     cargo tarpaulin \
@@ -132,11 +132,11 @@ cat >&2 <<'EOF'
 WARNING: Neither cargo-llvm-cov nor cargo-tarpaulin is installed.
   Coverage data will NOT be generated for Jenkins or SonarQube.
 
-  Recommended — cargo-llvm-cov (produces LCOV with line + branch coverage):
+  Recommended - cargo-llvm-cov (produces LCOV with line + branch coverage):
     cargo install cargo-llvm-cov     # vendored in ci/tools/Cargo.toml for air-gapped agents
     rustup component add llvm-tools  # declared in rust-toolchain.toml
 
-  Alternative — cargo-tarpaulin (line coverage only, no branch data):
+  Alternative - cargo-tarpaulin (line coverage only, no branch data):
     cargo install cargo-tarpaulin
 EOF
 exit 0

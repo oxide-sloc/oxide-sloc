@@ -1,6 +1,6 @@
-# oxide-sloc — full LLM context
+# oxide-sloc - full LLM context
 
-> IEEE 1045-1992 SLOC analysis workbench — CLI, web UI, MCP server, 60 languages, offline-first.
+> IEEE 1045-1992 SLOC analysis workbench - CLI, web UI, MCP server, 60 languages, offline-first.
 
 oxide-sloc counts source lines of code (SLOC), detects unit tests, and produces HTML and PDF
 reports. It is written entirely in Rust and ships as a CLI tool, a localhost Axum web server
@@ -10,17 +10,17 @@ Author: Nima Shafie. License: AGPL-3.0-or-later.
 
 ---
 
-## Architecture — 7-crate workspace
+## Architecture - 7-crate workspace
 
 | Crate | Purpose |
 |---|---|
 | `sloc-config` | `AppConfig` TOML schema, enums (`MixedLinePolicy`, `BinaryFileBehavior`, …) |
 | `sloc-languages` | Language detection + hand-rolled lexical line analyzer (60 languages) |
-| `sloc-core` | File discovery, decoding, aggregation — `analyze()` entry point |
+| `sloc-core` | File discovery, decoding, aggregation - `analyze()` entry point |
 | `sloc-git` | Git CLI wrappers, webhook parsing, scan-schedule store |
 | `sloc-report` | HTML rendering (Askama) + PDF via headless Chromium |
 | `sloc-web` | Axum web server, REST API, form handlers, artifact storage |
-| `sloc-cli` | clap CLI — `analyze`, `report`, `serve`, `diff`, `init`, `send` subcommands |
+| `sloc-cli` | clap CLI - `analyze`, `report`, `serve`, `diff`, `init`, `send` subcommands |
 | `sloc-mcp` | MCP server binary exposing 7 tools to AI agents |
 
 Data flow: CLI/web form → `AppConfig` → `sloc_core::analyze()` → file discovery → decoding →
@@ -28,7 +28,7 @@ language detection → `sloc_languages::analyze_text()` → `AnalysisRun` → HT
 
 ---
 
-## MCP server — AI agent integration
+## MCP server - AI agent integration
 
 The `sloc-mcp` binary implements the Model Context Protocol (MCP). Configure it in `mcp.json`:
 
@@ -49,29 +49,29 @@ The `sloc-mcp` binary implements the Model Context Protocol (MCP). Configure it 
 
 ### MCP tools (7)
 
-**analyze_path** — Run oxide-sloc on a local path. Returns SLOC, comments, blanks, functions,
+**analyze_path** - Run oxide-sloc on a local path. Returns SLOC, comments, blanks, functions,
 classes, test count, and a per-language breakdown.
-- Required: `path` (string) — absolute or relative filesystem path
-- Optional: `config_file` (string) — path to an `.oxide-sloc.toml`
+- Required: `path` (string) - absolute or relative filesystem path
+- Optional: `config_file` (string) - path to an `.oxide-sloc.toml`
 
-**get_metrics_latest** — Fetch metrics from the most recent completed scan on a running server.
+**get_metrics_latest** - Fetch metrics from the most recent completed scan on a running server.
 - Optional: `server_url` (string, default: `SLOC_SERVER_URL`)
 
-**get_metrics_history** — Fetch time-series scan history (timestamps, git refs, SLOC counts).
+**get_metrics_history** - Fetch time-series scan history (timestamps, git refs, SLOC counts).
 - Optional: `server_url`, `limit` (integer, default: 100)
 
-**get_run_metrics** — Fetch metrics for a specific run by UUID.
+**get_run_metrics** - Fetch metrics for a specific run by UUID.
 - Required: `run_id` (string UUID)
 - Optional: `server_url`
 
-**compare_runs** — Diff two JSON result files; returns net SLOC delta, per-language changes,
+**compare_runs** - Diff two JSON result files; returns net SLOC delta, per-language changes,
 test count changes.
 - Required: `baseline_path`, `current_path` (paths to AnalysisRun JSON files)
 
-**health_check** — Verify the server is reachable; returns status and version.
+**health_check** - Verify the server is reachable; returns status and version.
 - Optional: `server_url`
 
-**ingest_result** — Push a headless scan result into a running server's registry (for CI use).
+**ingest_result** - Push a headless scan result into a running server's registry (for CI use).
 - Optional: `server_url`, `json_path`, `json_inline`
 
 Full schemas: `docs/mcp/tool-definitions.json` (MCP format), `docs/mcp/function-definitions.json`
@@ -158,7 +158,7 @@ Pascal/Delphi, Perl, PHP, PowerShell, Protocol Buffers, Python, R, Ruby, Rust, S
 Shell (bash/sh/zsh/ksh), Solidity, SQL, Svelte, Swift, Tcl, TypeScript, Verilog/SystemVerilog,
 VHDL, Visual Basic, Vue, XML/SVG, Zig.
 
-Note: TOML, Markdown, and YAML are intentionally excluded — no meaningful SLOC metric applies.
+Note: TOML, Markdown, and YAML are intentionally excluded - no meaningful SLOC metric applies.
 Language detection uses file extension, shebang line, and optional per-path overrides.
 
 ---

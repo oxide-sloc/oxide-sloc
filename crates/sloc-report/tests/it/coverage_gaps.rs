@@ -5,7 +5,7 @@
 // data shape so the corresponding uncovered render branch executes, then asserts on
 // an observable substring / file size so the coverage is meaningful, not a smoke call.
 //
-// AnalysisRun is constructed directly (all fields pub) — no filesystem I/O needed.
+// AnalysisRun is constructed directly (all fields pub) - no filesystem I/O needed.
 
 use chrono::{TimeZone, Utc};
 use sloc_config::AppConfig;
@@ -20,7 +20,7 @@ use sloc_report::{
     render_html, write_csv, write_html, write_html_with_pdf_link, write_pdf_from_run,
 };
 
-// ── Fixture helpers (local — cannot import from render.rs) ────────────────────
+// ── Fixture helpers (local - cannot import from render.rs) ────────────────────
 
 fn make_file_record(path: &str, lang: Language, code: u64) -> FileRecord {
     let raw = RawLineCounts {
@@ -299,7 +299,7 @@ fn write_pdf_per_file_pages_with_banner() {
     let path = tmp_pdf("perfile-banner");
     let mut run = make_empty_run();
     run.effective_configuration.reporting.report_header_footer =
-        Some("CONFIDENTIAL — Internal Use Only".into());
+        Some("CONFIDENTIAL - Internal Use Only".into());
     for i in 0..45_u64 {
         run.per_file_records.push(make_file_record(
             &format!("src/module_{i:02}.rs"),
@@ -536,7 +536,7 @@ fn write_html_without_coverage_input_stages_nothing() {
 fn write_html_unreadable_coverage_input_preserves_report_without_links() {
     let dir = tempfile::tempdir().unwrap();
     let mut run = make_run();
-    // A resolved path that does not exist — simulates a read failure at report time.
+    // A resolved path that does not exist - simulates a read failure at report time.
     run.coverage_diagnostics = Some(CoverageDiagnostics {
         resolved_path: dir
             .path()

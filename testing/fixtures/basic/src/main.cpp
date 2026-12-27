@@ -9,7 +9,7 @@ static void print_section(const char* title) {
 }
 
 int main(int /*argc*/, char* /*argv*/[]) {
-    std::cout << "Demo Project — Math & String Utilities\n";
+    std::cout << "Demo Project - Math & String Utilities\n";
     std::cout << std::string(40, '=') << "\n";
 
     print_section("Arithmetic");

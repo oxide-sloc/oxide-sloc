@@ -17,7 +17,7 @@ use std::rc::Rc;
 
 use anyhow::{Context, Result};
 
-// Value types whose API is unchanged from printpdf 0.7 through 0.11 — re-exported so the
+// Value types whose API is unchanged from printpdf 0.7 through 0.11 - re-exported so the
 // renderer can keep importing them via `crate::pdf_compat::{Color, Mm, Rgb, BuiltinFont}`.
 pub use printpdf::{BuiltinFont, Color, Mm, Rgb};
 
@@ -57,7 +57,7 @@ pub struct PdfDocumentReference {
 pub struct PdfDocument;
 
 impl PdfDocument {
-    /// Mirror of `printpdf::PdfDocument::new(title, width, height, layer_name)` — creates the
+    /// Mirror of `printpdf::PdfDocument::new(title, width, height, layer_name)` - creates the
     /// document with its first page and returns `(doc, page_index, layer_index)`.
     // Intentionally returns a tuple, not `Self`: this reproduces printpdf 0.7's factory
     // signature so the renderer's `let (doc, page, layer) = PdfDocument::new(..)` is unchanged.
@@ -85,7 +85,7 @@ impl PdfDocument {
 }
 
 impl PdfDocumentReference {
-    /// Builtin fonts require no registration in printpdf's op model — the handle is the font itself.
+    /// Builtin fonts require no registration in printpdf's op model - the handle is the font itself.
     /// Kept fallible to match the 0.7 signature the renderer calls (`.ok()?` / `.map_err(..)?`).
     // Signature intentionally mirrors printpdf 0.7's fallible `&self` method so the renderer's
     // call sites keep compiling unchanged; the implementation is trivially infallible.
@@ -147,7 +147,7 @@ impl PdfPageHandle {
     }
 }
 
-/// Stand-in for printpdf 0.7's `PdfLayerReference` — a cheap clonable handle to one page's
+/// Stand-in for printpdf 0.7's `PdfLayerReference` - a cheap clonable handle to one page's
 /// op buffer. Drawing methods push the equivalent printpdf `Op`s in call order, so the
 /// resulting content stream matches the old imperative draw sequence.
 #[derive(Clone)]

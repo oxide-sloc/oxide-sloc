@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upsert an oxide-sloc summary page in Confluence with a link to the report.
 
-Fully opt-in: if the base URL or token is absent it prints a note and exits 0 —
+Fully opt-in: if the base URL or token is absent it prints a note and exits 0 -
 it never fails the build. Standard library only (urllib), so it works on an
 air-gapped controller (where it will simply no-op because the endpoint is
 unreachable). Supports Confluence Server/Data Center and Cloud REST.
@@ -14,11 +14,11 @@ Environment
 -----------
 CONFLUENCE_BASE_URL   e.g. https://confluence.example.com  (Server/DC)
                       or   https://your-domain.atlassian.net/wiki  (Cloud)
-CONFLUENCE_TOKEN      bearer token (Server/DC PAT) — OR set CONFLUENCE_USER +
+CONFLUENCE_TOKEN      bearer token (Server/DC PAT) - OR set CONFLUENCE_USER +
                       CONFLUENCE_TOKEN for Cloud basic auth (email:api-token)
 CONFLUENCE_SPACE_KEY  space to write into (required)
 CONFLUENCE_PARENT_ID  optional parent page id
-CONFLUENCE_PAGE_TITLE optional page title (default: "oxide-sloc — <job/slug>")
+CONFLUENCE_PAGE_TITLE optional page title (default: "oxide-sloc - <job/slug>")
 REPORT_URL            link to the published report (shown on the page)
 BUILD_URL / JOB_NAME / BUILD_NUMBER  Jenkins context (optional)
 
@@ -150,7 +150,7 @@ def _attach(api: str, pid: str, auth: str, out_dir: str) -> None:
     """Best-effort: upload the HTML/PDF report as page attachments.
 
     Idempotency: re-posting the same filename to `/child/attachment` updates the
-    attachment to a new version on many Confluence versions — but some Server/DC
+    attachment to a new version on many Confluence versions - but some Server/DC
     versions REJECT the re-POST with 400 ("Cannot add a new attachment with same
     file name as an existing attachment"). In that case we look up the existing
     attachment id and POST the new bytes to `/child/attachment/{id}/data`, which
@@ -268,7 +268,7 @@ def _load_scan_result(out_dir: str, slug: str) -> dict:
     """Load the scan-result JSON for the summary table.
 
     Prefers ``result_<slug>.json`` but ALWAYS falls back to any ``result_*.json``
-    — if the scan wrote its output under a name that drifts from the SLOC_PROJECT
+    - if the scan wrote its output under a name that drifts from the SLOC_PROJECT
     slug, looking only for result_<slug>.json would silently publish an all-zeros
     table. Returns {} (and warns) when nothing loadable is found.
     """
@@ -357,7 +357,7 @@ def main() -> None:
     data = _load_scan_result(out_dir, slug)
 
     title = os.environ.get("CONFLUENCE_PAGE_TITLE", "").strip() or (
-        f"oxide-sloc — {os.environ.get('JOB_NAME', slug) or 'report'}"
+        f"oxide-sloc - {os.environ.get('JOB_NAME', slug) or 'report'}"
     )
     report_url = os.environ.get("REPORT_URL", os.environ.get("BUILD_URL", "")).strip()
     body_storage = _storage_body(data, report_url)

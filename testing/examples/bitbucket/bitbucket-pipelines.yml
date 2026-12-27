@@ -1,6 +1,6 @@
 # oxide-sloc Bitbucket Pipelines integration
 #
-# STANDALONE EXAMPLE — runs oxide-sloc inside Bitbucket's own Pipelines runner and
+# STANDALONE EXAMPLE - runs oxide-sloc inside Bitbucket's own Pipelines runner and
 # posts native Code Insights. If instead you run oxide-sloc from JENKINS and just
 # want to post a commit build-status back to Bitbucket, the pipeline already does
 # that via ci/jenkins/notify-bitbucket.sh (wired into post{always}). See:
@@ -19,7 +19,7 @@
 #   6. Optionally publishes all artifacts to a Sonatype Nexus repository.
 #      (The NEXUS_* variables below map onto ci/artifact-push.sh, which also
 #      supports artifactory / s3 / minio / azure-blob / gcs / gitlab-packages /
-#      github-packages / generic-http — set ARTIFACT_REPO_TYPE directly to use
+#      github-packages / generic-http - set ARTIFACT_REPO_TYPE directly to use
 #      another backend instead of the Nexus-named shims.)
 #
 # Bitbucket Code Insights docs:
@@ -116,7 +116,7 @@ pipelines:
         script:
           - |
             if [ -z "${NEXUS_REPO_URL:-}" ]; then
-              echo "NEXUS_REPO_URL not set — skipping Nexus publish."
+              echo "NEXUS_REPO_URL not set - skipping Nexus publish."
               exit 0
             fi
 
@@ -141,7 +141,7 @@ pipelines:
             FILES_TO_PUSH="${FILES_TO_PUSH# }"
 
             if [ -z "${FILES_TO_PUSH}" ]; then
-              echo "No artifact files found — skipping."
+              echo "No artifact files found - skipping."
               exit 0
             fi
 
@@ -173,7 +173,7 @@ pipelines:
           - |
             # Only post a PR comment when this pipeline runs on a pull-request branch.
             if [ -z "${BITBUCKET_PR_ID:-}" ]; then
-              echo "Not a PR build — skipping PR comment."
+              echo "Not a PR build - skipping PR comment."
               exit 0
             fi
 
@@ -238,7 +238,7 @@ ${LANG_TABLE}\\n\\n\
           script:
             - |
               if [ -z "${NEXUS_REPO_URL:-}" ]; then
-                echo "NEXUS_REPO_URL not set — skipping Nexus publish."
+                echo "NEXUS_REPO_URL not set - skipping Nexus publish."
                 exit 0
               fi
 
@@ -263,7 +263,7 @@ ${LANG_TABLE}\\n\\n\
               FILES_TO_PUSH="${FILES_TO_PUSH# }"
 
               if [ -z "${FILES_TO_PUSH}" ]; then
-                echo "No artifact files found — skipping."
+                echo "No artifact files found - skipping."
                 exit 0
               fi
 

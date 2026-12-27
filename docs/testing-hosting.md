@@ -37,6 +37,6 @@ image) when bare-metal isn't available.
   `certutil -user -addstore Root ~/.oxide-sloc/tls/ca.crt`, or use `-k` to confirm
   the server itself is serving HTTPS.
 - **Full-tunnel VPN / AP-isolation / inter-VLAN ACLs** can block LAN reachability
-  even after the firewall is open — the launcher banner calls these out. Test from
+  even after the firewall is open - the launcher banner calls these out. Test from
   a peer on the same wired subnet first.
 - Record results against the current release version (`oxide-sloc --version`).

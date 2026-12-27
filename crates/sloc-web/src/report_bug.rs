@@ -4,10 +4,10 @@
 // "Report a Bug" page (`/report-bug`). Lets a user file a bug against the repository this
 // build came from. Two audiences, one page:
 //
-//   * Networked users of the upstream project — the page builds a pre-filled "New Issue" URL
+//   * Networked users of the upstream project - the page builds a pre-filled "New Issue" URL
 //     for the detected tracker (GitHub / GitLab) and opens it in a new tab. No token stored,
 //     no secrets: the user reviews and submits on the tracker itself.
-//   * Air-gapped forks — the same form instead produces a portable Markdown "report bundle",
+//   * Air-gapped forks - the same form instead produces a portable Markdown "report bundle",
 //     stamped with the fork's own origin remote, that the user carries across the air-gap to
 //     their internal maintainer to file on the internal tracker.
 //
@@ -65,7 +65,7 @@ impl BugTrackerKind {
     }
 }
 
-/// How the target repository was determined — surfaced to the user so they understand where a
+/// How the target repository was determined - surfaced to the user so they understand where a
 /// report will go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TargetSource {
@@ -252,7 +252,7 @@ pub(crate) async fn report_bug_handler(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — Report a Bug</title>
+  <title>OxideSLOC - Report a Bug</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -378,7 +378,7 @@ pub(crate) async fn report_bug_handler(
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -403,7 +403,7 @@ pub(crate) async fn report_bug_handler(
        data-version="{{ version }}"
        data-platform="{{ platform }}">
     <h1>Report a Bug</h1>
-    <p class="subtitle">Found something wrong? Describe it below. Fields marked with an asterisk are required. Your report is assembled entirely in your browser — nothing is sent anywhere until you choose an action.</p>
+    <p class="subtitle">Found something wrong? Describe it below. Fields marked with an asterisk are required. Your report is assembled entirely in your browser - nothing is sent anywhere until you choose an action.</p>
 
     <div class="target-card">
       <span class="target-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></span>
@@ -429,10 +429,10 @@ pub(crate) async fn report_bug_handler(
       </div>
 
       <div class="form-group">
-        <label>Screenshots / images <span class="field-hint">(optional — drag, paste, or click to add)</span></label>
+        <label>Screenshots / images <span class="field-hint">(optional - drag, paste, or click to add)</span></label>
         <div class="rb-drop" id="rbDrop" tabindex="0" role="button" aria-label="Add images">
           <div class="rb-drop-text"><strong>Click to choose</strong>, drag images here, or paste from the clipboard</div>
-          <div class="rb-drop-hint">PNG, JPEG, GIF, or WebP — up to 6 images, 5 MB each</div>
+          <div class="rb-drop-hint">PNG, JPEG, GIF, or WebP - up to 6 images, 5 MB each</div>
           <input id="rbFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
         </div>
         <div class="rb-thumbs" id="rbThumbs"></div>
@@ -460,9 +460,9 @@ pub(crate) async fn report_bug_handler(
 
       <p class="airgap-note">
         {% if prefill_supported %}
-        <strong>Online:</strong> "Open a new issue" pre-fills the {{ host_label }} form in a new tab. Any images you attach are downloaded at the same time so you can drag them straight into the {{ host_label }} comment box, which uploads them for you — pre-filled issue URLs cannot carry image data themselves.<br>
+        <strong>Online:</strong> "Open a new issue" pre-fills the {{ host_label }} form in a new tab. Any images you attach are downloaded at the same time so you can drag them straight into the {{ host_label }} comment box, which uploads them for you - pre-filled issue URLs cannot carry image data themselves.<br>
         {% endif %}
-        <strong>Air-gapped:</strong> "Download report bundle" saves a portable report stamped with this build's origin remote — a single Markdown file, or a <code>.zip</code> (the report plus an <code>images/</code> folder) when you attach images. Carry it across the air-gap to your OxideSLOC maintainer, who can file it on the internal tracker. To point this page at your own internal repository, set the <code>SLOC_BUG_REPORT_URL</code> environment variable (or the <code>[reporting] bug_report_url</code> config key).
+        <strong>Air-gapped:</strong> "Download report bundle" saves a portable report stamped with this build's origin remote - a single Markdown file, or a <code>.zip</code> (the report plus an <code>images/</code> folder) when you attach images. Carry it across the air-gap to your OxideSLOC maintainer, who can file it on the internal tracker. To point this page at your own internal repository, set the <code>SLOC_BUG_REPORT_URL</code> environment variable (or the <code>[reporting] bug_report_url</code> config key).
       </p>
     </div>
   </div>
@@ -757,7 +757,7 @@ pub(crate) async fn report_bug_handler(
   })();
   </script>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} — local code metrics workbench &nbsp;·&nbsp;
+    oxide-sloc v{{ version }} - local code metrics workbench &nbsp;·&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>

@@ -1,21 +1,21 @@
-# oxide-sloc CI configuration — MASTER / shared default environment
+# oxide-sloc CI configuration - MASTER / shared default environment
 #
 # This is the single, organization-wide "master" scan configuration that every
 # repository inherits. Point one parameterized Jenkins "oxide-sloc" job at many
 # repositories (via SCAN_REPO_URL) and set CI_PRESET=master so they all share
-# these defaults — change a rule here once and every project picks it up on its
+# these defaults - change a rule here once and every project picks it up on its
 # next scan.
 #
 # Inheritance model:
 #   * This file holds the fleet-wide SCAN defaults (what counts as code, which
 #     dirs to skip, IEEE policies, style bucket, hotspot window, etc.).
-#   * A repo that needs to differ overrides only what it must — either with a
+#   * A repo that needs to differ overrides only what it must - either with a
 #     repo-local `.oxide-sloc.toml` / `[profiles.*]`, or with the per-job
 #     Jenkins parameters (MIXED_LINE_POLICY, ENABLED_LANGUAGES, EXCLUDE_GLOBS,
 #     STYLE_COL_THRESHOLD, ACTIVITY_WINDOW, ...), which layer on top of the preset.
 #   * The upload / notify TARGETS (Nexus, Confluence, Jira, Bitbucket, webhook,
 #     email) are environment-wide and live on the shared Jenkins job as
-#     parameters / credentials, NOT in this TOML — so one place defines "where
+#     parameters / credentials, NOT in this TOML - so one place defines "where
 #     results go" for the whole fleet. See docs/ci-integrations.md.
 #
 # Use with: oxide-sloc analyze ./src --config ci/sloc-ci-master.toml

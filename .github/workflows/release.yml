@@ -11,17 +11,17 @@ permissions: {}
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true  # opt in ahead of the June 2026 forced migration
 
-# Required secrets (all optional — steps skip gracefully if not set):
-#   WINDOWS_CERTIFICATE          — base64-encoded PFX for Windows Authenticode signing
-#   WINDOWS_CERTIFICATE_PASSWORD — password for the PFX
-#   APPLE_DEVELOPER_ID_CERT      — base64-encoded PFX for macOS Developer ID signing
-#   APPLE_DEVELOPER_ID_CERT_PASSWORD — password for the macOS PFX
-#   APPLE_NOTARIZE_APPLE_ID      — Apple ID email for notarization
-#   APPLE_NOTARIZE_PASSWORD      — app-specific password for notarization
-#   APPLE_NOTARIZE_TEAM_ID       — Apple Developer Team ID
-#   GPG_PRIVATE_KEY              — armored GPG private key (gpg --export-secret-key --armor)
-#   GPG_PASSPHRASE               — passphrase protecting the GPG key
-#   VT_API_KEY                   — VirusTotal API v3 key for malware scanning
+# Required secrets (all optional - steps skip gracefully if not set):
+#   WINDOWS_CERTIFICATE          - base64-encoded PFX for Windows Authenticode signing
+#   WINDOWS_CERTIFICATE_PASSWORD - password for the PFX
+#   APPLE_DEVELOPER_ID_CERT      - base64-encoded PFX for macOS Developer ID signing
+#   APPLE_DEVELOPER_ID_CERT_PASSWORD - password for the macOS PFX
+#   APPLE_NOTARIZE_APPLE_ID      - Apple ID email for notarization
+#   APPLE_NOTARIZE_PASSWORD      - app-specific password for notarization
+#   APPLE_NOTARIZE_TEAM_ID       - Apple Developer Team ID
+#   GPG_PRIVATE_KEY              - armored GPG private key (gpg --export-secret-key --armor)
+#   GPG_PASSPHRASE               - passphrase protecting the GPG key
+#   VT_API_KEY                   - VirusTotal API v3 key for malware scanning
 
 jobs:
   build:
@@ -206,7 +206,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "llvm-strip failed with exit code $LASTEXITCODE" }
             Write-Output "Debug overlay stripped."
           } else {
-            Write-Output "llvm-strip not found — skipping strip step."
+            Write-Output "llvm-strip not found - skipping strip step."
           }
 
       - name: Check for signing certificate
@@ -340,7 +340,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           # In a virtual workspace cargo-cyclonedx writes one SBOM next to each
-          # member's Cargo.toml — never at the repo root — so scope it to the binary
+          # member's Cargo.toml - never at the repo root - so scope it to the binary
           # crate (its dependency tree spans the whole workspace) and hoist the
           # generated file to the root for a stable upload path.
           # cargo-cyclonedx has no `-p`/package selector; scope with --manifest-path.
@@ -364,7 +364,7 @@ jobs:
           path: sbom.cdx.json
           if-no-files-found: error
 
-  # Industry-standard supply-chain scan with Syft (SBOM) + Grype (vulnerabilities) — the
+  # Industry-standard supply-chain scan with Syft (SBOM) + Grype (vulnerabilities) - the
   # recognized tooling external reviewers trust, alongside the cargo-cyclonedx SBOM above.
   # Syft emits both SPDX and CycloneDX; Grype scans the CycloneDX SBOM. Report-only: the
   # SARIF goes to code scanning and the SBOMs + Grype report ship as release assets. A CVE
@@ -471,12 +471,12 @@ jobs:
           # Auto-detect format: raw armor starts with "-----BEGIN"; anything else
           # is assumed to be base64-encoded armor (the most common mis-store pattern).
           first10="${GPG_PRIVATE_KEY:0:10}"
-          echo "GPG key format probe — first 10 chars: '${first10}'"
+          echo "GPG key format probe - first 10 chars: '${first10}'"
           if [[ "$first10" == "-----BEGIN" ]]; then
             echo "Format: raw armored key"
             printf '%s\n' "$GPG_PRIVATE_KEY" > "$GPG_KEY_FILE"
           else
-            echo "Format: base64-encoded armored key — decoding"
+            echo "Format: base64-encoded armored key - decoding"
             printf '%s' "$GPG_PRIVATE_KEY" | base64 --decode > "$GPG_KEY_FILE"
           fi
           echo "First line of decoded key: $(head -1 "$GPG_KEY_FILE")"
@@ -577,8 +577,8 @@ jobs:
           if not VT_API_KEY:
               with open(REPORT_PATH, "w") as fh:
                   fh.write("## VirusTotal Scan Results\n\n")
-                  fh.write("*Skipped — VT_API_KEY secret not configured.*\n")
-              print("VT_API_KEY not set — skipping scan.")
+                  fh.write("*Skipped - VT_API_KEY secret not configured.*\n")
+              print("VT_API_KEY not set - skipping scan.")
               sys.exit(0)
 
           # Collect target binaries
@@ -730,7 +730,7 @@ jobs:
     name: Publish GitHub Release
     # NOTE: virustotal is intentionally NOT a dependency. VT is best-effort
     # (continue-on-error), but a VT *timeout* is recorded as `cancelled`, not
-    # `failure`, and continue-on-error does not cover cancellation — so listing
+    # `failure`, and continue-on-error does not cover cancellation - so listing
     # it here let a slow VT scan cancel the whole release (skipping publish).
     # The VT scan report is still consumed opportunistically below via a
     # continue-on-error download; if VT has not finished, the release notes
@@ -834,7 +834,7 @@ jobs:
           # and lets install.sh (the default scripts/run.sh prebuilt path) unpack it.
           # install.sh PREFERS the .tar.gz on locked-down hosts where `unzip` is
           # absent and PowerShell is restricted but GNU tar (bundled with Git Bash)
-          # works. Ship both every release — update-dist.yml later clobbers them with
+          # works. Ship both every release - update-dist.yml later clobbers them with
           # the MSVC-signed build, but the release must not depend on that follow-on
           # running, or it is left without the .tar.gz the run.sh path needs. Both are
           # packaged from the SAME exe so they carry a byte-identical binary.
@@ -876,16 +876,16 @@ jobs:
           prerelease: ${{ steps.pre.outputs.is_prerelease }}
           generate_release_notes: true
           body: |
-            ${{ steps.pre.outputs.is_prerelease == 'true' && format('> **{0} build** — please test and report issues before the stable release. Core functionality is complete; minor rough edges may remain.', steps.pre.outputs.label) || '' }}
+            ${{ steps.pre.outputs.is_prerelease == 'true' && format('> **{0} build** - please test and report issues before the stable release. Core functionality is complete; minor rough edges may remain.', steps.pre.outputs.label) || '' }}
 
             ## Download
 
             | Platform | File | Notes |
             |---|---|---|
-            | Linux x86-64 | `oxide-sloc-linux-x86_64` | Static binary (musl) — works on any x86-64 Linux |
+            | Linux x86-64 | `oxide-sloc-linux-x86_64` | Static binary (musl) - works on any x86-64 Linux |
             | Linux arm64 | `oxide-sloc-linux-arm64` | Requires glibc ≥ 2.17 (Raspberry Pi 4, AWS Graviton, Ampere, etc.) |
             | Windows x86-64 | `oxide-sloc-windows-x86_64.exe` | Windows 10/11 |
-            | Windows x86-64 (archive) | `oxide-sloc-windows-x64.zip` / `oxide-sloc-windows-x64.tar.gz` | Same exe, zipped/tarred — used by `scripts/run.sh` + `install.sh` prebuilt path (`.tar.gz` preferred on locked-down hosts) |
+            | Windows x86-64 (archive) | `oxide-sloc-windows-x64.zip` / `oxide-sloc-windows-x64.tar.gz` | Same exe, zipped/tarred - used by `scripts/run.sh` + `install.sh` prebuilt path (`.tar.gz` preferred on locked-down hosts) |
             | macOS x86-64 | `oxide-sloc-macos-x86_64` | Intel Mac |
             | macOS Apple Silicon | `oxide-sloc-macos-arm64` | M1/M2/M3/M4 Mac |
             | Vendor archive | `vendor.tar.gz.aa` + `.ab` + `.ac` + `vendor.checksums.sha256` | Rust dependency sources (split gzip parts) for air-gapped builds |
@@ -895,7 +895,7 @@ jobs:
 
             Checksums for all release assets are in `SHA256SUMS.txt`.
             GPG detached signatures (`.sig`), Sigstore cosign bundles (`.bundle`), and SLSA provenance attestations (`.sigstore.json`) are included for each binary.
-            Supply chain scanned with **Syft** (SBOM), **Grype**, and **Trivy** — full results also in the repository's Security → Code scanning tab. See `docs/supply-chain.md`.
+            Supply chain scanned with **Syft** (SBOM), **Grype**, and **Trivy** - full results also in the repository's Security → Code scanning tab. See `docs/supply-chain.md`.
             The GPG public key used for signing is `oxide-sloc-signing-key.asc`.
 
             ## Quick install
@@ -917,7 +917,7 @@ jobs:
             curl -Lo oxide-sloc https://github.com/oxide-sloc/oxide-sloc/releases/download/${{ github.ref_name }}/oxide-sloc-macos-x86_64
             chmod +x oxide-sloc && sudo mv oxide-sloc /usr/local/bin/
 
-            # Windows — rename and add to PATH
+            # Windows - rename and add to PATH
             ren oxide-sloc-windows-x86_64.exe oxide-sloc.exe
 
             # Verify checksum (Linux / macOS)
@@ -927,7 +927,7 @@ jobs:
             gpg --import oxide-sloc-signing-key.asc
             gpg --verify oxide-sloc-linux-x86_64.sig oxide-sloc-linux-x86_64
 
-            # Verify cosign bundle (keyless — requires cosign installed).
+            # Verify cosign bundle (keyless - requires cosign installed).
             # The identity flags pin the signature to this repo's release workflow.
             cosign verify-blob \
               --bundle oxide-sloc-linux-x86_64.bundle \
@@ -950,7 +950,7 @@ jobs:
             ```
 
   smoke-install:
-    name: Smoke test — install.sh --online (internal)
+    name: Smoke test - install.sh --online (internal)
     needs: [publish]
     runs-on: ubuntu-latest
     # Only meaningful when a real GitHub Release was created (tag push)
@@ -1003,16 +1003,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # Skip pre-release tags (alpha/beta/rc) — winget only accepts stable versions
+    # Skip pre-release tags (alpha/beta/rc) - winget only accepts stable versions
     if: ${{ !contains(github.ref_name, 'alpha') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'rc') }}
     # Non-fatal until the initial PR to microsoft/winget-pkgs is merged;
-    # the action cannot create a new package — only update an existing one.
+    # the action cannot create a new package - only update an existing one.
     continue-on-error: true
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
     steps:
       # The releaser needs a classic PAT (public_repo) to fork + push to
-      # microsoft/winget-pkgs. When WINGET_TOKEN is unset — or set but expired —
+      # microsoft/winget-pkgs. When WINGET_TOKEN is unset - or set but expired -
       # the action aborts with "GitHub token is invalid", surfacing a red check.
       # Gate the submission on the secret being present AND accepted by the
       # GitHub API so the job skips cleanly until a valid token is configured.
@@ -1021,7 +1021,7 @@ jobs:
         run: |
           if [ -z "$WINGET_TOKEN" ]; then
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::WINGET_TOKEN secret not set — skipping winget submission."
+            echo "::notice::WINGET_TOKEN secret not set - skipping winget submission."
             exit 0
           fi
           # Validate the PAT: an expired/revoked token still passes the -n check
@@ -1034,7 +1034,7 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::WINGET_TOKEN is set but the GitHub API rejected it (HTTP ${code}) — the PAT is likely expired or revoked. Skipping winget submission until it is rotated."
+            echo "::warning::WINGET_TOKEN is set but the GitHub API rejected it (HTTP ${code}) - the PAT is likely expired or revoked. Skipping winget submission until it is rotated."
           fi
 
       - if: steps.token.outputs.present == 'true'
@@ -1096,7 +1096,7 @@ jobs:
             echo "$out"
             if [ $rc -eq 0 ]; then return 0; fi
             if echo "$out" | grep -qE "already uploaded|already exists on crates\.io"; then
-              echo "$crate already published at this version — skipping."
+              echo "$crate already published at this version - skipping."
               return 0
             fi
             return 1

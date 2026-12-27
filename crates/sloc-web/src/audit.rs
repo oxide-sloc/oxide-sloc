@@ -4,15 +4,15 @@
 
 //! Structured security audit logging for SIEM ingestion.
 //!
-//! Every security-relevant event — authentication success/failure, session
-//! lifecycle (login/logout), lockout, and unauthenticated-server refusals — is
+//! Every security-relevant event - authentication success/failure, session
+//! lifecycle (login/logout), lockout, and unauthenticated-server refusals - is
 //! emitted through [`record`], which:
 //!
 //! 1. Always emits a structured `tracing` event on the `audit` target so it flows
 //!    into whatever subscriber the operator has configured (stdout, journald, …).
 //! 2. When `SLOC_AUDIT_LOG=<path>` is set, additionally appends the event as a
 //!    single JSON line (JSONL) to that file. JSONL is the lingua franca of SIEM
-//!    ingestion (Splunk, Elastic/Logstash, Sentinel, Loki) — one self-describing
+//!    ingestion (Splunk, Elastic/Logstash, Sentinel, Loki) - one self-describing
 //!    record per line, tail-and-ship friendly.
 //!
 //! The JSON sink is deliberately append-only and best-effort: a failure to write
@@ -162,9 +162,9 @@ fn seed_prev_from_file(path: &str) -> String {
 
 /// Record one security audit event.
 ///
-/// * `event`   — stable machine-readable event name (e.g. `auth_failure`).
-/// * `outcome` — one of `success`, `failure`, `denied`, `warning`.
-/// * `fields`  — additional key/value context (peer IP, path, method, reason …).
+/// * `event`   - stable machine-readable event name (e.g. `auth_failure`).
+/// * `outcome` - one of `success`, `failure`, `denied`, `warning`.
+/// * `fields`  - additional key/value context (peer IP, path, method, reason …).
 ///
 /// Emits a structured `tracing` event always, and appends a JSON line to the
 /// `SLOC_AUDIT_LOG` file when configured.
@@ -196,7 +196,7 @@ fn append_json_line(path: &str, event: &str, outcome: &str, fields: &[(&str, &st
         .unwrap_or_else(std::sync::PoisonError::into_inner);
 
     // Self-maintaining: rotate the sink by size before appending so it can never
-    // grow without bound. Rotation failure is non-fatal — we still try to append.
+    // grow without bound. Rotation failure is non-fatal - we still try to append.
     let max_bytes = audit_log_max_bytes();
     if max_bytes > 0
         && let Err(e) =
@@ -353,8 +353,8 @@ pub fn verify_audit_file(path: &std::path::Path, key: &str) -> AuditVerifyReport
         expected_prev = stored_mac;
     }
     // Chain-tip anchoring: a forward walk alone cannot detect tail truncation or
-    // full erasure, because every prefix of a valid chain — including a
-    // zero-record file — satisfies the per-record checks. For any non-empty
+    // full erasure, because every prefix of a valid chain - including a
+    // zero-record file - satisfies the per-record checks. For any non-empty
     // chained log, require the sealed sidecar to attest the final MAC we walked
     // to. A missing, malformed, or mismatched sidecar fails closed.
     if records > 0 {
@@ -367,7 +367,7 @@ pub fn verify_audit_file(path: &std::path::Path, key: &str) -> AuditVerifyReport
                     ok: false,
                     first_bad_line: None,
                     detail: Some(
-                        "chain tip does not match the sealed sidecar — the log was \
+                        "chain tip does not match the sealed sidecar - the log was \
                          truncated or the sidecar is stale"
                             .to_owned(),
                     ),
@@ -403,7 +403,7 @@ mod tests {
     fn record_does_not_panic() {
         // Smoke test: the public entry point must never panic regardless of whether
         // a sink is configured (it reads the process-global env var, so it makes no
-        // assertions about file contents — that is covered below via append_json_line).
+        // assertions about file contents - that is covered below via append_json_line).
         record("unit_test_event", "success", &[("k", "v")]);
     }
 
@@ -574,7 +574,7 @@ mod tests {
 
         // Full erasure: an empty file with a surviving sidecar also fails.
         std::fs::write(&path, "").unwrap();
-        // (empty file verifies vacuously ok — records == 0 — but seeding a
+        // (empty file verifies vacuously ok - records == 0 - but seeding a
         //  restart would re-adopt the sealed tip, not genesis). Re-write a
         //  single forged-prefix record to exercise the mismatch path again.
         std::fs::write(&path, format!("{l1}\n")).unwrap();

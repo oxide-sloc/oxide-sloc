@@ -1,7 +1,7 @@
 """oxide-sloc CI build dashboard generator.
 
 Reads CI output artifacts from <output-dir> and writes a single self-contained
-HTML file with inline SVG charts and CSS.  Requires only Python 3 standard library —
+HTML file with inline SVG charts and CSS.  Requires only Python 3 standard library -
 no pip installs, no external JS libraries, and no Jenkins plugins beyond the core
 ``archiveArtifacts`` step.
 
@@ -36,7 +36,7 @@ Output
 Environment variables read
 --------------------------
 BUILD_NUMBER   Jenkins build number shown in the header.
-BUILD_URL      Jenkins build URL — used for the "← Back to Jenkins build" link.
+BUILD_URL      Jenkins build URL - used for the "← Back to Jenkins build" link.
 JOB_NAME       Jenkins job name shown in the header.
 SCAN_PATH      Path that was scanned (shown in the header).
 """
@@ -52,7 +52,7 @@ from glob import glob
 from typing import Optional
 import csv
 
-# XML parsing uses defusedxml exclusively — it hardens against entity expansion (billion
+# XML parsing uses defusedxml exclusively - it hardens against entity expansion (billion
 # laughs), external-entity resolution, and DTD retrieval. If defusedxml is unavailable we
 # skip parsing report XML rather than fall back to a parser that does not harden entities.
 try:
@@ -62,13 +62,13 @@ except ImportError:  # pragma: no cover
     ET = None  # type: ignore[assignment]
     _XML_SAFE = False
 
-_MAX_XML_BYTES = 10 * 1024 * 1024  # 10 MB — guard against oversized JUnit/coverage files
+_MAX_XML_BYTES = 10 * 1024 * 1024  # 10 MB - guard against oversized JUnit/coverage files
 
 
 # ---------------------------------------------------------------------------
-# Timestamp handling — render in the timezone the oxide-sloc app uses (PT by
+# Timestamp handling - render in the timezone the oxide-sloc app uses (PT by
 # default), mirroring the web UI's fmt_la_time / is_pacific_dst logic so the CI
-# dashboard agrees with the interactive report. Standard library only — no
+# dashboard agrees with the interactive report. Standard library only - no
 # tzdata dependency required for the default Pacific path.
 # ---------------------------------------------------------------------------
 
@@ -102,7 +102,7 @@ def _pacific(dt_utc: datetime):
     """Return (utc_offset, label) for US Pacific time at the given UTC instant.
 
     DST starts the 2nd Sunday of March at 02:00 PST (10:00 UTC) and ends the
-    1st Sunday of November at 02:00 PDT (09:00 UTC) — matches sloc-web.
+    1st Sunday of November at 02:00 PDT (09:00 UTC) - matches sloc-web.
     """
     y = dt_utc.year
     start = _nth_sunday_utc(y, 3, 2, 10)
@@ -182,7 +182,7 @@ def _norm_repo_url(url) -> str:
         return ""
     # Drop scheme (https://, ssh://, git://, file://, ...).
     s = re.sub(r"^[A-Za-z][A-Za-z0-9+.\-]*://", "", s)
-    # Drop scp-like git@host: — keep host:path but remove the leading userinfo.
+    # Drop scp-like git@host: - keep host:path but remove the leading userinfo.
     s = re.sub(r"^[^@/]+@", "", s)
     # Normalize scp-style "host:path" to "host/path" so it matches the URL form.
     s = s.replace(":", "/", 1) if (":" in s and "/" not in s.split(":", 1)[0]) else s
@@ -287,7 +287,7 @@ def svg_hbar(data: list) -> str:
         disp_label = label if len(label) <= 18 else label[:17] + "…"
         bar_w = int(bar_max * value / max_val)
         pct = value / total_val * 100
-        # Tooltip text — e.g. "cpp = 603 code lines (73.0% of total)". Used by
+        # Tooltip text - e.g. "cpp = 603 code lines (73.0% of total)". Used by
         # both the JS interactive tooltip (data-tip) and the native <title> fallback.
         tip = f"{label} = {fmt_full(value)} code lines ({pct:.1f}% of total)"
 
@@ -304,7 +304,7 @@ def svg_hbar(data: list) -> str:
         )
 
         # Full-row transparent hit target so hovering ANYWHERE on the row (label,
-        # bar, or count) triggers the tooltip + bar "pop" animation — essential for
+        # bar, or count) triggers the tooltip + bar "pop" animation - essential for
         # tiny bars whose painted width rounds to ~0 (e.g. "c = 1"). data-i links
         # it to its .bar-rect; data-tip drives the JS tooltip; <title> is the
         # no-JS fallback. pointer-events="all" makes the transparent fill hoverable.
@@ -458,7 +458,7 @@ def chip(
     ----------
     val_html
         The large value shown at the top.  May contain intentional inline HTML
-        such as ``<span style="color:green">OK</span>`` — NOT escaped here.
+        such as ``<span style="color:green">OK</span>`` - NOT escaped here.
     label
         Short uppercase label shown below the value.  Will be html-escaped.
     sub
@@ -586,10 +586,10 @@ def parse_lcov(path: str) -> tuple:
 # In-page download helper. Fetches an artifact same-origin and saves it via a
 # blob: URL. A blob: URL is a first-party, potentially-trustworthy origin, so a
 # download triggered from it is NOT subject to Chrome/Brave "insecure download
-# blocked" — the rule that fires when a .zip/.xlsx is fetched over plain HTTP
+# blocked" - the rule that fires when a .zip/.xlsx is fetched over plain HTTP
 # (exactly what the htmlpublisher "Zip" button does). If this script can't run
 # (strict CSP), the anchors' href attributes remain a working fallback.
-# ASCII-only, no async/await — safe under the trend-reports JS rules.
+# ASCII-only, no async/await - safe under the trend-reports JS rules.
 _DOWNLOAD_JS = """(function () {
   function saveBlob(url, name) {
     fetch(url, { credentials: 'same-origin' })
@@ -697,7 +697,7 @@ def parse_trend_history(path: str) -> list:
       repo_url, branch, commit
 
     The last three columns were appended to the schema later, so older CSVs that
-    stop after ``files_analyzed`` still parse — the new fields default to "".
+    stop after ``files_analyzed`` still parse - the new fields default to "".
     Returns a list of dicts sorted oldest-first.  Returns [] on any error.
     """
     if not os.path.isfile(path):
@@ -715,7 +715,7 @@ def parse_trend_history(path: str) -> list:
                         "comment_lines":  int(row.get("comment_lines", 0)),
                         "blank_lines":    int(row.get("blank_lines", 0)),
                         "files_analyzed": int(row.get("files_analyzed", 0)),
-                        # New columns — backward compatible (empty when absent).
+                        # New columns - backward compatible (empty when absent).
                         "repo_url":       str(row.get("repo_url", "") or ""),
                         "branch":         str(row.get("branch", "") or ""),
                         "commit":         str(row.get("commit", "") or ""),
@@ -791,7 +791,7 @@ def _delta_chip(same_repo_history, code_lines, cur_repo_name):
             f"vs build #{t_prev_build['build']}",
             tip=(
                 f"Net change in code lines since build #{t_prev_build['build']} "
-                f"(the previous scan of {html.escape(cur_repo_name)}) — positive means "
+                f"(the previous scan of {html.escape(cur_repo_name)}) - positive means "
                 "the codebase grew, negative means it shrank. Compared same-repo only, "
                 "so unrelated projects this job scanned never skew the delta."
             ),
@@ -933,7 +933,7 @@ def _capability_banner(capabilities):
 <div class="capability-banner" role="status">
   <div class="capability-banner-icon" aria-hidden="true">&#9888;</div>
   <div class="capability-banner-body">
-    <div class="capability-banner-title">Running in native mode &mdash; enhanced plugins not enabled</div>
+    <div class="capability-banner-title">Running in native mode - enhanced plugins not enabled</div>
     <p class="capability-banner-text">{html.escape(reason)}</p>
     {plugin_list}
   </div>
@@ -1038,7 +1038,7 @@ def _downloads_section(out_dir, slug):
         if not os.path.isfile(os.path.join(out_dir, fname)):
             continue
         # Download links carry data-dl + a download attr so the in-page blob
-        # helper (dashboard_<slug>.js) saves them via a blob: URL — that counts
+        # helper (dashboard_<slug>.js) saves them via a blob: URL - that counts
         # as a first-party/secure origin, so Chrome/Brave do NOT apply the
         # "insecure download blocked" rule that fires on plain-HTTP .zip/.xlsx
         # downloads (the htmlpublisher "Zip" button hits exactly that block).
@@ -1063,7 +1063,7 @@ def _downloads_section(out_dir, slug):
 <div class="card">
   <div class="card-title">Report &amp; Exports</div>
   <p class="export-hint">Use these links instead of the top-right <strong>Zip</strong>
-     button &mdash; they save directly and avoid the browser's
+     button - they save directly and avoid the browser's
      &ldquo;insecure download blocked&rdquo; warning on plain-HTTP servers.</p>
   <div class="export-grid">
     {''.join(export_links)}
@@ -1084,7 +1084,7 @@ def _trend_delta_line(hist):
         f'{html.escape(f"{sign}{fmt(d)}")} code lines since build #{prev_h["build"]}'
         f'&nbsp;&middot;&nbsp;'
         f'<span style="color:#8a6a5a;font-weight:400">range: '
-        f'{html.escape(fmt(min(v for _, v in pts)))} &ndash; '
+        f'{html.escape(fmt(min(v for _, v in pts)))} - '
         f'{html.escape(fmt(max(v for _, v in pts)))}</span></p>'
     )
 
@@ -1108,7 +1108,7 @@ def _trend_view_b(same_repo_history, cur_repo_name, cur_branch, cur_repo_norm):
     if len(same_repo_history) == 1 or cur_repo_norm:
         return f"""
     <p class="muted-msg">Only one recorded scan of
-    <strong>{html.escape(cur_repo_name)}</strong> so far &mdash; a per-project trend
+    <strong>{html.escape(cur_repo_name)}</strong> so far - a per-project trend
     line appears once this repository has been scanned at least twice by this job.</p>"""
     return ""
 
@@ -1122,7 +1122,7 @@ def _trend_view_a(trend_history, n_distinct_repos):
     mixed_note = ""
     if n_distinct_repos > 1:
         mixed_note = (
-            f'<p class="trend-mixed-warn">&#9888; Mixed projects &mdash; this '
+            f'<p class="trend-mixed-warn">&#9888; Mixed projects - this '
             f"Jenkins job has scanned <strong>{n_distinct_repos}</strong> distinct "
             "repositories. Points below can jump between unrelated codebases; use "
             "the <em>This project only</em> view above for a like-for-like trend.</p>"
@@ -1221,7 +1221,7 @@ def _repo_history_context(data, slug, trend_history):
     cur_branch    = str(data.get("git_branch", "") or "").strip()
 
     # Rows in history that belong to THIS project (normalized-URL match). When the
-    # current repo URL is unknown (empty), we cannot filter reliably — treat the
+    # current repo URL is unknown (empty), we cannot filter reliably - treat the
     # per-project view as "all rows" so the dashboard still renders a trend.
     if cur_repo_norm:
         same_repo_history = [
@@ -1358,7 +1358,7 @@ def generate(out_dir: str, slug: Optional[str] = None) -> None:
     # ── CI capabilities banner ──────────────────────────────────────────────
     # When richer visualization plugins could not be installed (no system-admin
     # rights, or an air-gapped controller with no offline bundle), show a calm
-    # warning banner explaining it — never an error. When plugins are active, or
+    # warning banner explaining it - never an error. When plugins are active, or
     # no capability probe ran, show nothing (or a subtle confirmation).
     capability_banner = _capability_banner(capabilities)
 
@@ -1375,12 +1375,12 @@ def generate(out_dir: str, slug: Optional[str] = None) -> None:
     # sparkline can jump wildly between unrelated codebases. We render two views
     # in one card with a dependency-free inline toggle:
     #
-    #   View B "This project only (<repo>)" — DEFAULT. Rows whose normalized
+    #   View B "This project only (<repo>)" - DEFAULT. Rows whose normalized
     #          repo_url matches this run's repo. Apples-to-apples.
-    #   View A "All builds of this Jenkins job" — every row, with a prominent
+    #   View A "All builds of this Jenkins job" - every row, with a prominent
     #          warning that it may mix N distinct repositories.
     #
-    # The toggle is two radio-driven <label>s + CSS sibling selectors — no JS
+    # The toggle is two radio-driven <label>s + CSS sibling selectors - no JS
     # required, matching the existing dashboard's dependency-free style.
     trend_section = _trend_section(
         same_repo_history, trend_history, cur_repo_name, cur_branch,
@@ -1400,7 +1400,7 @@ def generate(out_dir: str, slug: Optional[str] = None) -> None:
         )
 
     # ── Assemble the full HTML page ─────────────────────────────────────────
-    page_title = f"oxide-sloc Graphical Report — {slug}"
+    page_title = f"oxide-sloc Graphical Report - {slug}"
 
     html_out = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1900,7 +1900,7 @@ body {{
   <div class="site-header-row">
     <span class="brand">oxide-sloc</span>
     <span class="header-div"></span>
-    <span class="dash-title">Graphical Report &mdash; {html.escape(slug)}</span>
+    <span class="dash-title">Graphical Report - {html.escape(slug)}</span>
     <div class="header-fill"></div>
     {back_link}
   </div>
@@ -2016,7 +2016,7 @@ body {{
         os.path.basename(p) for p in glob(os.path.join(out_dir, "sub_*.html"))
     )
 
-    # 1. CI dashboard bundle — the dashboard is the entry point.
+    # 1. CI dashboard bundle - the dashboard is the entry point.
     ci_dir = os.path.join(out_dir, "ci-report")
     _reset_dir(ci_dir)
     with open(os.path.join(ci_dir, "index.html"), "w", encoding="utf-8") as fh:
@@ -2035,7 +2035,7 @@ body {{
         ci_dir,
     )
 
-    # 2. Full interactive report bundle — only when the report was generated.
+    # 2. Full interactive report bundle - only when the report was generated.
     report_html = os.path.join(out_dir, f"report_{slug}.html")
     if os.path.isfile(report_html):
         html_dir = os.path.join(out_dir, "html-report")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Web UI health check — start the oxide-sloc server, poll for HTTP 200, then stop it.
+# Web UI health check - start the oxide-sloc server, poll for HTTP 200, then stop it.
 # BINARY is set by the Jenkinsfile environment{} block.
 set -euo pipefail
 
@@ -17,7 +17,7 @@ kill "${SERVER_PID}" 2>/dev/null || true
 wait "${SERVER_PID}" 2>/dev/null || true
 
 if [ "${HTTP_CODE}" != "200" ]; then
-    echo "Web UI returned HTTP ${HTTP_CODE} — expected 200"
+    echo "Web UI returned HTTP ${HTTP_CODE} - expected 200"
     exit 1
 fi
-echo "Web UI responded with HTTP 200 — OK"
+echo "Web UI responded with HTTP 200 - OK"

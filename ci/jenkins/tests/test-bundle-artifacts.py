@@ -9,7 +9,7 @@ bundle-artifacts.py must:
       (html/ json/ csv/ pdf/ xlsx/ config/ dashboard/);
   (c) include a local-import/ tree when present (from `oxide-sloc bundle`);
   (d) skip missing inputs without failing;
-  (e) build both with stdlib only (no `zip` binary) — verified implicitly since
+  (e) build both with stdlib only (no `zip` binary) - verified implicitly since
       the test imports/opens them with zipfile/tarfile.
 
 generate-trend-csv.py must:
@@ -18,7 +18,7 @@ generate-trend-csv.py must:
   (g) populate repo_url/branch/commit from SLOC_TREND_* env, normalizing repo_url
       (drop scheme + userinfo + trailing .git);
   (h) append rows to a PRE-EXISTING 6-column CSV without corrupting it (the new
-      columns simply appear on the new row) — backward compatibility.
+      columns simply appear on the new row) - backward compatibility.
 
 Run:  python3 ci/jenkins/tests/test-bundle-artifacts.py
 Exit code 0 = all assertions passed.
@@ -68,7 +68,7 @@ def test_bundle():
     slug = "widget_abc1234"
     with tempfile.TemporaryDirectory() as d:
         # Lay down a representative flat artifact set (some formats deliberately
-        # ABSENT — pdf/xlsx/coverage — to exercise the skip-missing path).
+        # ABSENT - pdf/xlsx/coverage - to exercise the skip-missing path).
         _write(os.path.join(d, f"result_{slug}.json"), _sample_result())
         _write(os.path.join(d, f"report_{slug}.html"), "<html>report</html>")
         _write(os.path.join(d, f"report_{slug}.css"), "body{}")

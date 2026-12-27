@@ -1,16 +1,16 @@
 // Additional coverage-boost integration tests for sloc-web.
 //
 // These target handler/helper branches not exercised by the existing suites:
-//   * api_metrics_churn_handler — per-scan churn computed across two scans of the
+//   * api_metrics_churn_handler - per-scan churn computed across two scans of the
 //     same project (the prev/curr delta branch);
-//   * build_test_scope_sub_entry / build_scope_entry_for_run — the submodule branch
+//   * build_test_scope_sub_entry / build_scope_entry_for_run - the submodule branch
 //     of the /test-metrics scope JSON, reached when an ingested run carries
 //     submodule summaries whose language tallies include tests;
-//   * apply_submodule_filter — /api/metrics/history?submodule=<name> sourcing metrics
+//   * apply_submodule_filter - /api/metrics/history?submodule=<name> sourcing metrics
 //     from a SubmoduleSummary inside each scan's JSON artifact;
-//   * build_preview_html + render_submodule_chips + collect_preview_rows — /preview of
+//   * build_preview_html + render_submodule_chips + collect_preview_rows - /preview of
 //     a real directory tree that declares git submodules via .gitmodules;
-//   * build_sub_run + the serve_submodule_* artifact arms — a real analyze with
+//   * build_sub_run + the serve_submodule_* artifact arms - a real analyze with
 //     submodule breakdown, then fetching the per-submodule HTML/PDF artifacts.
 
 use axum::{

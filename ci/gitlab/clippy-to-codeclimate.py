@@ -9,7 +9,7 @@ log. It is the GitLab-native analogue of the Jenkins warnings-ng "recordIssues"
 step.
 
 The strict `-D warnings` gate stays in the separate `clippy` job; this converter
-feeds the non-gating `codequality` job, so it must never fail the build — it
+feeds the non-gating `codequality` job, so it must never fail the build - it
 emits an empty array `[]` on any malformed input rather than erroring out.
 
 Input : newline-delimited JSON from `cargo clippy --message-format=json`
@@ -98,7 +98,7 @@ def _finding_from_message(message):
     path = _rel_path(span["file_name"])
     begin = int(span.get("line_start", 1))
     # Non-cryptographic dedup key for identical findings; not a security digest.
-    # SHA-256 (not SHA-1) so SAST weak-hash rules stay quiet — the value is only
+    # SHA-256 (not SHA-1) so SAST weak-hash rules stay quiet - the value is only
     # a stable Code Climate fingerprint, any collision-resistant hash works.
     fingerprint = hashlib.sha256(
         f"{path}:{begin}:{check_name}:{text}".encode("utf-8"),

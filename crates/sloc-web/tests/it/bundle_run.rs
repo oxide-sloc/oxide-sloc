@@ -1,4 +1,4 @@
-// Tests for `sloc_web::bundle_run` — the shared entry point behind the CLI `bundle`
+// Tests for `sloc_web::bundle_run` - the shared entry point behind the CLI `bundle`
 // command. Verifies the run directory + `result_<stem>.json` + `registry.json` are all
 // created, and that the registry holds one entry whose `json_path` points at the written
 // result file. This is the exact contract the local Compare / "Scan Delta" page relies on.
@@ -78,7 +78,7 @@ fn bundle_run_writes_layout_and_registers_entry() {
         "run dir name folds in the branch and short run id"
     );
 
-    // result_<stem>.json — stem is <label>_<git_commit_short>.
+    // result_<stem>.json - stem is <label>_<git_commit_short>.
     let result_json = run_dir.join("json").join("result_myproject_abc1234.json");
     assert!(
         result_json.is_file(),

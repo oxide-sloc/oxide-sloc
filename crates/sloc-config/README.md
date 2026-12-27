@@ -6,10 +6,10 @@ Configuration schema, TOML parsing, and CLI flag types for [oxide-sloc](https://
 
 This crate defines `AppConfig` and all nested configuration structs used across the oxide-sloc workspace:
 
-- `DiscoveryConfig` — glob filters, ignore rules, submodule handling
-- `AnalysisConfig` — IEEE 1045-1992 counting parameters (continuation lines, blank-in-block-comment policy, compiler directives)
-- `ReportingConfig` — output paths, report title, mixed-line policy
-- `WebConfig` — bind address, port, TLS, API key
+- `DiscoveryConfig` - glob filters, ignore rules, submodule handling
+- `AnalysisConfig` - IEEE 1045-1992 counting parameters (continuation lines, blank-in-block-comment policy, compiler directives)
+- `ReportingConfig` - output paths, report title, mixed-line policy
+- `WebConfig` - bind address, port, TLS, API key
 
 Enums: `MixedLinePolicy`, `BinaryFileBehavior`, `FailureBehavior`, `ContinuationLinePolicy`, `BlankInBlockCommentPolicy`.
 

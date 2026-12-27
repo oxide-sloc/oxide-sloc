@@ -310,7 +310,7 @@ pub struct RawLineCounts {
     /// C/C++ only: variable declarations at file / namespace scope (globals, file-statics).
     #[serde(default)]
     pub variables_global: u64,
-    /// C/C++ only: object-like preprocessor macro definitions (`#define NAME value`) — named
+    /// C/C++ only: object-like preprocessor macro definitions (`#define NAME value`) - named
     /// compile-time constants. Function-like macros (`#define F(x) …`) are excluded.
     #[serde(default)]
     pub macro_definitions: u64,
@@ -1442,7 +1442,7 @@ const SP_JAVA: SymbolPatterns = SymbolPatterns {
     ],
     variables: &[],
     imports: &["import "],
-    // JUnit 4 & 5, TestNG — annotations appear on their own line before the method
+    // JUnit 4 & 5, TestNG - annotations appear on their own line before the method
     tests: &[
         "@Test",
         "@ParameterizedTest",
@@ -1496,7 +1496,7 @@ const SP_CSHARP: SymbolPatterns = SymbolPatterns {
     ],
     variables: &["var "],
     imports: &["using "],
-    // MSTest, NUnit, xUnit — attributes on their own line before the method
+    // MSTest, NUnit, xUnit - attributes on their own line before the method
     tests: &[
         "[TestMethod]",
         "[Test]",
@@ -1556,7 +1556,7 @@ const TEST_PATTERNS_C_CPP: &[&str] = &[
     "RUN_TEST(",
     "TEST_IGNORE(",
     "TEST_FAIL(",
-    // Check (libcheck — embedded C)
+    // Check (libcheck - embedded C)
     "START_TEST(",
     "tcase_add_test(",
     "suite_create(",
@@ -1990,7 +1990,7 @@ const SP_ERLANG: SymbolPatterns = SymbolPatterns {
     classes: &["-module("],
     variables: &[],
     imports: &["-import(", "-include(", "-include_lib("],
-    // EUnit: test names end in `_test`/`_test_` (suffix — not prefix-matchable), so we
+    // EUnit: test names end in `_test`/`_test_` (suffix - not prefix-matchable), so we
     // only count the `?assert*` macro family, which is line-prefixable.
     tests: &[],
     assertions: &[
@@ -2347,7 +2347,7 @@ const HASH_BASE: StaticLangConfig = StaticLangConfig {
     has_preprocessor: false,
 };
 
-/// Static language-scan configuration table — one entry per supported language.
+/// Static language-scan configuration table - one entry per supported language.
 /// Used by `language_scan_config` to avoid a 41-arm match.  All `SP_*` constants
 /// referenced here are defined above in the same module.
 static LANG_SCAN_TABLE: &[(Language, StaticLangConfig)] = &[
@@ -2915,7 +2915,7 @@ static LANG_SCAN_TABLE: &[(Language, StaticLangConfig)] = &[
 /// Private to this crate; constructed inside `analyze_text`.
 #[derive(Debug, Clone, Copy)]
 struct IeeeFlags {
-    /// True for C, C++, and Objective-C — languages with a C preprocessor.
+    /// True for C, C++, and Objective-C - languages with a C preprocessor.
     has_preprocessor_directives: bool,
     /// Mirrors `AnalysisOptions::blank_in_block_comment_as_comment`.
     blank_in_block_comment_as_comment: bool,
@@ -3134,7 +3134,7 @@ fn advance_inside_span(
     string_state: &mut Option<StringState>,
     code: &mut Vec<u8>,
 ) -> Option<usize> {
-    // Inside a string literal — string content is not code, so blank it out of the mask.
+    // Inside a string literal - string content is not code, so blank it out of the mask.
     if let Some(state) = *string_state {
         facts.has_code = true;
         let (new_state, advance) = process_string_char(state, chars, i);
@@ -3143,7 +3143,7 @@ fn advance_inside_span(
         return Some(advance);
     }
 
-    // Inside a block comment — advance until the closing delimiter.
+    // Inside a block comment - advance until the closing delimiter.
     if *in_block_comment {
         facts.has_multi_comment = true;
         let advance = step_through_block_comment(chars, i, config.block_comment, in_block_comment);
@@ -3167,7 +3167,7 @@ fn scan_line(
 ) {
     let mut i = 0usize;
     while i < chars.len() {
-        // Already inside a string literal or block comment — advance until its closing delimiter.
+        // Already inside a string literal or block comment - advance until its closing delimiter.
         if let Some(advance) = advance_inside_span(
             chars,
             i,
@@ -3181,14 +3181,14 @@ fn scan_line(
             continue;
         }
 
-        // Whitespace outside any string/comment — preserve as a boundary in the mask.
+        // Whitespace outside any string/comment - preserve as a boundary in the mask.
         if chars[i].is_whitespace() {
             code.push(b' ');
             i += 1;
             continue;
         }
 
-        // Attempt to open a string literal — the opening delimiter is not code.
+        // Attempt to open a string literal - the opening delimiter is not code.
         if let Some((new_state, advance)) = try_open_string(chars, i, config) {
             facts.has_code = true;
             *string_state = Some(new_state);
@@ -3206,7 +3206,7 @@ fn scan_line(
             continue;
         }
 
-        // Line comment — rest of the line is a comment; stop scanning.
+        // Line comment - rest of the line is a comment; stop scanning.
         if config
             .line_comments
             .iter()
@@ -3216,7 +3216,7 @@ fn scan_line(
             break;
         }
 
-        // Plain code character — copy it into the mask (ASCII bytes only; branch keywords are
+        // Plain code character - copy it into the mask (ASCII bytes only; branch keywords are
         // ASCII, so non-ASCII code is blanked without affecting the count).
         facts.has_code = true;
         let ch = chars[i];
@@ -3267,7 +3267,7 @@ fn finalize_line_facts(
     //       shell / Makefile continuation), or
     //   (b) carries code that does not terminate its statement, so a statement split across
     //       several physical lines counts as one logical code line (applies to every
-    //       language via its logical-SLOC strategy — see `code_line_continues_statement`).
+    //       language via its logical-SLOC strategy - see `code_line_continues_statement`).
     let is_continuation = ieee.collapse_continuation_lines
         && !in_block_comment
         && string_state.is_none()
@@ -3334,8 +3334,8 @@ fn process_physical_line(
     let chars: Vec<char> = line.chars().collect();
     // `code_mask` receives only the line's actual code bytes; string-literal and comment
     // regions are blanked to spaces (positions preserved for word-boundary matching) so that
-    // branch keywords embedded in string constants — e.g. `&&`, `||`, `?`, `=>` inside an
-    // HTML/JS template literal — are not miscounted as control-flow branches.
+    // branch keywords embedded in string constants - e.g. `&&`, `||`, `?`, `=>` inside an
+    // HTML/JS template literal - are not miscounted as control-flow branches.
     let mut code_mask: Vec<u8> = Vec::with_capacity(chars.len());
     scan_line(
         &chars,
@@ -3461,7 +3461,7 @@ fn accumulate_lsloc(raw: &mut RawLineCounts, trimmed: &str, strategy: LslocStrat
 ///
 /// Operates on the code-only byte mask (`scan_line` already blanked string-literal and comment
 /// regions to spaces), so a trailing `// comment` or a `;` inside a string never skews the
-/// terminator test. Preprocessor directives are always treated as complete lines here — the
+/// terminator test. Preprocessor directives are always treated as complete lines here - the
 /// backslash rule in `finalize_line_facts` handles multi-line macros. The terminator set is
 /// driven by the language's logical-SLOC strategy so the behaviour generalises across languages:
 /// C-family / semicolon languages end statements on `;`, `{`, `}`, or `:`; brace-light languages
@@ -3542,7 +3542,7 @@ fn analyze_generic(text: &str, config: ScanConfig, ieee: IeeeFlags) -> RawFileAn
 /// Coarse per-physical-line classification used by the code-ownership attribution pass in
 /// `sloc-core`. Deliberately three-way (blame is physical-line based, and the ownership view
 /// only needs code / comment / blank) so that per-author tallies sum exactly to a file's
-/// physical line count. This is *not* the IEEE policy classifier — it does not collapse
+/// physical line count. This is *not* the IEEE policy classifier - it does not collapse
 /// continuation lines or split the fine-grained mixed/docstring buckets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -3555,7 +3555,7 @@ pub enum LineCategory {
 /// Classify every physical line of `text` (for `language`) into exactly one [`LineCategory`],
 /// returning one entry per physical line in source order. Reuses the same lexical scanner as
 /// [`analyze_text`] so block-comment / string state is tracked identically, but assigns a
-/// category to each physical line without continuation collapsing — keeping the result aligned
+/// category to each physical line without continuation collapsing - keeping the result aligned
 /// one-to-one with `git blame`'s per-line output. Blank lines inside a block comment are
 /// reported as `Comment`, matching the IEEE default.
 pub fn classify_physical_lines(language: Language, text: &str) -> Vec<LineCategory> {
@@ -3621,7 +3621,7 @@ fn categorize_physical_line(
             LineCategory::Blank
         }
     } else {
-        // Non-empty, non-comment, non-code (rare "skipped/unknown") — attribute as code so
+        // Non-empty, non-comment, non-code (rare "skipped/unknown") - attribute as code so
         // ownership totals never silently drop physical lines.
         LineCategory::Code
     }
@@ -3738,7 +3738,7 @@ const fn c_type_char_ok(c: char) -> bool {
 }
 
 /// True when `name` (the token immediately before `(` or the assignment/terminator) is a
-/// plausible C/C++ identifier — allowing leading `*`/`&`/`~` and a `Scope::` qualifier.
+/// plausible C/C++ identifier - allowing leading `*`/`&`/`~` and a `Scope::` qualifier.
 fn c_name_is_identifier(name: &str) -> bool {
     let core = name.trim_start_matches(['*', '&', '~']);
     let seg = core.rsplit("::").next().unwrap_or(core);
@@ -3753,7 +3753,7 @@ fn c_name_is_identifier(name: &str) -> bool {
 /// Heuristic: does `trimmed` look like a C/C++ function definition or prototype?
 ///
 /// Recognises `<return-type> <name>(...)` regardless of the return type, so functions returning
-/// user-defined or namespaced types (`std::string foo(...)`, `MyClass bar(...)`) are counted —
+/// user-defined or namespaced types (`std::string foo(...)`, `MyClass bar(...)`) are counted -
 /// the fixed keyword list in `functions_prefix_paren` only caught built-in return types. Rejects
 /// calls (`foo(x)`, `obj.m(x)`, `std::sort(v)`), control flow (`if (...)`), and initialisers
 /// (`T x = f(y)`).
@@ -3762,7 +3762,7 @@ fn looks_like_c_function(trimmed: &str) -> u64 {
         return 0;
     };
     let pre = trimmed[..paren].trim();
-    // The segment before `(` must be a clean `<type> <name>` — reject anything containing
+    // The segment before `(` must be a clean `<type> <name>` - reject anything containing
     // assignment, statement terminators, member access, indexing, or arithmetic/logical
     // operators, all of which indicate an expression or call rather than a definition.
     if pre.is_empty() || pre.contains("->") || !pre.chars().all(c_type_char_ok) {
@@ -3783,7 +3783,7 @@ fn looks_like_c_function(trimmed: &str) -> u64 {
         return 0;
     }
     // Disambiguate the "most vexing parse": `T v(expr);` is a variable direct-initialisation, not
-    // a function. Only the `;`-terminated form is ambiguous — a definition ends with `{` (or a
+    // a function. Only the `;`-terminated form is ambiguous - a definition ends with `{` (or a
     // continued signature). Treat it as a function only when the parentheses hold a parameter
     // list (empty, comma-separated, or containing type markers) rather than a lone value.
     if trimmed.ends_with(';') {
@@ -3838,13 +3838,13 @@ fn looks_like_c_variable(trimmed: &str) -> u64 {
 /// as member / local / global in C and C++.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CScope {
-    /// `class` / `struct` / `union` body — declarations inside are member variables.
+    /// `class` / `struct` / `union` body - declarations inside are member variables.
     Aggregate,
-    /// Function body — declarations inside are local variables.
+    /// Function body - declarations inside are local variables.
     Function,
-    /// `namespace` body — declarations inside are global-scope variables.
+    /// `namespace` body - declarations inside are global-scope variables.
     Namespace,
-    /// Control / other block (`if`/`for`/`{ … }`) — treated as local (blocks live in functions).
+    /// Control / other block (`if`/`for`/`{ … }`) - treated as local (blocks live in functions).
     Block,
 }
 
@@ -3932,7 +3932,7 @@ fn skip_string_literal(bytes: &[u8], i: usize, in_str: &mut Option<u8>) -> Optio
 
 /// Determine whether a C/C++ code line opens a named scope, to label the `{` it introduces.
 /// Returns `None` for lines that merely declare (`struct Foo f;`), forward-declare (`struct Foo;`),
-/// or prototype (`int f(int);`) — none of which open a body.
+/// or prototype (`int f(int);`) - none of which open a body.
 fn c_line_scope_kind(trimmed: &str) -> Option<CScope> {
     // A `;` with no `{` on the line is a declaration/prototype, not a body opener.
     if trimmed.contains(';') && !trimmed.contains('{') {
@@ -4458,7 +4458,7 @@ def fn_a():
 
     #[test]
     fn rust_test_attr_counts_as_test_not_function() {
-        // #[test] is a standalone attribute line — counted as a test, never as a function
+        // #[test] is a standalone attribute line - counted as a test, never as a function
         let (f, _, _, _, t, _, _) = sym(Language::Rust, "#[test]");
         assert_eq!(t, 1, "#[test] must be counted as a test");
         assert_eq!(f, 0, "#[test] attribute must not be counted as a function");

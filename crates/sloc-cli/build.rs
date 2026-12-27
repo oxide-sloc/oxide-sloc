@@ -62,7 +62,7 @@ fn embed_windows_resources() {
     }
 
     println!(
-        "cargo:warning=oxide-sloc: PE version info not embedded (rc.exe and windres not found — install Windows SDK or MinGW)"
+        "cargo:warning=oxide-sloc: PE version info not embedded (rc.exe and windres not found - install Windows SDK or MinGW)"
     );
 }
 

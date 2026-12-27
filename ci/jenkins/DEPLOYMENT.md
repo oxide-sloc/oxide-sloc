@@ -1,4 +1,4 @@
-# oxide-sloc Jenkins — deployment & plugin resilience
+# oxide-sloc Jenkins - deployment & plugin resilience
 
 This is the handoff for whoever manages the Jenkins **controller + agent** (the
 "infra side"). It covers what the pipeline needs to run, what it does *without*
@@ -9,13 +9,13 @@ Test Result and Coverage views.
 
 The pipeline is built to run on a **plain Jenkins with no admin rights and none of
 the enrichment plugins**. Every plugin-specific step is guarded (`try/catch
-(Throwable)`), so a missing plugin only removes *its* view — it never fails the
+(Throwable)`), so a missing plugin only removes *its* view - it never fails the
 build. When a plugin is absent, the underlying data is still produced and
 **archived under Build Artifacts**, so nothing is lost but the sidebar link.
 
 ## Plugin tiers
 
-### Required (pipeline can't run without these — all standard Jenkins plugins)
+### Required (pipeline can't run without these - all standard Jenkins plugins)
 
 | Plugin | Used for |
 |---|---|
@@ -28,10 +28,10 @@ build. When a plugin is absent, the underlying data is still produced and
 
 These come with Jenkins' default "suggested plugins" and need no special action.
 (`ansiColor`/AnsiColor was **removed** from the pipeline so it is no longer
-required — you can install it and re-add `ansiColor('xterm')` if you want coloured
+required - you can install it and re-add `ansiColor('xterm')` if you want coloured
 logs.)
 
-### Optional — enrichment (guarded; absence only drops the view)
+### Optional - enrichment (guarded; absence only drops the view)
 
 | Plugin | View you get | Without it |
 |---|---|---|
@@ -43,28 +43,28 @@ logs.)
 | `badge` | run-row badge + summary panel | build description still carries the metrics |
 | `bitbucket-build-status-notifier` | commit status pushed to Bitbucket | the plugin-independent `notify-bitbucket.sh` path still works |
 
-Full list + offline bundle: `ci/jenkins/plugins.txt` and `ci/resources/…` — see
+Full list + offline bundle: `ci/jenkins/plugins.txt` and `ci/resources/…` - see
 `ci/jenkins/README.md`. The pipeline auto-detects which of these are installable
 (`detect-capabilities.py`) and shows a banner in the native dashboard when it had
 to degrade.
 
-## Running with only the required plugins — exactly what you get
+## Running with only the required plugins - exactly what you get
 
 With **only the required plugins** (i.e. no enrichment plugins installed):
 
 - ✅ Full SLOC/test/coverage/complexity/COCOMO analysis (it's the oxide-sloc
   binary, not a plugin).
 - ✅ The **native self-contained dashboard** (`dashboard_<slug>.html`) with the
-  interactive charts — archived under Build Artifacts; download and open it.
-- ✅ HTML / PDF / CSV / XLSX / JSON reports — archived under Build Artifacts.
+  interactive charts - archived under Build Artifacts; download and open it.
+- ✅ HTML / PDF / CSV / XLSX / JSON reports - archived under Build Artifacts.
 - ✅ Build description with the headline metrics.
 - ⚠️ No sidebar report links, no trend charts, no Test/Coverage/Warnings views
   (those need the enrichment plugins, which need admin to install). A calm banner
-  in the dashboard explains this — it is **not** an error.
+  in the dashboard explains this - it is **not** an error.
 
 So the report is always reachable; the plugins only add controller-side views.
 
-## Infra agent — next steps to enable Test Result (B) and Coverage (C)
+## Infra agent - next steps to enable Test Result (B) and Coverage (C)
 
 These two views need **tools on the agent**, not just plugins. Add them to the
 agent image (`/root/ci-cd-example/jenkins-instance/Dockerfile` in the deployment
@@ -86,14 +86,14 @@ RUN rustup component add llvm-tools-preview \
 The repo ships `ci/jenkins/install-rust-cache.sh`, which installs **both** tools
 (from prebuilt binaries, with a `cargo install` fallback) into the agent's
 persistent `~/.rust-cache/cargo/bin`. **The agent's provisioning MUST run that
-script on (re)creation** — either bake it into the image build, or run it as a
+script on (re)creation** - either bake it into the image build, or run it as a
 one-shot on first boot. If it doesn't, a container rebuild silently loses the
 tools: the pipeline then falls back to `cargo test` (no Test Result view) and
 skips Coverage until the next provision. The pipeline's offline auto-install is a
 safety net, **not** a guarantee.
 
 Offline/air-gapped agents: both tools are also vendored in `ci/tools/Cargo.toml`.
-The pipeline's fallback installs nextest offline by **path** — it copies
+The pipeline's fallback installs nextest offline by **path** - it copies
 `vendor/cargo-nextest` out and runs `cargo install --offline --path …` so the dep
 tree resolves against the workspace `vendored-sources`. A plain
 `cargo install --offline cargo-nextest` does **not** work: `cargo install` ignores
@@ -109,7 +109,7 @@ After the rebuild:
   the image as above, selecting `cargo-nextest` yields the Test Result view with no fallback.
 - **Coverage** appears when a build runs with `RUN_COVERAGE=true` (left
   opt-in: it implies `BUILD_MODE=source`, recompiles instrumented, ~4-5 min/build, and runs
-  oxide-sloc's *own* llvm-cov — meaningful for self-CI, not external-repo scans). The view is served
+  oxide-sloc's *own* llvm-cov - meaningful for self-CI, not external-repo scans). The view is served
   at **`/job/<job>/<n>/coverage/`**. SonarQube imports coverage from **LCOV**, not
   the Cobertura XML, so the Cobertura duplicate-element quirk doesn't affect it.
 
@@ -120,13 +120,13 @@ Create these under **Manage Jenkins → Credentials** (IDs must match exactly):
 | Credential ID | Type | Enables |
 |---|---|---|
 | `jenkins-api-token` | Secret text (a valid **admin** API token) | plugin-capability detection → dashboard shows full mode instead of the degraded banner; also the CSP relaxation for the interactive dashboard charts |
-| `<your-scm-cred>` | Username+token / SSH key | cloning **private** target repos (pass its ID as the `SCAN_CREDENTIALS_ID` build param, or map several hosts via `SCAN_GIT_CREDENTIALS`) — see `ci/jenkins/INTEGRATION.md` |
+| `<your-scm-cred>` | Username+token / SSH key | cloning **private** target repos (pass its ID as the `SCAN_CREDENTIALS_ID` build param, or map several hosts via `SCAN_GIT_CREDENTIALS`) - see `ci/jenkins/INTEGRATION.md` |
 | `bitbucket-build-token` | Secret text | pushing build status to Bitbucket (optional) |
 | `confluence-api-token` | Secret text | Confluence page upsert (optional) |
 
 > The token in `jenkins-api-token` must be **non-empty and hold Administer** for
 > the dashboard to report full capabilities. An empty/underprivileged token is
-> the usual cause of the "native mode — enhanced plugins not enabled" banner even
+> the usual cause of the "native mode - enhanced plugins not enabled" banner even
 > when all plugins are installed.
 
 ## Verify

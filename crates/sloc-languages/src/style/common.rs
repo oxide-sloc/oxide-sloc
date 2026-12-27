@@ -29,7 +29,7 @@ impl IndentStyle {
             Self::Spaces4 => "4-Space",
             Self::Spaces8 => "8-Space",
             Self::Mixed => "Mixed",
-            Self::Unknown => "\u{2014}",
+            Self::Unknown => "-",
         }
     }
 }
@@ -55,7 +55,7 @@ pub struct StyleGuideScore {
     pub score_pct: u8,
 }
 
-/// Generic style analysis result — works for any supported language.
+/// Generic style analysis result - works for any supported language.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct StyleAnalysis {
     /// Language family label, e.g. `"C / C++"`, `"Python"`.
@@ -318,7 +318,7 @@ impl BraceStyle {
             Self::Attach => "K&R / Attach",
             Self::Allman => "Allman",
             Self::Mixed => "Mixed",
-            Self::Unknown => "\u{2014}",
+            Self::Unknown => "-",
         }
     }
 }

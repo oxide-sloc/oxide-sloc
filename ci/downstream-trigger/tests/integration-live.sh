@@ -132,7 +132,7 @@ fi
 if printf '%s' "$sched" | grep -Eq '"last_run_id":"[0-9a-f-]+"'; then
     ok "schedule recorded a non-null last_run_id (a scan completed)"
 else
-    bad "no completed last_run_id recorded — scan may not have run" "$sched"
+    bad "no completed last_run_id recorded - scan may not have run" "$sched"
 fi
 
 # the wrong-secret build (200) must NOT have been recorded

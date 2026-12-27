@@ -1,4 +1,4 @@
-# Jenkins controller image for oxide-sloc — fully air-gapped.
+# Jenkins controller image for oxide-sloc - fully air-gapped.
 #
 # All required plugins are installed from jenkins-plugins.tar.xz, which is
 # committed to the repository alongside the vendor.tar.gz.* parts and (optionally)
@@ -50,7 +50,7 @@ FROM jenkins/jenkins@sha256:f4f65e6cd1405cd889b7f5ac33f9d5cdc2a099de6b87fe8a3933
 
 USER root
 
-# xz-utils — required to decompress jenkins-plugins.tar.xz during image build.
+# xz-utils - required to decompress jenkins-plugins.tar.xz during image build.
 # Versions left unpinned so the patch level tracks upstream.
 # hadolint ignore=DL3005,DL3008
 RUN apt-get update \
@@ -70,7 +70,7 @@ COPY jenkins-plugins.tar.xz.sha256 /tmp/jenkins-plugins.tar.xz.sha256
 # mechanism built into the base jenkins/jenkins:lts image.
 #
 # Pin all plugins after extraction:  .hpi.pinned marker files tell Jenkins
-# not to replace these versions from the update center — appropriate for an
+# not to replace these versions from the update center - appropriate for an
 # air-gapped environment where update-center access is either unavailable or
 # intentionally blocked.
 RUN set -eux; \
@@ -97,11 +97,11 @@ RUN set -eux; \
 COPY ci/jenkins/init.groovy.d/ /usr/share/jenkins/ref/init.groovy.d/
 
 # ── Disable the first-run setup wizard ────────────────────────────────────────
-# The wizard prompts for plugin selection and an admin user — both are handled
+# The wizard prompts for plugin selection and an admin user - both are handled
 # by this Dockerfile and the initial credentials configuration in Jenkins.
 ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false"
 
-# ── Bootstrap admin credentials — injected at RUNTIME, never baked into the image ─
+# ── Bootstrap admin credentials - injected at RUNTIME, never baked into the image ─
 # The admin credential is supplied when the container STARTS, not at build time, so
 # no secret is ever written into an image layer (docker history / docker inspect on
 # the image stay clean, and no credential is committed to source). Provide it via

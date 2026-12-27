@@ -46,7 +46,7 @@ pub fn analyze(text: &str) -> StyleAnalysis {
         StyleSignal {
             name: "Variable Declarations".into(),
             value: if short_decl + var_decl == 0 {
-                "\u{2014}".into()
+                "-".into()
             } else if uses_short_decl {
                 format!(":= preferred ({short_decl} uses)")
             } else {

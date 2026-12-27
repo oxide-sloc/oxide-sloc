@@ -13,7 +13,7 @@ BeforeAll {
     $script:InstallerPath = Join-Path $PSScriptRoot '..\internal\install-service.ps1'
     $script:InstallDir = Join-Path $env:TEMP ("sloc-pester-" + [guid]::NewGuid().ToString('N'))
     function Invoke-Installer {
-        # NB: parameter must NOT be named $Args — that shadows PowerShell's
+        # NB: parameter must NOT be named $Args - that shadows PowerShell's
         # automatic $args and the @-splat would pass nothing to the child process.
         param([string[]] $InstallerArgs)
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:InstallerPath @InstallerArgs 2>&1 |

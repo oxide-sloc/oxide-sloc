@@ -8,7 +8,7 @@ probes the Jenkins REST API with the build's own credentials, decides which
 capabilities are available, and writes ``capabilities.json`` into the output
 directory.  The pipeline reads that file to decide whether to install the
 richer visualization plugins, and the dashboard reads it to show a friendly
-warning banner when features had to be skipped — never an error.
+warning banner when features had to be skipped - never an error.
 
 Everything here is best-effort: any failure downgrades capabilities rather than
 failing the build.  Standard library only (urllib), so it runs on an air-gapped
@@ -55,7 +55,7 @@ _ENRICHMENT_PLUGINS = [
     "bitbucket-build-status-notifier",
 ]
 
-_PROBE_TIMEOUT = 6  # seconds — short so an unreachable controller degrades fast
+_PROBE_TIMEOUT = 6  # seconds - short so an unreachable controller degrades fast
 
 
 def _repo_root() -> str:
@@ -130,7 +130,7 @@ def probe_http(url: str, user: str, token: str, timeout: int = _PROBE_TIMEOUT):
 
 
 # ---------------------------------------------------------------------------
-# Pure decision logic — separated so the simulation harness can exercise every
+# Pure decision logic - separated so the simulation harness can exercise every
 # permission / air-gap scenario without a live controller.
 # ---------------------------------------------------------------------------
 
@@ -149,7 +149,7 @@ def decide(
     -----
     * Installing plugins requires system (Overall/Administer) permission.
     * With that permission, plugins can be installed if EITHER the update
-      centre is reachable OR an offline .hpi bundle is present — the latter is
+      centre is reachable OR an offline .hpi bundle is present - the latter is
       the whole point of committing plugins for air-gapped controllers.
     * Anything less degrades to the native (plugin-free) dashboard, which is
       always fully functional. Job-admin still lets us publish reports and set
@@ -183,7 +183,7 @@ def decide(
             "(or is empty / not configured), which is required to install "
             "controller plugins. Richer visualization plugins were skipped and the "
             "native oxide-sloc dashboard is shown instead. Make sure the "
-            "'jenkins-api-token' credential holds a valid admin token — or, if the "
+            "'jenkins-api-token' credential holds a valid admin token - or, if the "
             "plugins are already installed on the controller, this is only about "
             "the token, not the plugins."
             + (" This account does have project (Job/Configure) rights."
@@ -229,7 +229,7 @@ def assess() -> dict:
     offline_present = offline_plugins_available()
 
     if not base:
-        # No controller URL at all — treat as unreachable and degrade cleanly.
+        # No controller URL at all - treat as unreachable and degrade cleanly.
         return decide(
             reachable=False, system_admin=False, job_admin=False,
             update_center_reachable=False, offline_hpi_present=offline_present,

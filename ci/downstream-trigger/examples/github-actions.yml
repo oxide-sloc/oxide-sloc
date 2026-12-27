@@ -3,7 +3,7 @@
 # Drop this in .github/workflows/ of the repo you want scanned. It listens for a
 # named upstream workflow ("CI" here) completing, then signs a build-complete
 # event and posts it to your oxide-sloc server. `workflow_run` fires regardless
-# of how old or simple the upstream workflow is — you do not have to modify it.
+# of how old or simple the upstream workflow is - you do not have to modify it.
 #
 # Secrets to add (Settings -> Secrets and variables -> Actions):
 #   OXIDE_SLOC_URL     e.g. https://sloc.internal.example.com
@@ -24,7 +24,7 @@ jobs:
     # Guard: only when the upstream run actually succeeded.
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
-      # Pin to a full commit SHA — a mutable tag (@v4) can be silently repointed
+      # Pin to a full commit SHA - a mutable tag (@v4) can be silently repointed
       # by the action owner (supply-chain risk). Matches the pin the oxide-sloc
       # workflows themselves use.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

@@ -47,11 +47,11 @@ def _extract_finding(d, project_root, seen):
     #
     # LIMITATION (by design): this is PATH-based, matching e1 exactly, so it only
     # covers files under a tests/ directory. It does NOT see unit tests written as
-    # inline `#[cfg(test)] mod tests { … }` blocks inside src/*.rs — where most of this
+    # inline `#[cfg(test)] mod tests { … }` blocks inside src/*.rs - where most of this
     # workspace's unit tests actually live (measured: ~69% of /src/ clippy findings
     # under an aggressive lint set fall inside such blocks). Closing that gap would
     # need span-aware filtering (track each #[cfg(test)] block's line range per file
-    # and drop findings whose line_start falls inside), not another path check — and a
+    # and drop findings whose line_start falls inside), not another path check - and a
     # naive brace counter would risk wrongly dropping production findings, so it is not
     # done here. It costs nothing under the documented CI clippy flags (pedantic/
     # nursery leave test code clean); revisit only if the lint set is tightened.

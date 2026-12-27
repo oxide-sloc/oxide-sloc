@@ -1,24 +1,24 @@
-// oxide-sloc Jenkins Declarative Pipeline — DROP-IN for any project
+// oxide-sloc Jenkins Declarative Pipeline - DROP-IN for any project
 //
 // Copy this file into your OWN project's repository (as `Jenkinsfile`, or point a
-// Pipeline-from-SCM job at it). It scans the checked-out workspace — your project —
+// Pipeline-from-SCM job at it). It scans the checked-out workspace - your project -
 // with zero project-specific edits. It does NOT need the oxide-sloc source tree:
 // the scanner is installed from crates.io (or reused if already on PATH / prebuilt).
 //
 // For the full-featured, parameterized pipeline (quality gates, coverage, trend
 // charts, artifact-repo push, git-ref diffing, and a TARGET_REPO_URL parameter so a
 // SINGLE central job can scan any repo), use the canonical Jenkinsfile at the repo
-// root instead — see docs/ci-integrations.md § "Scan any project".
+// root instead - see docs/ci-integrations.md § "Scan any project".
 //
 // Prerequisites (Jenkins plugins):
-//   - Plot Plugin           — renders code-lines/files trend graphs per build
-//   - HTML Publisher Plugin  — serves the clickable HTML report
+//   - Plot Plugin           - renders code-lines/files trend graphs per build
+//   - HTML Publisher Plugin  - serves the clickable HTML report
 //
-// Optional — skip the install stage entirely by pre-installing the binary and setting
+// Optional - skip the install stage entirely by pre-installing the binary and setting
 //   OXIDE_SLOC_BIN  (Global Tool Configuration or a job env var) to its absolute path.
 //
 // Required credentials (Jenkins credentials store):
-//   SLOC_API_KEY   (Secret Text) — the X-API-Key value set on the oxide-sloc server.
+//   SLOC_API_KEY   (Secret Text) - the X-API-Key value set on the oxide-sloc server.
 //                  Only needed when OXIDE_SLOC_URL is configured.
 
 pipeline {
@@ -42,7 +42,7 @@ pipeline {
 
         stage('Install oxide-sloc') {
             // Only runs when oxide-sloc is not already on PATH and OXIDE_SLOC_BIN is unset.
-            // Installs from crates.io into a workspace-local prefix — no oxide-sloc source
+            // Installs from crates.io into a workspace-local prefix - no oxide-sloc source
             // checkout required, so this works dropped into any project's repository.
             when {
                 expression {
@@ -83,7 +83,7 @@ data = json.load(open(os.environ["SLOC_OUT"] + "/result.json"))
 totals = data["summary_totals"]
 out = os.environ["SLOC_OUT"]
 
-# summary.csv — one aggregate row for the Plot plugin
+# summary.csv - one aggregate row for the Plot plugin
 with open(out + "/summary.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["code_lines", "comment_lines", "blank_lines", "files_analyzed"])
@@ -94,7 +94,7 @@ with open(out + "/summary.csv", "w", newline="") as f:
         totals["files_analyzed"],
     ])
 
-# per_language.csv — one row per language, for a stacked bar chart
+# per_language.csv - one row per language, for a stacked bar chart
 langs = data.get("totals_by_language", [])
 with open(out + "/per_language.csv", "w", newline="") as f:
     w = csv.writer(f)
@@ -132,16 +132,16 @@ PYEOF
 
     post {
         always {
-            // Plot Plugin configuration — add these plots in the job's config UI
+            // Plot Plugin configuration - add these plots in the job's config UI
             // (Post-build Actions > Plot Build Data), pointing at the CSV files below.
             //
-            // Plot 1 — "Code lines over time"
+            // Plot 1 - "Code lines over time"
             //   File: .sloc-out/summary.csv  |  Series: code_lines
             //
-            // Plot 2 — "Line composition over time" (stacked)
+            // Plot 2 - "Line composition over time" (stacked)
             //   File: .sloc-out/summary.csv  |  Series: code_lines, comment_lines, blank_lines
             //
-            // Plot 3 — "Per-language code lines" (bar)
+            // Plot 3 - "Per-language code lines" (bar)
             //   File: .sloc-out/per_language.csv  |  Series: code_lines, grouped by language
             //
             // Alternatively, use the declarative plot() step if you have Plot Plugin ≥ 2.1.12:

@@ -13,7 +13,7 @@ Build a local binary first if you don't have one:
     # binary lands at target/release/oxide-sloc  (or oxide-sloc.exe on Windows)
 
 Exit codes:
-    0  all scans completed (may still have detections — check output)
+    0  all scans completed (may still have detections - check output)
     1  missing API key or no files given
     2  one or more uploads failed
 """

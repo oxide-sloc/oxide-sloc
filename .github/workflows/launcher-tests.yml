@@ -1,10 +1,10 @@
 name: Launcher & hosting tests
 
 # Tests the server-hosting surface that lives outside the Rust crates:
-#   shellcheck  — lint serve-server.sh + gen-tls-cert.sh
-#   bats        — serve-server.sh behavior (auth gate, TLS flags, cert generation)
-#   rust        — TLS config builder + server-mode route attack-surface regressions
-#   pester      — install-service.ps1 (Windows Task Scheduler) dry-run construction
+#   shellcheck  - lint serve-server.sh + gen-tls-cert.sh
+#   bats        - serve-server.sh behavior (auth gate, TLS flags, cert generation)
+#   rust        - TLS config builder + server-mode route attack-surface regressions
+#   pester      - install-service.ps1 (Windows Task Scheduler) dry-run construction
 #
 # These are fast: the bats suite uses a stub binary, and the Pester suite drives
 # the Windows installer in -DryRun mode, so neither needs a full release build.

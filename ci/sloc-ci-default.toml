@@ -1,4 +1,4 @@
-# oxide-sloc CI configuration — default / balanced
+# oxide-sloc CI configuration - default / balanced
 #
 # Equivalent to running the web UI with all defaults.
 # Use with: oxide-sloc analyze ./src --config ci/sloc-ci-default.toml
@@ -11,7 +11,7 @@ ignore_hidden_files   = true
 follow_symlinks       = false
 max_file_size_bytes   = 2097152
 # `vendor`, `toolchain`, `python`, `.tools` hold committed offline build-tooling
-# (split crate/rustc/cpython archives) — regeneratable blobs, never source. Pruning
+# (split crate/rustc/cpython archives) - regeneratable blobs, never source. Pruning
 # the whole subtree keeps self-scans fast and drops hundreds of skip warnings.
 excluded_directories  = [".git", "node_modules", "target", ".venv", "__pycache__", "dist", "build", "vendor", "toolchain", "python", ".tools"]
 # Belt-and-suspenders for the root-level split vendor archive parts (vendor.tar.gz.aa…)

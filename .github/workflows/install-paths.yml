@@ -1,13 +1,13 @@
 name: Install path tests
 
 # Tests every install.sh code path:
-#   dist/        — pre-built binary from dist/ (primary path; no compilation)
-#   --online     — download via SLOC_RELEASE_BASE_URL (internal artifact server simulation)
-#   guard        — no SLOC_RELEASE_BASE_URL set → must exit 1, never touch github.com
+#   dist/        - pre-built binary from dist/ (primary path; no compilation)
+#   --online     - download via SLOC_RELEASE_BASE_URL (internal artifact server simulation)
+#   guard        - no SLOC_RELEASE_BASE_URL set → must exit 1, never touch github.com
 #
 # Virus-scanner coverage:
-#   Windows — Windows Defender on-demand scan (MpCmdRun.exe) on the installed binary
-#   Linux   — ClamAV on-demand scan on the installed binary
+#   Windows - Windows Defender on-demand scan (MpCmdRun.exe) on the installed binary
+#   Linux   - ClamAV on-demand scan on the installed binary
 #
 # The bundled-toolchain (--build) path is covered by test-windows-install.yml.
 #
@@ -79,7 +79,7 @@ jobs:
       - name: Build
         run: bash ci/release.sh ${{ matrix.target }}
 
-      - name: Package — Linux tar.gz
+      - name: Package - Linux tar.gz
         if: runner.os == 'Linux'
         shell: bash
         run: |
@@ -87,7 +87,7 @@ jobs:
           tar czf "${{ matrix.asset }}" oxide-sloc
           sha256sum "${{ matrix.asset }}" > SHA256SUMS-dist.txt
 
-      - name: Package — Windows zip
+      - name: Package - Windows zip
         if: runner.os == 'Windows'
         shell: bash
         run: |
@@ -136,7 +136,7 @@ jobs:
           echo "PASS: both dist/ archives are present in the repository"
           ls -lh dist/oxide-sloc-*.{zip,tar.gz} 2>/dev/null || true
 
-  # ── Test: dist/ path — Windows ───────────────────────────────────────────────
+  # ── Test: dist/ path - Windows ───────────────────────────────────────────────
   # Simulates the primary air-gapped install: dist/ archive present in the repo,
   # no network, no Rust toolchain.  Verifies that no .tools/ directory is created
   # (toolchain must never be extracted when a pre-built binary is available).
@@ -165,29 +165,29 @@ jobs:
             | tr '\n' ':' | sed 's/:$//')
           echo "PATH=$NEW_PATH" >> "$GITHUB_ENV"
 
-      - name: Guard — cargo must not be on PATH
+      - name: Guard - cargo must not be on PATH
         run: |
           command -v cargo &>/dev/null \
-            && { echo "FAIL: cargo still on PATH — test premise violated"; exit 1; } \
+            && { echo "FAIL: cargo still on PATH - test premise violated"; exit 1; } \
             || echo "OK: cargo absent"
 
-      - name: Install via dist/ (no flags — primary path)
+      - name: Install via dist/ (no flags - primary path)
         run: bash scripts/internal/install.sh
 
-      - name: Verify binary — no toolchain extraction
+      - name: Verify binary - no toolchain extraction
         run: |
           [[ -f oxide-sloc.exe ]] || { echo "FAIL: oxide-sloc.exe not found"; exit 1; }
           [[ ! -d .tools ]] \
-            || { echo "FAIL: .tools/ must not exist — toolchain must not be extracted when dist/ binary is available"; exit 1; }
+            || { echo "FAIL: .tools/ must not exist - toolchain must not be extracted when dist/ binary is available"; exit 1; }
           ./oxide-sloc.exe --version
           echo "PASS: dist/ install succeeded, no toolchain extraction"
 
-      - name: Windows Defender scan — oxide-sloc.exe
+      - name: Windows Defender scan - oxide-sloc.exe
         shell: pwsh
         run: |
           $mpCmd = 'C:\Program Files\Windows Defender\MpCmdRun.exe'
           if (-not (Test-Path $mpCmd)) {
-            Write-Output "Windows Defender MpCmdRun.exe not found — skipping on-demand scan."
+            Write-Output "Windows Defender MpCmdRun.exe not found - skipping on-demand scan."
             Write-Output "(Real-time protection is still active and would have blocked any threat on extract.)"
             exit 0
           }
@@ -198,7 +198,7 @@ jobs:
             Write-Error "FAIL: Windows Defender flagged oxide-sloc.exe (exit $LASTEXITCODE)"
             exit 1
           }
-          Write-Output "PASS: Windows Defender scan — clean"
+          Write-Output "PASS: Windows Defender scan - clean"
 
       - name: Upload install logs on failure
         if: failure()
@@ -208,7 +208,7 @@ jobs:
           path: logs/install-*.log
           if-no-files-found: ignore
 
-  # ── Test: dist/ path — Linux ─────────────────────────────────────────────────
+  # ── Test: dist/ path - Linux ─────────────────────────────────────────────────
   # Same as the Windows test but on Linux.  Runs ClamAV on-demand scan.
   test-dist-linux:
     name: "install: dist/ → ClamAV scan"
@@ -223,14 +223,14 @@ jobs:
           name: oxide-sloc-linux-x86_64.tar.gz
           path: dist/
 
-      - name: Install via dist/ (no flags — primary path)
+      - name: Install via dist/ (no flags - primary path)
         run: bash scripts/internal/install.sh
 
-      - name: Verify binary — no toolchain extraction
+      - name: Verify binary - no toolchain extraction
         run: |
           [[ -f oxide-sloc ]] || { echo "FAIL: oxide-sloc not found"; exit 1; }
           [[ ! -d .tools ]] \
-            || { echo "FAIL: .tools/ must not exist — toolchain must not be extracted when dist/ binary is available"; exit 1; }
+            || { echo "FAIL: .tools/ must not exist - toolchain must not be extracted when dist/ binary is available"; exit 1; }
           ./oxide-sloc --version
           echo "PASS: dist/ install succeeded, no toolchain extraction"
 
@@ -239,23 +239,23 @@ jobs:
         with:
           packages: clamav
 
-      - name: ClamAV scan — oxide-sloc
+      - name: ClamAV scan - oxide-sloc
         run: |
           # Stop the auto-updater so it doesn't race or hit rate limits in CI
           sudo systemctl stop clamav-freshclam 2>/dev/null || true
           # Attempt a quiet database update; non-fatal if blocked (stale db still catches known sigs)
           sudo timeout 60 freshclam --quiet 2>/dev/null \
             && echo "ClamAV databases updated" \
-            || echo "freshclam update skipped (rate limit or no route) — using packaged databases"
+            || echo "freshclam update skipped (rate limit or no route) - using packaged databases"
           # Exit codes: 0=clean  1=threat found  2=scan error (e.g. missing db)
           clamscan_exit=0
           clamscan --no-summary oxide-sloc || clamscan_exit=$?
           if   [[ $clamscan_exit -eq 1 ]]; then
             echo "FAIL: ClamAV flagged oxide-sloc as a threat"; exit 1
           elif [[ $clamscan_exit -eq 2 ]]; then
-            echo "INFO: ClamAV reported a scan error (missing or corrupt database files) — scan skipped"
+            echo "INFO: ClamAV reported a scan error (missing or corrupt database files) - scan skipped"
           else
-            echo "PASS: ClamAV scan — clean"
+            echo "PASS: ClamAV scan - clean"
           fi
 
       - name: Upload install logs on failure
@@ -266,7 +266,7 @@ jobs:
           path: logs/install-*.log
           if-no-files-found: ignore
 
-  # ── Test: --online via internal artifact server — Windows ────────────────────
+  # ── Test: --online via internal artifact server - Windows ────────────────────
   # Simulates an organisation that sets SLOC_RELEASE_BASE_URL to an internal
   # Nexus/Artifactory URL.  A Python HTTP server stands in for the artifact server
   # so no real external network call is made, and no real GitHub URL is used.
@@ -314,15 +314,15 @@ jobs:
           SLOC_RELEASE_BASE_URL: http://127.0.0.1:18765
         run: bash scripts/internal/install.sh --online
 
-      - name: Verify binary — no toolchain extraction
+      - name: Verify binary - no toolchain extraction
         run: |
           [[ -f oxide-sloc.exe ]] || { echo "FAIL: oxide-sloc.exe not found"; exit 1; }
           [[ ! -d .tools ]] \
-            || { echo "FAIL: .tools/ must not exist — --online must not extract toolchain"; exit 1; }
+            || { echo "FAIL: .tools/ must not exist - --online must not extract toolchain"; exit 1; }
           ./oxide-sloc.exe --version
           echo "PASS: --online install via SLOC_RELEASE_BASE_URL succeeded"
 
-  # ── Test: --online via internal artifact server — Linux ──────────────────────
+  # ── Test: --online via internal artifact server - Linux ──────────────────────
   test-online-linux:
     name: "install: --online via SLOC_RELEASE_BASE_URL (Linux)"
     needs: build
@@ -356,11 +356,11 @@ jobs:
           SLOC_RELEASE_BASE_URL: http://127.0.0.1:18765
         run: bash scripts/internal/install.sh --online
 
-      - name: Verify binary — no toolchain extraction
+      - name: Verify binary - no toolchain extraction
         run: |
           [[ -f oxide-sloc ]] || { echo "FAIL: oxide-sloc not found"; exit 1; }
           [[ ! -d .tools ]] \
-            || { echo "FAIL: .tools/ must not exist — --online must not extract toolchain"; exit 1; }
+            || { echo "FAIL: .tools/ must not exist - --online must not extract toolchain"; exit 1; }
           ./oxide-sloc --version
           echo "PASS: --online install via SLOC_RELEASE_BASE_URL succeeded"
 
@@ -395,28 +395,28 @@ jobs:
           python3 -m http.server 18765 --directory _srv &
           sleep 1
 
-      - name: Install — no --online flag, SLOC_RELEASE_BASE_URL set, cargo masked
+      - name: Install - no --online flag, SLOC_RELEASE_BASE_URL set, cargo masked
         env:
           SLOC_RELEASE_BASE_URL: http://127.0.0.1:18765
         run: |
           PATH_NO_CARGO="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '\.cargo/bin' | tr '\n' ':')"
           PATH="$PATH_NO_CARGO" bash scripts/internal/install.sh
 
-      - name: Verify binary — no toolchain extraction
+      - name: Verify binary - no toolchain extraction
         run: |
           [[ -f oxide-sloc ]] || { echo "FAIL: oxide-sloc not found"; exit 1; }
           [[ ! -d .tools ]] \
-            || { echo "FAIL: .tools/ must not exist — silent download must not extract toolchain"; exit 1; }
+            || { echo "FAIL: .tools/ must not exist - silent download must not extract toolchain"; exit 1; }
           ./oxide-sloc --version
           echo "PASS: silent download via SLOC_RELEASE_BASE_URL succeeded"
 
-  # ── Test: guard — no silent download when SLOC_RELEASE_BASE_URL is unset ─────
+  # ── Test: guard - no silent download when SLOC_RELEASE_BASE_URL is unset ─────
   # Verifies that install.sh NEVER makes a network request to github.com when
-  # SLOC_RELEASE_BASE_URL is not configured — regardless of whether curl is
+  # SLOC_RELEASE_BASE_URL is not configured - regardless of whether curl is
   # available or the machine has internet access.
   # Expected outcome: exit 1 with instructions pointing to dist/ and --build.
   test-no-silent-github-download:
-    name: "install: guard — no silent GitHub download without SLOC_RELEASE_BASE_URL"
+    name: "install: guard - no silent GitHub download without SLOC_RELEASE_BASE_URL"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -430,7 +430,7 @@ jobs:
           echo "0.0.0.0 objects.githubusercontent.com"  | sudo tee -a /etc/hosts
           echo "0.0.0.0 releases.githubusercontent.com" | sudo tee -a /etc/hosts
 
-      - name: Run install.sh — must exit non-zero, must not contact github.com
+      - name: Run install.sh - must exit non-zero, must not contact github.com
         run: |
           # Mask cargo so install.sh cannot fall through to the vendor build path
           PATH_NO_CARGO="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '\.cargo/bin' | tr '\n' ':')"

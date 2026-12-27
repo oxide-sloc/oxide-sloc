@@ -5,7 +5,7 @@
 # your local network can reach it.  Separate from run.sh (which defaults to
 # localhost-only).
 #
-# Usage (the common case needs NO flags — just run it):
+# Usage (the common case needs NO flags - just run it):
 #   bash scripts/serve-server.sh                 # start LAN server (Windows: auto-opens
 #                                                #   the firewall on first run; Linux:
 #                                                #   detects the firewall and prints the
@@ -17,9 +17,9 @@
 #   bash scripts/serve-server.sh --open-firewall # force-(re)create the firewall rule now
 #   SLOC_API_KEY=mysecret bash scripts/serve-server.sh  # use a pre-set key
 #
-# Windows firewall / LAN access — "just works" after a one-time setup:
+# Windows firewall / LAN access - "just works" after a one-time setup:
 #   Letting OTHER machines reach the server needs an inbound Windows Firewall rule,
-#   and creating that rule requires admin ONCE (a Windows security boundary — there
+#   and creating that rule requires admin ONCE (a Windows security boundary - there
 #   is no zero-admin / per-launch way to open an inbound port). So on the FIRST run
 #   this script installs a PERSISTENT all-profiles/all-subnets rule via a single UAC
 #   prompt. Every launch after that finds the rule and runs with no flags, no admin,
@@ -27,13 +27,13 @@
 #   this machine, and --open-firewall retries later.
 #
 # What this does vs. run.sh --host:
-#   - Dedicated entrypoint — purpose is obvious from the filename
+#   - Dedicated entrypoint - purpose is obvious from the filename
 #   - Defaults to no authentication for trusted-LAN use; use --with-auth or set
 #     SLOC_API_KEY to require authentication
 #   - Binds all interfaces (0.0.0.0) and prints one recommended LAN URL plus each
 #     interface's subnet/gateway so multi-homed / VLAN / VPN hosts are unambiguous
 #   - Windows only: auto-enables the inbound firewall rule on first run (one-time
-#     admin prompt). On Linux the firewall is detected and left to you — the banner
+#     admin prompt). On Linux the firewall is detected and left to you - the banner
 #     prints the exact firewall-cmd/ufw/iptables command, or pass --open-firewall
 #     to run it via sudo.
 set -euo pipefail
@@ -90,7 +90,7 @@ for arg in "$@"; do
             printf '  --no-auth               Run without authentication (see --i-understand-no-auth)\n'
             printf '  --i-understand-no-auth  Required to actually run --no-auth on a network (non-\n'
             printf '                          loopback) bind. An open, unauthenticated server on a\n'
-            printf '                          shared LAN is a deliberate choice — this is the ack.\n'
+            printf '                          shared LAN is a deliberate choice - this is the ack.\n'
             printf '  --open-firewall         Force-(re)create the LAN firewall rule now. Normally NOT\n'
             printf '                          needed: Windows auto-enables it on first run (one-time\n'
             printf '                          UAC). Linux: firewall-cmd (zone-aware) / ufw / iptables.\n'
@@ -118,7 +118,7 @@ done
 # `serve --server` is FAIL-CLOSED: it refuses to start unless either an API key is
 # set OR SLOC_ALLOW_UNAUTHENTICATED=1 is explicitly exported. This script binds a
 # NETWORK (non-loopback) address, so running unauthenticated exposes an open server
-# to the whole segment — that must be a deliberate choice, never a silent default.
+# to the whole segment - that must be a deliberate choice, never a silent default.
 # So the no-auth path requires an explicit acknowledgement (--i-understand-no-auth,
 # or a pre-set SLOC_ALLOW_UNAUTHENTICATED=1); otherwise we refuse with guidance.
 # When a key IS in use we unset any inherited SLOC_ALLOW_UNAUTHENTICATED so it can't
@@ -126,7 +126,7 @@ done
 _no_auth_mode=false
 if [[ -n "${SLOC_API_KEY:-}" || -n "${SLOC_API_KEYS:-}" ]]; then
     # A key is set in the environment (single SLOC_API_KEY or comma-list
-    # SLOC_API_KEYS — the binary honors either, and so does the corp.env profile).
+    # SLOC_API_KEYS - the binary honors either, and so does the corp.env profile).
     # Honor it regardless of flags; export whichever was provided.
     [[ -n "${SLOC_API_KEY:-}" ]]  && export SLOC_API_KEY
     [[ -n "${SLOC_API_KEYS:-}" ]] && export SLOC_API_KEYS
@@ -155,7 +155,7 @@ else
         printf '\n' >&2
         printf 'Refusing to start an UNAUTHENTICATED server on a network address (0.0.0.0:%s).\n' "$SLOC_PORT" >&2
         printf 'Anyone on this segment could reach and scan directories. Pick one:\n\n' >&2
-        printf '  Recommended — enable auth:\n' >&2
+        printf '  Recommended - enable auth:\n' >&2
         printf '    bash scripts/serve-server.sh --with-auth\n\n' >&2
         printf '  Secure profile (TLS + auth + rate-limit + CORS):\n' >&2
         printf '    cp deploy/corp.env.example deploy/corp.env   # edit, then:\n' >&2
@@ -170,7 +170,7 @@ fi
 
 # ── TLS / HTTPS setup ────────────────────────────────────────────────────────
 # The binary already terminates TLS with rustls (TLS 1.2/1.3, modern AEAD suites
-# only) and does mutual TLS when SLOC_TLS_CLIENT_CA is set — all gated on the
+# only) and does mutual TLS when SLOC_TLS_CLIENT_CA is set - all gated on the
 # SLOC_TLS_CERT / SLOC_TLS_KEY env vars. This launcher just resolves a cert and
 # exports those vars before launch. Default stays HTTP so trusted-LAN use is
 # unchanged; HTTPS is opt-in via --tls / --tls-generate / --mtls.
@@ -244,9 +244,9 @@ setup_tls() {
 # Emits one TAB-separated record per address:
 #     category <TAB> alias <TAB> ip <TAB> prefixlen <TAB> gateway
 #   category ∈ { lan, vpn, virtual }
-#     lan     = ordinary NIC on a routed subnet — what other hosts should use
-#     vpn     = tunnel adapter — reachable ONLY by other clients on that same VPN
-#     virtual = Hyper-V / Docker / WSL / VMware switch — not reachable off this box
+#     lan     = ordinary NIC on a routed subnet - what other hosts should use
+#     vpn     = tunnel adapter - reachable ONLY by other clients on that same VPN
+#     virtual = Hyper-V / Docker / WSL / VMware switch - not reachable off this box
 #   prefixlen = subnet mask length (e.g. 24 for /24); "-" if unknown
 #   gateway   = default-gateway on that interface, or "-" if none. An interface
 #               WITH a gateway is the one routers/other-VLAN peers can reach.
@@ -344,13 +344,13 @@ WIN_FW_RULE_NAME=""   # set by check_firewall_windows
 
 # Windows: is there an enabled inbound Allow rule covering our port?
 # Sets FIREWALL_STATUS / FIREWALL_FIX. The active NIC on a corporate network is
-# very often on the "Public" profile, which drops unsolicited inbound by default —
+# very often on the "Public" profile, which drops unsolicited inbound by default -
 # so without an explicit rule LAN peers get a silent connection-refused/timeout.
 check_firewall_windows() {
     WIN_FW_RULE_NAME="oxide-sloc-${SLOC_PORT}"
     local out state prof scope
     # Report three things: (1) is our inbound Allow rule present & enabled,
-    # (2) the active network profile, and (3) the rule's RemoteAddress scope —
+    # (2) the active network profile, and (3) the rule's RemoteAddress scope -
     # a rule scoped to "LocalSubnet" (what the Windows app-prompt often creates)
     # silently blocks peers on OTHER VLANs/subnets even though it looks "open".
     out="$(powershell -NoProfile -Command "
@@ -372,7 +372,7 @@ check_firewall_windows() {
     scope="$(cut -d'|' -f3 <<< "$out")"
     [[ -z "$prof" ]] && prof="unknown"
     if [[ "$state" == "open" && "$scope" == "scoped" ]]; then
-        # Rule exists but is subnet-scoped — the classic cross-VLAN failure.
+        # Rule exists but is subnet-scoped - the classic cross-VLAN failure.
         FIREWALL_STATUS="PARTIAL (rule '${WIN_FW_RULE_NAME}' is subnet-scoped; other VLANs/subnets blocked; active profile: ${prof})"
         FIREWALL_FIX="netsh advfirewall firewall set rule name=${WIN_FW_RULE_NAME} new remoteip=any"
     elif [[ "$state" == "open" ]]; then
@@ -387,7 +387,7 @@ check_firewall_windows() {
 # Windows: (re)create the inbound Allow rule for ALL profiles (Domain/Private/
 # Public) with remoteip=any, via a single UAC-elevated netsh call. We DELETE any
 # existing same-named rule first so a stale subnet-scoped rule can't linger and
-# keep blocking cross-VLAN peers. Creating firewall rules requires admin — hence
+# keep blocking cross-VLAN peers. Creating firewall rules requires admin - hence
 # the one UAC prompt. The delete+add run in one elevated shell so it's one prompt.
 open_firewall_windows() {
     if [[ -z "$FIREWALL_FIX" ]]; then
@@ -396,7 +396,7 @@ open_firewall_windows() {
     fi
     printf '  (Re)creating Windows Firewall inbound rule for TCP %s\n' "$SLOC_PORT"
     printf '    profiles: all (Domain/Private/Public), remote hosts: any (all subnets/VLANs).\n'
-    printf '  A UAC prompt will appear — approve it to open the port for LAN hosts.\n'
+    printf '  A UAC prompt will appear - approve it to open the port for LAN hosts.\n'
     # cmd /c chains the delete (ignored if absent) and add in one elevated process.
     local cmdline
     cmdline="netsh advfirewall firewall delete rule name=${WIN_FW_RULE_NAME} >nul 2>&1 & netsh advfirewall firewall add rule name=${WIN_FW_RULE_NAME} dir=in action=allow protocol=TCP localport=${SLOC_PORT} profile=any remoteip=any"
@@ -416,11 +416,11 @@ open_firewall_windows() {
 AUTO_LAN_MARKER="${HOME:-$REPO_ROOT}/.oxide-sloc/lan-setup-declined"
 
 # Windows default path: make LAN access "just work" with no flags. On the FIRST
-# launch (no rule yet) we do the one-time elevated setup — a single UAC prompt
+# launch (no rule yet) we do the one-time elevated setup - a single UAC prompt
 # that installs a PERSISTENT all-profiles/all-subnets rule. Every launch after
 # that finds the rule and runs completely silently: no flags, no admin, no UAC.
 # If the user declines the prompt (or has no admin at all) we record that and
-# never nag again — the server still runs for localhost/same-machine, and the
+# never nag again - the server still runs for localhost/same-machine, and the
 # banner explains how to enable LAN later.
 ensure_lan_access_windows() {
     check_firewall_windows
@@ -433,7 +433,7 @@ ensure_lan_access_windows() {
     fi
     if [[ "$OPEN_FIREWALL" != true ]]; then
         printf '  First run: enabling LAN access with a one-time Windows Firewall rule.\n'
-        printf '  Approve the admin prompt once — you will not be asked again.\n'
+        printf '  Approve the admin prompt once - you will not be asked again.\n'
     fi
     open_firewall_windows
     # Still blocked afterwards ⇒ the prompt was declined or admin is unavailable.
@@ -444,7 +444,7 @@ ensure_lan_access_windows() {
         printf '  LAN access left off (no rule created). The server still runs for this\n'
         printf '  machine; run "bash scripts/serve-server.sh --open-firewall" to try again.\n'
     elif [[ -z "$FIREWALL_FIX" ]]; then
-        # Success — clear any stale decline marker so state is consistent.
+        # Success - clear any stale decline marker so state is consistent.
         rm -f "$AUTO_LAN_MARKER" 2>/dev/null || true
     fi
 }
@@ -529,7 +529,7 @@ check_firewall() {
            || sudo -n iptables -C INPUT -p tcp --dport "${SLOC_PORT}" -j ACCEPT &>/dev/null 2>&1; then
             FIREWALL_STATUS="open (iptables)"
         else
-            FIREWALL_STATUS="iptables present — port ${SLOC_PORT}/tcp not explicitly allowed"
+            FIREWALL_STATUS="iptables present - port ${SLOC_PORT}/tcp not explicitly allowed"
             FIREWALL_FIX="sudo iptables -A INPUT -p tcp --dport ${SLOC_PORT} -j ACCEPT"
         fi
     else
@@ -560,7 +560,7 @@ free_port() {
     fi
 }
 
-# Abort if the port is still in use after free_port — e.g. owned by another user.
+# Abort if the port is still in use after free_port - e.g. owned by another user.
 assert_port_free() {
     [[ "$PLATFORM" == windows ]] && return
     command -v ss &>/dev/null || return
@@ -582,7 +582,7 @@ print_banner() {
     virt_recs="$(awk -F '\t' '$1=="virtual"' <<< "$classified")"
 
     # Best single IP for the browser/curl example. An explicit SLOC_ADVERTISE_HOST
-    # (hostname or IP) always wins — operators behind NAT/DNS or with a preferred
+    # (hostname or IP) always wins - operators behind NAT/DNS or with a preferred
     # management address can pin exactly what clients should use. Otherwise:
     # recommended LAN IP > first LAN IP > first VPN IP (last resort).
     local advertise="${SLOC_ADVERTISE_HOST:-}"
@@ -600,12 +600,12 @@ print_banner() {
 
     printf '\n'
     printf '  ╔══════════════════════════════════════════════════╗\n'
-    printf '  ║         OxideSLOC — LAN Server Mode              ║\n'
+    printf '  ║         OxideSLOC - LAN Server Mode              ║\n'
     printf '  ╚══════════════════════════════════════════════════╝\n'
     printf '\n'
 
     if [[ "$_no_auth_mode" == true ]]; then
-        printf '  *** WARNING: running WITHOUT authentication — all endpoints are open ***\n'
+        printf '  *** WARNING: running WITHOUT authentication - all endpoints are open ***\n'
         printf '  Anyone on this network can access and scan directories.\n'
         printf '  To require authentication, restart with --with-auth or set SLOC_API_KEY.\n'
     elif [[ "$_key_generated" == true ]]; then
@@ -647,12 +647,12 @@ print_banner() {
                 printf '    %s://%s:%s   [%s%s via %s → gw %s]%s\n' \
                     "$SCHEME" "$ip" "$SLOC_PORT" "$alias" "$sub" "$ip" "$gw" "$tag"
             else
-                printf '    %s://%s:%s   [%s%s — no gateway: same-subnet peers only]%s\n' \
+                printf '    %s://%s:%s   [%s%s - no gateway: same-subnet peers only]%s\n' \
                     "$SCHEME" "$ip" "$SLOC_PORT" "$alias" "$sub" "$tag"
             fi
         done <<< "$lan_recs"
     else
-        printf '  LAN → (no routed LAN address detected — run "ipconfig" / "ip -4 addr")\n'
+        printf '  LAN → (no routed LAN address detected - run "ipconfig" / "ip -4 addr")\n'
     fi
 
     # VPN tunnels: reachable ONLY by other clients on the same VPN.
@@ -665,7 +665,7 @@ print_banner() {
     fi
     # Hyper-V / Docker / WSL switches: never reachable from another machine.
     if [[ -n "$virt_recs" ]]; then
-        printf '  Virtual switches (Hyper-V/Docker/WSL — NOT reachable from any other machine, ignore):\n'
+        printf '  Virtual switches (Hyper-V/Docker/WSL - NOT reachable from any other machine, ignore):\n'
         while IFS=$'\t' read -r cat alias ip plen gw; do
             [[ -z "$ip" ]] && continue
             printf '    %s://%s:%s   [%s]\n' "$SCHEME" "$ip" "$SLOC_PORT" "$alias"
@@ -678,7 +678,7 @@ print_banner() {
         printf '    %s://%s:%s/\n' "$SCHEME" "$first_ip" "$SLOC_PORT"
         printf '\n'
         if [[ -n "${SLOC_API_KEY:-}" ]]; then
-            printf '  API key is set — open the login page to sign in:\n'
+            printf '  API key is set - open the login page to sign in:\n'
             printf '    %s://%s:%s/auth/login\n' "$SCHEME" "$first_ip" "$SLOC_PORT"
             printf '\n'
             printf '  Auth lockout: %d failed attempts from the same IP triggers a\n' "${SLOC_AUTH_LOCKOUT_FAILS:-10}"
@@ -741,7 +741,7 @@ print_banner() {
         printf '\n'
     fi
 
-    # Corporate-network / VPN reality check — the things that still break LAN
+    # Corporate-network / VPN reality check - the things that still break LAN
     # reachability after the server is bound to 0.0.0.0 and the port is opened.
     if [[ -n "$vpn_recs" || -n "$FIREWALL_FIX" || "$FIREWALL_STATUS" == BLOCKED* || "$FIREWALL_STATUS" == PARTIAL* ]]; then
         printf '  Corporate network / VPN notes:\n'
@@ -925,7 +925,7 @@ do_launch_cargo() {
         else
             # Non-TTY: print one plain progress line every ~10 s to keep the log alive.
             if (( SECONDS - last_plain_ts >= 10 )); then
-                printf '  [build] Step [%d/3] %s — %s crates — %s\n' \
+                printf '  [build] Step [%d/3] %s - %s crates - %s\n' \
                     "$step_n" "$phase" "$compiled" "$elapsed_str"
                 last_plain_ts="$SECONDS"
             fi
@@ -995,7 +995,7 @@ do_launch_cargo() {
         printf "     \xe2\x9c\x93  Launch server\033[K\n"
     else
         if [[ "$compiled" -gt 0 ]]; then
-            printf '  [build] Done — %d crates compiled in %s\n' "$compiled" "$final_elapsed_str"
+            printf '  [build] Done - %d crates compiled in %s\n' "$compiled" "$final_elapsed_str"
         else
             printf '  [build] Already up to date (%s)\n' "$final_elapsed_str"
         fi
@@ -1008,7 +1008,7 @@ do_launch_cargo() {
 }
 
 # Resolve TLS (export SLOC_TLS_CERT/KEY, or fail fast on a cert/enforcement error)
-# before touching the port, firewall, or binary — so a misconfigured HTTPS request
+# before touching the port, firewall, or binary - so a misconfigured HTTPS request
 # fails cleanly and with no side effects regardless of which launch path runs.
 setup_tls
 

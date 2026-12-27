@@ -7,7 +7,7 @@ regress during unrelated edits:
   P0: the bitbucketStatusNotify(...) call MUST be wrapped in `catch (Throwable ...)`,
       not `catch (Exception ...)` / an untyped `catch (e)`. When the
       bitbucket-build-status-notifier plugin is absent, Pipeline throws
-      java.lang.NoSuchMethodError — a java.lang.Error, not an Exception — so an
+      java.lang.NoSuchMethodError - a java.lang.Error, not an Exception - so an
       Exception-typed catch lets it escape, aborts post{always}, and skips the
       plugin-independent REST fallback (breaking the no-admin / Tier-3 path).
 
@@ -100,7 +100,7 @@ def main() -> None:
               "buildUrl" not in call_block,
               "buildUrl: still present in the plugin call")
 
-    # P4: repo-wide — no bare `\u` unicode-escape hazard in any Groovy source.
+    # P4: repo-wide - no bare `\u` unicode-escape hazard in any Groovy source.
     bad = []
     for path in _groovy_sources():
         with open(path, encoding="utf-8") as fh:

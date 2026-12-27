@@ -1,4 +1,4 @@
-# OpenSSF Best Practices — Silver / Gold tracking
+# OpenSSF Best Practices - Silver / Gold tracking
 
 oxide-sloc holds the OpenSSF Best Practices **passing** badge
 ([project 12976](https://www.bestpractices.dev/en/projects/12976)). This page tracks progress
@@ -28,15 +28,15 @@ in the repository; this is largely a matter of asserting each one in the badge a
 
 ## Remaining to assert / close
 
-- [ ] **Silver — crypto:** document that oxide-sloc itself stores no secrets and that all
+- [ ] **Silver - crypto:** document that oxide-sloc itself stores no secrets and that all
       transport uses TLS (link `docs/server-deployment.md`); confirm no custom crypto.
-- [ ] **Silver — test coverage statement:** state the enforced coverage posture (SonarQube gate;
+- [ ] **Silver - test coverage statement:** state the enforced coverage posture (SonarQube gate;
       new source lines must be covered) and link the codecov badge.
-- [ ] **Silver — vulnerability report process ≤ 14 days:** reaffirm the SLA in `SECURITY.md`.
-- [ ] **Gold — reproducible build claim:** check the box and link
+- [ ] **Silver - vulnerability report process ≤ 14 days:** reaffirm the SLA in `SECURITY.md`.
+- [ ] **Gold - reproducible build claim:** check the box and link
       [`reproducible-builds.md`](./reproducible-builds.md).
-- [ ] **Gold — SBOM claim:** check the box and link the release SBOM assets.
-- [ ] **Gold — two independent reviewers / bus-factor:** document the review policy; note current
+- [ ] **Gold - SBOM claim:** check the box and link the release SBOM assets.
+- [ ] **Gold - two independent reviewers / bus-factor:** document the review policy; note current
       maintainer bus-factor and the mirror strategy.
 
 ## How to update the badge

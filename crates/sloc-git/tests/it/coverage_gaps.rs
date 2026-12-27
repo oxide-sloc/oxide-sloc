@@ -52,7 +52,7 @@ fn init_repo() -> tempfile::TempDir {
 #[test]
 fn list_refs_and_commits_on_real_repo() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let repo = init_repo();
@@ -80,7 +80,7 @@ fn list_refs_and_commits_on_real_repo() {
 #[test]
 fn get_sha_and_resolve_committish_on_real_repo() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let repo = init_repo();
@@ -101,7 +101,7 @@ fn get_sha_and_resolve_committish_on_real_repo() {
 #[test]
 fn create_and_destroy_worktree_on_real_repo() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let repo = init_repo();

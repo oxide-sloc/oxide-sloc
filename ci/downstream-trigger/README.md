@@ -1,7 +1,7 @@
-# Downstream triggers — run an oxide-sloc scan when any build finishes
+# Downstream triggers - run an oxide-sloc scan when any build finishes
 
-This directory lets **any upstream CI build** — Jenkins, GitHub Actions, GitLab
-CI, Bitbucket Pipelines, or a plain cron/shell job — kick off an oxide-sloc scan
+This directory lets **any upstream CI build** - Jenkins, GitHub Actions, GitLab
+CI, Bitbucket Pipelines, or a plain cron/shell job - kick off an oxide-sloc scan
 of the repo it just built, the moment that build completes. It is designed to
 work **even when the upstream pipeline is ancient**: no plugins, no modern CI
 syntax, and no cooperation from the upstream tool beyond running one shell line.
@@ -32,12 +32,12 @@ syntax, and no cooperation from the upstream tool beyond running one shell line.
 
 ## Two modes
 
-The trigger supports two delivery models — you can use either or both:
+The trigger supports two delivery models - you can use either or both:
 
-1. **`server` (default)** — POST a signed *build-complete* event to a long-lived
+1. **`server` (default)** - POST a signed *build-complete* event to a long-lived
    `oxide-sloc serve` instance at `POST /webhooks/ci`. The server clones the ref
    and scans it. Best when you already run the web UI/server.
-2. **`dispatch`** — start a *downstream CI pipeline* (`github` | `gitlab` |
+2. **`dispatch`** - start a *downstream CI pipeline* (`github` | `gitlab` |
    `jenkins` | `bitbucket`) that itself runs `oxide-sloc analyze`. Best when you
    have no running server and want the scan to happen as a normal CI job.
 
@@ -50,12 +50,12 @@ upstream pipeline is:
 |---|---|---|
 | **Success gate** | script + server | A non-success `--status` is skipped locally (no call) and, if it ever reaches the server, is skipped there too. |
 | **HMAC signing** | script → server | The exact JSON body is signed HMAC-SHA256 with a shared secret; the server only scans if the signature matches a configured schedule. |
-| **Idempotency** | script → server | A stable `<system>:<job>:<build_id>` key de-duplicates retries — a flaky upstream that fires the notification twice triggers **one** scan. |
+| **Idempotency** | script → server | A stable `<system>:<job>:<build_id>` key de-duplicates retries - a flaky upstream that fires the notification twice triggers **one** scan. |
 | **Retry + backoff** | script | Transient 5xx/network errors retry with exponential backoff; a 4xx fails fast (no wasted retries). |
-| **Fail-closed** | script | Missing/blank required config exits non-zero *before* any network call — never silently no-ops. |
+| **Fail-closed** | script | Missing/blank required config exits non-zero *before* any network call - never silently no-ops. |
 | **No auth oracle** | server | A bad signature returns the same generic `202` as success, so the endpoint cannot be used to probe which repos/secrets exist. |
 
-## Setup (server mode) — 3 steps
+## Setup (server mode) - 3 steps
 
 1. **Run the server** and register a scan schedule for the repo, with a shared
    secret. Either use the Integrations page (`/integrations`) or the API:
@@ -86,7 +86,7 @@ upstream pipeline is:
 
 - **Method / path:** `POST /webhooks/ci` (public route; secured per-schedule by
   HMAC, not by the server API key). 512 KB body cap.
-- **Header:** `X-Sloc-Signature: sha256=<hex>` — HMAC-SHA256 of the **exact**
+- **Header:** `X-Sloc-Signature: sha256=<hex>` - HMAC-SHA256 of the **exact**
   request body using the schedule's `webhook_secret`.
 - **Body:**
 
@@ -106,11 +106,11 @@ upstream pipeline is:
   ```
 
 - **Responses:**
-  - `202 Accepted` — event accepted (a scan was spawned, **or** nothing matched /
-    the signature was invalid — deliberately indistinguishable).
-  - `200 OK {"status":"skipped","reason":...}` — a **non-secret** guard declined:
+  - `202 Accepted` - event accepted (a scan was spawned, **or** nothing matched /
+    the signature was invalid - deliberately indistinguishable).
+  - `200 OK {"status":"skipped","reason":...}` - a **non-secret** guard declined:
     `"upstream build not successful"` or `"duplicate upstream build"`.
-  - `400 Bad Request` — malformed JSON, or missing `repo_url` / `branch`.
+  - `400 Bad Request` - malformed JSON, or missing `repo_url` / `branch`.
 
 Recognised success tokens (case-insensitive): `success`, `succeeded`, `passed`,
 `pass`, `ok`, `green`, `completed`, `0`, `true`.
@@ -119,15 +119,15 @@ Recognised success tokens (case-insensitive): `success`, `succeeded`, `passed`,
 
 The trigger is intentionally the lowest common denominator:
 
-- **`/bin/sh`**, not bash — runs on dash, busybox, old AIX/Solaris shells.
-- HMAC via **`openssl`** with a **`python`** fallback — one is always present.
-- **Legacy Jenkins freestyle:** add one "Execute shell" step —
+- **`/bin/sh`**, not bash - runs on dash, busybox, old AIX/Solaris shells.
+- HMAC via **`openssl`** with a **`python`** fallback - one is always present.
+- **Legacy Jenkins freestyle:** add one "Execute shell" step -
   see `examples/jenkins-freestyle-post-build.sh`. No pipeline, Groovy, or
   plugins required.
 - **Old Windows nodes:** `trigger-oxide-sloc.ps1` targets Windows PowerShell 5.1
   (bundled with Windows) and needs no modules or admin rights.
 - If the upstream cannot even check out this repo, copy the single script file
-  into the job — it has no dependencies of its own.
+  into the job - it has no dependencies of its own.
 
 ## Cross-platform parity
 
@@ -148,7 +148,7 @@ The trigger is intentionally the lowest common denominator:
 ## Testing
 
 ```bash
-# Offline guard behaviour (no server, no network — stubbed curl):
+# Offline guard behaviour (no server, no network - stubbed curl):
 bash ci/downstream-trigger/tests/test-trigger-guards.sh
 
 # Live end-to-end against a real server (needs a built binary, git, curl, python):

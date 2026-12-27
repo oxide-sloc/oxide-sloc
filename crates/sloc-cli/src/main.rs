@@ -64,7 +64,7 @@ struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
 
-    /// Directory to analyze when no subcommand is given — a shorthand for
+    /// Directory to analyze when no subcommand is given - a shorthand for
     /// `oxide-sloc analyze <PATH>` that prints a per-language table (like
     /// `tokei`/`scc`). With no path and no subcommand, the web UI starts instead.
     #[arg(value_name = "PATH")]
@@ -103,7 +103,7 @@ enum Commands {
     /// Poll a repository branch for changes and scan on every new commit
     Watch(WatchArgs),
     /// Reclaim disk: delete old scan artifacts and rotate/remove log files.
-    /// Runs as the local user against the output tree — no server or login needed.
+    /// Runs as the local user against the output tree - no server or login needed.
     /// Dry-run by default; pass --yes to actually delete.
     Prune(PruneArgs),
     /// Post an SLOC diff comment to a pull request on GitHub, GitLab, or Bitbucket.
@@ -269,7 +269,7 @@ struct AnalyzeArgs {
     #[arg(long)]
     no_ignore_files: bool,
 
-    /// Scan EVERYTHING — the single switch to turn off every file filter at once.
+    /// Scan EVERYTHING - the single switch to turn off every file filter at once.
     /// Equivalent to: --no-ignore-files plus clearing excluded_directories
     /// (.git/node_modules/target/vendor), scanning hidden/dotfiles, lifting the
     /// max_file_size_bytes cap, and disabling vendor/generated/minified/lockfile
@@ -354,7 +354,7 @@ struct AnalyzeArgs {
     coverage_file: Option<PathBuf>,
 
     /// Column-width threshold for style N-col compliance reporting (default: 80).
-    /// Supported values: 80, 100, 120 — controls the "N-Col Compliant" chip in reports.
+    /// Supported values: 80, 100, 120 - controls the "N-Col Compliant" chip in reports.
     #[arg(long, value_name = "N")]
     style_col_threshold: Option<u16>,
 
@@ -370,12 +370,12 @@ struct AnalyzeArgs {
     attribution: bool,
 
     /// Disable per-author code-ownership attribution (it is on by default). Skips the `git blame`
-    /// pass entirely — use on very large repositories where the blame pass is too slow.
+    /// pass entirely - use on very large repositories where the blame pass is too slow.
     #[arg(long)]
     no_attribution: bool,
 
     /// Write scan configuration JSON to this path (records the effective settings used
-    /// for this run — identical to the scan-config_*.json produced by the web UI).
+    /// for this run - identical to the scan-config_*.json produced by the web UI).
     #[arg(long, value_name = "PATH")]
     scan_config_out: Option<PathBuf>,
 
@@ -599,7 +599,7 @@ struct BundleArgs {
     #[arg(value_name = "RESULT_JSON")]
     input: PathBuf,
 
-    /// Output directory that mirrors the local web UI's `out/web/` — the run
+    /// Output directory that mirrors the local web UI's `out/web/` - the run
     /// directory and `registry.json` are created/updated under here
     #[arg(long, value_name = "DIR")]
     out_dir: PathBuf,
@@ -715,7 +715,7 @@ struct PrCommentArgs {
     #[arg(value_name = "CURRENT_JSON")]
     current: PathBuf,
 
-    /// Path to the baseline scan JSON (the target branch). Optional — if omitted,
+    /// Path to the baseline scan JSON (the target branch). Optional - if omitted,
     /// the comment shows absolute counts without a delta section.
     #[arg(long, value_name = "BASELINE_JSON")]
     baseline: Option<PathBuf>,
@@ -966,11 +966,11 @@ struct GitCompareArgs {
     #[arg(value_name = "REPO")]
     repo: String,
 
-    /// Baseline (older) ref — branch, tag, or commit SHA
+    /// Baseline (older) ref - branch, tag, or commit SHA
     #[arg(value_name = "BASELINE_REF")]
     baseline_ref: String,
 
-    /// Current (newer) ref — branch, tag, or commit SHA
+    /// Current (newer) ref - branch, tag, or commit SHA
     #[arg(value_name = "CURRENT_REF")]
     current_ref: String,
 
@@ -1202,7 +1202,7 @@ fn run_verify_audit(args: &VerifyAuditArgs) -> Result<()> {
     let report = sloc_web::verify_audit_file(&log, &key);
     if report.ok {
         println!(
-            "OK: {} record(s) verified — chain intact ({})",
+            "OK: {} record(s) verified - chain intact ({})",
             report.records,
             log.display()
         );
@@ -1262,7 +1262,7 @@ fn expand_all_formats(args: &mut AnalyzeArgs) -> Result<()> {
 /// full artifact bundle into `~/Desktop/oxide-sloc-reports/<project>-<timestamp>/`
 /// so results land somewhere predictable and openable rather than inside the repo
 /// (where a relative `out/…` path would otherwise resolve). A no-op when `--open`
-/// is absent or any output flag was already given — an explicit target always wins.
+/// is absent or any output flag was already given - an explicit target always wins.
 fn apply_default_open_location(args: &mut AnalyzeArgs) {
     if !args.open {
         return;
@@ -1347,7 +1347,7 @@ fn write_outputs(run: &AnalysisRun, args: &AnalyzeArgs, quiet: bool) -> Result<(
 
     if let Some(path) = &args.html_out {
         // Embed a relative link to the PDF when both outputs land in the same
-        // directory — lets "View PDF" open the pre-generated file from Jenkins
+        // directory - lets "View PDF" open the pre-generated file from Jenkins
         // HTML Publisher (or any static host) without a live oxide-sloc server.
         write_html_with_pdf_link(run, path, args.pdf_out.as_deref())?;
         log_written(path, quiet);
@@ -1473,7 +1473,7 @@ fn check_exit_conditions(
 ) {
     if fail_on_warnings && !run.warnings.is_empty() {
         eprintln!(
-            "error: {} warning(s) found — failing due to --fail-on-warnings",
+            "error: {} warning(s) found - failing due to --fail-on-warnings",
             run.warnings.len()
         );
         std::process::exit(2);
@@ -1502,7 +1502,7 @@ fn check_budget(run: &AnalysisRun, budget: &sloc_config::BudgetConfig) {
 
     if budget.total_max > 0 && run.summary_totals.code_lines > budget.total_max {
         eprintln!(
-            "error: budget exceeded — total code lines {} > limit {} (--fail-on-budget)",
+            "error: budget exceeded - total code lines {} > limit {} (--fail-on-budget)",
             run.summary_totals.code_lines, budget.total_max
         );
         violated = true;
@@ -1514,7 +1514,7 @@ fn check_budget(run: &AnalysisRun, budget: &sloc_config::BudgetConfig) {
             && lang_row.code_lines > limit
         {
             eprintln!(
-                "error: budget exceeded — {} code lines {} > limit {} (--fail-on-budget)",
+                "error: budget exceeded - {} code lines {} > limit {} (--fail-on-budget)",
                 lang_row.language.display_name(),
                 lang_row.code_lines,
                 limit
@@ -1862,7 +1862,7 @@ fn run_bundle(args: &BundleArgs) -> Result<()> {
         .with_context(|| format!("failed to read result JSON: {}", args.input.display()))?;
 
     // Resolve the run id: explicit flag, else the run_id embedded in the JSON, else a
-    // fresh UUID (uuid is already a CLI dependency — reuse it, no new dep).
+    // fresh UUID (uuid is already a CLI dependency - reuse it, no new dep).
     let run_id = args
         .run_id
         .as_deref()
@@ -1883,7 +1883,7 @@ fn run_bundle(args: &BundleArgs) -> Result<()> {
     let run_dir = sloc_web::bundle_run(&run, &args.out_dir, &run_id, args.label.as_deref())
         .context("failed to bundle run into local web-UI layout")?;
 
-    // The created run directory is the actionable output — print it to stdout.
+    // The created run directory is the actionable output - print it to stdout.
     println!("{}", run_dir.display());
     Ok(())
 }
@@ -2007,7 +2007,7 @@ fn run_init(args: &InitArgs) -> Result<()> {
 # [analysis.extension_overrides]
 # "h" = "cpp"
 
-# SLOC budget thresholds — fail CI with --fail-on-budget if exceeded.
+# SLOC budget thresholds - fail CI with --fail-on-budget if exceeded.
 # [analysis.budget]
 # total_max = 100000        # maximum code lines across all languages (0 = unlimited)
 # rust = 60000              # per-language ceiling; key = lowercase display name
@@ -2251,7 +2251,7 @@ async fn send_smtp(args: &SendArgs, run: &AnalysisRun) -> Result<()> {
                 .parse()
                 .with_context(|| format!("invalid recipient address: {recipient}"))?)
             .subject(format!(
-                "oxide-sloc report — {}",
+                "oxide-sloc report - {}",
                 run.effective_configuration.reporting.report_title
             ))
             .multipart(
@@ -2328,7 +2328,7 @@ fn validate_webhook_url(raw: &str, allow_private_net: bool) -> Result<()> {
     if allow_private_net {
         tracing::warn!(
             url = raw,
-            "private-net webhook allowed — HTTPS and IP restrictions bypassed"
+            "private-net webhook allowed - HTTPS and IP restrictions bypassed"
         );
         return Ok(());
     }
@@ -2927,7 +2927,7 @@ fn print_language_table(run: &AnalysisRun, col: bool) {
         );
     }
     // Self-contained total row so the table reads at a glance like tokei/scc. Pad the plain
-    // values first, then colour the whole line — wrapping individual fields in `paint!` would
+    // values first, then colour the whole line - wrapping individual fields in `paint!` would
     // let ANSI codes count toward the column width and break alignment under colour.
     let t = &run.summary_totals;
     let total_row = format!(
@@ -3094,7 +3094,7 @@ fn fmt_delta(col: bool, v: i64) -> String {
 }
 
 /// Aggregate real per-file line churn (multiset-diff) across the comparison. `None` when no file
-/// carried usable per-line hashes (e.g. comparing pre–Tier-2 run JSONs), so callers can omit the
+/// carried usable per-line hashes (e.g. comparing pre-Tier-2 run JSONs), so callers can omit the
 /// figure rather than print a misleading zero.
 fn total_line_churn(cmp: &ScanComparison) -> Option<(i64, i64)> {
     let mut any = false;
@@ -3316,7 +3316,7 @@ fn reveal_in_file_manager(path: &Path) {
     }
 }
 
-// Write diff as XLSX — thin wrapper delegating to sloc_report
+// Write diff as XLSX - thin wrapper delegating to sloc_report
 fn write_diff_xlsx(cmp: &ScanComparison, path: &Path) -> Result<()> {
     sloc_report::write_diff_xlsx(cmp, path)
 }
@@ -4244,7 +4244,7 @@ async fn run_watch(args: WatchArgs) -> Result<()> {
 
     if !quiet {
         eprintln!(
-            "Watching {} ({}) — polling every {}s. Ctrl-C to stop.",
+            "Watching {} ({}) - polling every {}s. Ctrl-C to stop.",
             args.repo, args.branch, interval
         );
     }
@@ -4270,7 +4270,7 @@ async fn run_watch(args: WatchArgs) -> Result<()> {
         }
         last_sha.clone_from(&sha);
         if !quiet {
-            eprintln!("[watch] new commit {sha} — scanning…");
+            eprintln!("[watch] new commit {sha} - scanning…");
         }
         run_watch_scan(&dest, &sha, &clones_dir, args.output_dir.as_deref(), quiet);
     }
@@ -4349,7 +4349,7 @@ fn audit_log_targets() -> Vec<PathBuf> {
     targets
 }
 
-/// `oxide-sloc prune` — operator-driven disk reclamation. No server, no login:
+/// `oxide-sloc prune` - operator-driven disk reclamation. No server, no login:
 /// the local shell is the authority. Dry-run unless `--yes` is given.
 fn run_prune(args: &PruneArgs) -> Result<()> {
     let c = color_enabled();
@@ -4412,7 +4412,7 @@ fn run_prune(args: &PruneArgs) -> Result<()> {
     // ── Dry-run vs execute ──────────────────────────────────────────────────────
     if !args.yes {
         println!(
-            "\n{} — nothing was deleted. Re-run with {} to reclaim {}.",
+            "\n{} - nothing was deleted. Re-run with {} to reclaim {}.",
             paint!(c, "1;33", "DRY RUN"),
             paint!(c, "1;33", "--yes"),
             paint!(c, "1;32", &human_bytes(total))
@@ -4567,7 +4567,7 @@ fn resolve_clones_dir(override_path: Option<&Path>) -> Result<PathBuf> {
     // Default to a PER-USER cache, not a single shared /tmp path. The old default
     // (temp_dir()/sloc-git-clones) was one world-accessible directory shared by
     // every user on the host: a second user collided on it (EACCES on reuse of the
-    // URL-keyed subdir), and — worse — any local user could pre-create that subdir
+    // URL-keyed subdir), and - worse - any local user could pre-create that subdir
     // and seed content another user would then clone-into and scan. Scope the cache
     // to the current user and lock it to 0700.
     let dir = default_clones_dir();
@@ -4600,7 +4600,7 @@ fn default_clones_dir() -> PathBuf {
 }
 
 /// Current effective uid. std has no `getuid()`, so read it back off a file we
-/// just created (owned by our euid) — dependency-free and correct under rootless
+/// just created (owned by our euid) - dependency-free and correct under rootless
 /// uid remaps. `None` if the probe could not be created.
 #[cfg(unix)]
 fn current_uid() -> Option<u32> {
@@ -4613,7 +4613,7 @@ fn current_uid() -> Option<u32> {
 }
 
 /// Create the default clone cache privately (0700) or, if it already exists,
-/// verify the current user owns it — refusing to reuse a directory another user
+/// verify the current user owns it - refusing to reuse a directory another user
 /// (potentially an attacker) pre-created and seeded.
 #[cfg(unix)]
 fn ensure_private_clones_dir(dir: &Path) -> Result<()> {

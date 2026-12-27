@@ -2,7 +2,7 @@
 """Regression tests for ci/jenkins/notify-confluence.py.
 
 Runs the REAL notify-confluence.py as a subprocess against an in-process fake
-Confluence REST server (stdlib http.server — no network, no dependencies), and
+Confluence REST server (stdlib http.server - no network, no dependencies), and
 asserts the behaviours the P0/P1 fixes and the attachment-idempotency hardening
 must guarantee:
 
@@ -170,7 +170,7 @@ def _run(out_dir, slug, base_url, extra_env=None):
         "CONFLUENCE_BASE_URL": base_url,
         "CONFLUENCE_SPACE_KEY": "DEV",
         "CONFLUENCE_TOKEN": "test-token",
-        "CONFLUENCE_PAGE_TITLE": "oxide-sloc — test",
+        "CONFLUENCE_PAGE_TITLE": "oxide-sloc - test",
         "JOB_NAME": "oxide-sloc",
         "BUILD_NUMBER": "42",
     }
@@ -204,7 +204,7 @@ def check(name, cond, detail=""):
 
 def _scenario_glob_fallback():
     # (a) glob fallback: result file is named result_project.json, slug is a
-    #     DIFFERENT value so the slug-named file is absent — must still populate.
+    #     DIFFERENT value so the slug-named file is absent - must still populate.
     st = _State()
     srv, port = _start(st)
     out = _mk_out(result_name="result_project.json")
@@ -286,7 +286,7 @@ def _scenario_attachment_data_fallback():
 
 def _report() -> bool:
     print("=" * 78)
-    print("notify-confluence.py — regression tests")
+    print("notify-confluence.py - regression tests")
     print("=" * 78)
     all_ok = True
     for name, ok, detail in RESULTS:

@@ -4,7 +4,7 @@
 //! Filesystem-path traversal barrier.
 //!
 //! Filesystem paths in this workbench are frequently assembled from operator-supplied
-//! values — CLI output flags, the web output directory, run identifiers, and git repo
+//! values - CLI output flags, the web output directory, run identifiers, and git repo
 //! locations. Before such a path reaches a filesystem operation it is passed through
 //! [`reject_traversal`], which refuses any path that contains a parent-directory (`..`)
 //! segment and returns a fresh owned path rebuilt from the validated string. Callers

@@ -126,7 +126,7 @@ check_firewall() {
         elif sudo -n firewall-cmd --query-port="${SLOC_PORT}/tcp" &>/dev/null 2>&1; then
             FIREWALL_STATUS="open (firewalld)"
         else
-            FIREWALL_STATUS="firewalld active — port status unknown (needs root to query)"
+            FIREWALL_STATUS="firewalld active - port status unknown (needs root to query)"
             FIREWALL_FIX="sudo firewall-cmd --add-port=${SLOC_PORT}/tcp --permanent && sudo firewall-cmd --reload"
         fi
     elif command -v ufw &>/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
@@ -141,7 +141,7 @@ check_firewall() {
     fi
 }
 
-# Abort if the port is still in use after free_port — e.g. owned by another user.
+# Abort if the port is still in use after free_port - e.g. owned by another user.
 assert_port_free() {
     [[ "$PLATFORM" == windows ]] && return
     command -v ss &>/dev/null || return
@@ -285,7 +285,7 @@ launch_cargo() {
         [[ "$first_draw" -eq 0 ]] && printf "\033[%dA" "$NLINES"
         first_draw=0
 
-        # 9-line status block — each line ends with \033[K to clear any trailing chars
+        # 9-line status block - each line ends with \033[K to clear any trailing chars
         printf "  %s  Step [%d/3]  %-46s\033[K\n"  "$frame"  "$step_n"  "$phase"
         printf "     [%s] %-16s%s\033[K\n"          "$bar"    "$count_str"  "$pct_str"
         local current_display
@@ -448,7 +448,7 @@ done
 # ── Auto-install or rebuild if requested ─────────────────────────────────────
 # `--rebuild` (without `--release`) is the fast developer loop: a plain debug
 # `cargo build` that picks up source changes in seconds. The web GUI is compiled-in
-# HTML/CSS/JS, so it is byte-identical to a release build — only runtime analysis
+# HTML/CSS/JS, so it is byte-identical to a release build - only runtime analysis
 # speed differs, which does not matter for previewing UI changes. We point $EXE at
 # the freshly built target/debug binary so the launch/CLI paths below run it (never a
 # stale release $EXE at the repo root).
@@ -463,14 +463,14 @@ if [[ "$REBUILD_MODE" == true && "$RELEASE_REBUILD" != true ]]; then
     echo ""
 # Otherwise auto-install / release-rebuild via install.sh.
 # On Windows this extracts the committed pre-built binary from dist/ (the .tar.gz
-# or .zip, whichever an offline host can unpack) — no build, no network.
+# or .zip, whichever an offline host can unpack) - no build, no network.
 # On Linux this extracts dist/ if present, else builds from vendor + toolchain.
 # `--rebuild --release` forces a from-source release build (install.sh --rebuild).
 elif [[ ! -f "$EXE" ]] || [[ "$REBUILD_MODE" == true ]]; then
     if [[ "$REBUILD_MODE" == true ]]; then
         echo " [--rebuild --release] Forcing fresh release install..."
     else
-        echo " Binary not found — running install first..."
+        echo " Binary not found - running install first..."
     fi
     echo ""
     _INSTALL_FLAGS=""

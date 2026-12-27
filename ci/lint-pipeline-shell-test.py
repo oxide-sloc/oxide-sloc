@@ -14,7 +14,7 @@ wrong reason). Asserts:
   - a pipe inside `$( … )` under returnStdout is NOT flagged.
 
 This tests guard BEHAVIOUR against embedded fixtures only. It deliberately does
-NOT assert the live repo is clean — that is the scan's job, and the scan prints
+NOT assert the live repo is clean - that is the scan's job, and the scan prints
 the offending file:line + rule. (If the self-test owned that assertion, a real bad
 pipe would fail the self-test and the wrapper's `set -e` would abort before the
 scan ran, hiding the actionable finding behind a misleading "self-test failed".)

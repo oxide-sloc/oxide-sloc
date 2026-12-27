@@ -8,10 +8,10 @@ tmp-sloc/
 .git/
 .vscode/
 .idea/
-# OS junk — never needed in the build context.
+# OS junk - never needed in the build context.
 .DS_Store
 Thumbs.db
-# Uncompressed vendor tree — the Dockerfile verifies the vendor.tar.gz.* parts with
+# Uncompressed vendor tree - the Dockerfile verifies the vendor.tar.gz.* parts with
 # sha256sum and extracts them at build time, so the pre-expanded directory is never needed.
 vendor/
 # rust-toolchain-bundle is only used by the Jenkins offline agent image.

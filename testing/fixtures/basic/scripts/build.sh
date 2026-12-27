@@ -15,4 +15,4 @@ cmake -S . -B "$BUILD_DIR" \
 echo "==> Building with $CPU_COUNT parallel jobs"
 cmake --build "$BUILD_DIR" --parallel "$CPU_COUNT"
 
-echo "==> Done — artifacts in $BUILD_DIR/"
+echo "==> Done - artifacts in $BUILD_DIR/"

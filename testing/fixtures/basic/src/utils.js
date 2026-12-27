@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Compact SI formatter — mirrors the canonical fmt() helper used in the web UI.
+ * Compact SI formatter - mirrors the canonical fmt() helper used in the web UI.
  * @param {number} n
  * @returns {string}
  */
@@ -14,7 +14,7 @@ function fmt(n) {
 }
 
 /**
- * Returns n.toLocaleString() — full precision for tooltips.
+ * Returns n.toLocaleString() - full precision for tooltips.
  * @param {number} n
  * @returns {string}
  */

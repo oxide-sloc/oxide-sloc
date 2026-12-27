@@ -13,7 +13,7 @@ use sloc_config::{AppConfig, BudgetConfig};
 fn load_bare_toml_uses_reporting_and_web_defaults() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("sloc.toml");
-    // Only a comment — every section is absent, so all defaults kick in.
+    // Only a comment - every section is absent, so all defaults kick in.
     std::fs::write(&path, "# empty config\n").unwrap();
 
     let cfg = AppConfig::load_from_file(&path).unwrap();

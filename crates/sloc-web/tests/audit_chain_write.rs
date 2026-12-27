@@ -1,6 +1,6 @@
 // Coverage for the hash-chained audit *writer* path, driven through the router's
 // audit hook. When SLOC_AUDIT_LOG + SLOC_AUDIT_HMAC_KEY are set, a security event
-// (here: a failed authentication) appends a tamper-evident record — exercising
+// (here: a failed authentication) appends a tamper-evident record - exercising
 // seed_prev_from_file (recovering the chain tip from an existing log) and the
 // HMAC-chaining branch of append_json_line, both private and reachable only via
 // audit::record on the server path.
@@ -97,7 +97,7 @@ async fn failed_auth_appends_a_chained_record_seeded_from_the_existing_log() {
     fail_auth().await;
     let after_second = records(&log);
     assert_eq!(after_second.len(), 3, "second record appended");
-    // Second appended record chains off the FIRST appended record's mac — proving
+    // Second appended record chains off the FIRST appended record's mac - proving
     // the in-memory chain tip (chain_last) advanced rather than re-seeding.
     assert_eq!(
         after_second[2].get("prev").and_then(Value::as_str),

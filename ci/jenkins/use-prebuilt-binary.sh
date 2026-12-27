@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fast-path build for the oxide-sloc Jenkins pipeline: extract the committed
-# prebuilt scanner binary from dist/ into target/release/ — NO Rust toolchain, NO
+# prebuilt scanner binary from dist/ into target/release/ - NO Rust toolchain, NO
 # vendor archive, NO compile, NO network. This is what makes a standard scan finish
 # in a couple of minutes instead of tens.
 #
@@ -9,7 +9,7 @@
 # extraction in scripts/internal/install.sh (prefers the .tar.gz for locked-down
 # hosts where unzip is absent and PowerShell is blocked).
 #
-# On success the binary lands at target/release/oxide-sloc(.exe) — exactly where
+# On success the binary lands at target/release/oxide-sloc(.exe) - exactly where
 # BINARY (set by initEnv) points. Exits non-zero with actionable guidance when no
 # usable dist/ archive is present (re-run with BUILD_MODE=source to compile).
 set -euo pipefail
@@ -47,7 +47,7 @@ if [ "${PLATFORM}" = "windows" ]; then
 
     echo "Extracting prebuilt oxide-sloc.exe from dist/ (offline, no build) ..."
     OK=false
-    # 1. GNU tar on the committed .tar.gz — always present in Git Bash.
+    # 1. GNU tar on the committed .tar.gz - always present in Git Bash.
     if [ "${OK}" != true ] && [ -f "${DIST_TGZ}" ] && command -v tar >/dev/null 2>&1; then
         tar --no-same-owner -xzf "${DIST_TGZ}" -C "${DEST}" 2>/dev/null || true
         [ -f "${EXE}" ] && OK=true
@@ -57,14 +57,14 @@ if [ "${PLATFORM}" = "windows" ]; then
         unzip -q -o "${DIST_ZIP}" -d "${DEST}" 2>/dev/null || true
         [ -f "${EXE}" ] && OK=true
     fi
-    # 3. Windows built-in bsdtar (tar.exe) — extracts .zip too, no PowerShell needed.
+    # 3. Windows built-in bsdtar (tar.exe) - extracts .zip too, no PowerShell needed.
     if [ "${OK}" != true ] && [ -f "${DIST_ZIP}" ] && [ -x /c/Windows/System32/tar.exe ]; then
         _ZIP_W="$(cygpath -w "${DIST_ZIP}" 2>/dev/null || echo "${DIST_ZIP}")"
         _DST_W="$(cygpath -w "${DEST}" 2>/dev/null || echo "${DEST}")"
         /c/Windows/System32/tar.exe -xf "${_ZIP_W}" -C "${_DST_W}" 2>/dev/null || true
         [ -f "${EXE}" ] && OK=true
     fi
-    # 4. PowerShell Expand-Archive — last, a hardened host may block it.
+    # 4. PowerShell Expand-Archive - last, a hardened host may block it.
     if [ "${OK}" != true ] && [ -f "${DIST_ZIP}" ] && command -v powershell.exe >/dev/null 2>&1; then
         _ZIP_W="$(cygpath -w "${DIST_ZIP}" 2>/dev/null || echo "${DIST_ZIP}")"
         _DST_W="$(cygpath -w "${DEST}" 2>/dev/null || echo "${DEST}")"

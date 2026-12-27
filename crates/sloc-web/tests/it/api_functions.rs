@@ -571,7 +571,7 @@ async fn export_pdf_with_valid_html_not_5xx() {
     let html = "<html><body><h1>Test Report</h1><p>Some content</p></body></html>";
     let json = serde_json::json!({ "html": html });
     let (status, _) = post_json("/export/pdf", &json.to_string()).await;
-    // Without a browser, this returns an error — but must not panic or 500
+    // Without a browser, this returns an error - but must not panic or 500
     assert!(
         status.as_u16() < 600,
         "/export/pdf must not panic, got {status}"
@@ -703,7 +703,7 @@ async fn multi_compare_with_21_runs_shows_limit_error() {
     );
 }
 
-// ── API schedules — invalid input ─────────────────────────────────────────────
+// ── API schedules - invalid input ─────────────────────────────────────────────
 
 #[tokio::test]
 async fn api_create_schedule_missing_required_fields_returns_4xx() {

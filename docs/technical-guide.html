@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>oxide-sloc — Technical Reference Guide</title>
+<title>oxide-sloc - Technical Reference Guide</title>
 <style>
   /* ── Print / PDF layout ───────────────────────────────────────────── */
   @page { size: letter; margin: 0.9in 0.8in 0.9in 0.8in; }
@@ -275,7 +275,7 @@
   <tr><td>Rust toolchain</td><td><code>toolchain/rust-toolchain-*.tar.gz.aa</code>, <code>.ab</code></td><td>rustc + cargo, split ≤45 MB/part</td></tr>
   <tr><td>Toolchain checksums</td><td><code>toolchain/checksums.sha256</code></td><td>Verified before extraction</td></tr>
 </table>
-<pre><span class="comment"># On any machine — clone the repo (USB / network share), then run:</span>
+<pre><span class="comment"># On any machine - clone the repo (USB / network share), then run:</span>
 bash scripts/install.sh</pre>
 
 <p><strong>install.sh decision tree:</strong></p>
@@ -359,9 +359,9 @@ sudo systemctl enable --now oxide-sloc</pre>
   <tr><td><code>--fail-on-warnings</code></td><td>2</td><td>Exit 2 if any analysis warnings are emitted</td></tr>
   <tr><td><code>--fail-below &lt;N&gt;</code></td><td>3</td><td>Exit 3 if code lines fall below N</td></tr>
   <tr><td><code>--fail-on-budget</code></td><td>4</td><td>Exit 4 if budget thresholds (in TOML) are exceeded</td></tr>
-  <tr><td><code>--set-baseline &lt;NAME&gt;</code></td><td>—</td><td>Save scan as named baseline in <code>out/baselines.json</code></td></tr>
+  <tr><td><code>--set-baseline &lt;NAME&gt;</code></td><td>-</td><td>Save scan as named baseline in <code>out/baselines.json</code></td></tr>
   <tr><td><code>--fail-above-baseline &lt;NAME&gt;</code></td><td>5</td><td>Exit 5 if code growth exceeds allowed %</td></tr>
-  <tr><td><code>--max-delta-pct &lt;PCT&gt;</code></td><td>—</td><td>Allowed growth % for <code>--fail-above-baseline</code></td></tr>
+  <tr><td><code>--max-delta-pct &lt;PCT&gt;</code></td><td>-</td><td>Allowed growth % for <code>--fail-above-baseline</code></td></tr>
 </table>
 
 <h4>Display flags</h4>
@@ -501,7 +501,7 @@ glob syntax, and field constraints.</p>
   <tr><td><code>--repo</code> / <code>SLOC_VCS_REPO</code></td><td><code>owner/repo</code> or GitLab project path</td></tr>
   <tr><td><code>--pr-number</code> / <code>SLOC_PR_NUMBER</code></td><td>PR / MR number</td></tr>
   <tr><td><code>--token</code> / <code>SLOC_VCS_TOKEN</code></td><td>API token (<code>repo</code> scope for GitHub, <code>api</code> for GitLab)</td></tr>
-  <tr><td><code>--baseline</code></td><td>Baseline JSON (optional) — shows delta section if provided</td></tr>
+  <tr><td><code>--baseline</code></td><td>Baseline JSON (optional) - shows delta section if provided</td></tr>
 </table>
 
 <!-- ══════════════════════════════════ WEB UI ════════════════════════════════════════════ -->
@@ -575,7 +575,7 @@ glob syntax, and field constraints.</p>
 <div class="route-row"><span class="method post">POST</span><span class="route-path">/webhooks/gitlab</span><span class="route-desc">Receive GitLab push hook events to trigger auto-scans.</span></div>
 
 <h2>Utilities</h2>
-<div class="route-row"><span class="method get">GET</span><span class="route-path">/healthz</span><span class="route-desc">Health check — returns <code>200 ok</code>. Used by Docker HEALTHCHECK, load balancers.</span></div>
+<div class="route-row"><span class="method get">GET</span><span class="route-path">/healthz</span><span class="route-desc">Health check - returns <code>200 ok</code>. Used by Docker HEALTHCHECK, load balancers.</span></div>
 <div class="route-row"><span class="method get">GET</span><span class="route-path">/badge/{metric}</span><span class="route-desc">SVG badge for embedding in README files. Metrics: <code>sloc</code>, <code>files</code>, <code>languages</code>.</span></div>
 <div class="route-row"><span class="method get">GET</span><span class="route-path">/embed/summary</span><span class="route-desc">Minimal HTML summary widget (iframeable).</span></div>
 <div class="route-row"><span class="method get">GET</span><span class="route-path">/pick-directory</span><span class="route-desc">Open native OS folder picker dialog (local mode only).</span></div>
@@ -645,7 +645,7 @@ glob syntax, and field constraints.</p>
   <tr><td><code>continuation_line_policy</code></td><td>Enum</td><td><code>each-physical-line</code></td><td>IEEE 1045-1992: <code>each-physical-line</code> | <code>collapse-to-logical</code></td></tr>
   <tr><td><code>blank_in_block_comment_policy</code></td><td>Enum</td><td><code>count-as-comment</code></td><td>IEEE 1045-1992: <code>count-as-comment</code> | <code>count-as-blank</code></td></tr>
   <tr><td><code>count_compiler_directives</code></td><td>bool</td><td><code>true</code></td><td>Include <code>#include</code>/<code>#define</code> in code SLOC (C/C++/ObjC)</td></tr>
-  <tr><td><code>coverage_file</code></td><td>Path</td><td>—</td><td>LCOV <code>.info</code> file to attach coverage data</td></tr>
+  <tr><td><code>coverage_file</code></td><td>Path</td><td>-</td><td>LCOV <code>.info</code> file to attach coverage data</td></tr>
 </table>
 
 <h2>[analysis.budget]</h2>
@@ -660,9 +660,9 @@ typescript = 30000</pre>
   <tr><td><code>report_title</code></td><td>String</td><td><code>"OxideSLOC Report"</code></td><td>Title shown in HTML/PDF/XLSX reports</td></tr>
   <tr><td><code>theme</code></td><td>Enum</td><td><code>auto</code></td><td><code>auto</code> | <code>light</code> | <code>dark</code></td></tr>
   <tr><td><code>include_summary_charts</code></td><td>bool</td><td><code>true</code></td><td>Include Chart.js donut / bar charts in HTML reports</td></tr>
-  <tr><td><code>company_name</code></td><td>String</td><td>—</td><td>Replaces "OxideSLOC" in report header (branding)</td></tr>
-  <tr><td><code>logo_path</code></td><td>Path</td><td>—</td><td>PNG or SVG to embed in place of the default logo</td></tr>
-  <tr><td><code>accent_color</code></td><td>String</td><td>—</td><td>Primary accent colour (<code>#RGB</code> or <code>#RRGGBB</code>)</td></tr>
+  <tr><td><code>company_name</code></td><td>String</td><td>-</td><td>Replaces "OxideSLOC" in report header (branding)</td></tr>
+  <tr><td><code>logo_path</code></td><td>Path</td><td>-</td><td>PNG or SVG to embed in place of the default logo</td></tr>
+  <tr><td><code>accent_color</code></td><td>String</td><td>-</td><td>Primary accent colour (<code>#RGB</code> or <code>#RRGGBB</code>)</td></tr>
 </table>
 
 <h2>[web]</h2>
@@ -687,7 +687,7 @@ enabled_languages = ["TypeScript", "JavaScript", "CSS"]</pre>
 
 <table>
   <tr><th>Variable</th><th>Description</th><th>Default</th></tr>
-  <tr><td><code>SLOC_BIND</code></td><td>Override bind address. Lower priority than <code>--bind</code>, higher than config file.</td><td>—</td></tr>
+  <tr><td><code>SLOC_BIND</code></td><td>Override bind address. Lower priority than <code>--bind</code>, higher than config file.</td><td>-</td></tr>
   <tr><td><code>SLOC_API_KEY</code></td><td>Enable bearer-token authentication. All requests must supply this key.</td><td>unset</td></tr>
   <tr><td><code>SLOC_TLS_CERT</code></td><td>PEM certificate file path for native TLS termination.</td><td>unset</td></tr>
   <tr><td><code>SLOC_TLS_KEY</code></td><td>PEM private key file path for native TLS termination.</td><td>unset</td></tr>
@@ -696,19 +696,19 @@ enabled_languages = ["TypeScript", "JavaScript", "CSS"]</pre>
   <tr><td><code>SLOC_BROWSER_NOSANDBOX</code></td><td>Set to <code>1</code> to pass <code>--no-sandbox</code> to Chromium (required in Docker).</td><td>unset</td></tr>
   <tr><td><code>SLOC_REGISTRY_PATH</code></td><td>Override path for <code>registry.json</code> (scan history store).</td><td><code>&lt;out-dir&gt;/registry.json</code></td></tr>
   <tr><td><code>SLOC_GIT_CLONES_DIR</code></td><td>Directory for caching cloned repositories (git-scan / watch).</td><td><code>$TEMP/sloc-git-clones</code></td></tr>
-  <tr><td><code>SLOC_COVERAGE_FILE</code></td><td>LCOV <code>.info</code> file (alternative to <code>--coverage-file</code>).</td><td>—</td></tr>
-  <tr><td><code>SLOC_SMTP_HOST</code></td><td>SMTP server hostname.</td><td>—</td></tr>
-  <tr><td><code>SLOC_SMTP_USER</code></td><td>SMTP username.</td><td>—</td></tr>
-  <tr><td><code>SLOC_SMTP_PASS</code></td><td>SMTP password (<strong>preferred</strong> over <code>--smtp-pass</code>).</td><td>—</td></tr>
-  <tr><td><code>SLOC_WEBHOOK_TOKEN</code></td><td>Default bearer token for outbound webhook calls.</td><td>—</td></tr>
-  <tr><td><code>SLOC_CONFLUENCE_URL</code></td><td>Confluence base URL.</td><td>—</td></tr>
-  <tr><td><code>SLOC_CONFLUENCE_USER</code></td><td>Confluence username / email.</td><td>—</td></tr>
-  <tr><td><code>SLOC_CONFLUENCE_TOKEN</code></td><td>Confluence API token / PAT (<strong>preferred</strong>).</td><td>—</td></tr>
-  <tr><td><code>SLOC_CONFLUENCE_SPACE</code></td><td>Confluence space key.</td><td>—</td></tr>
-  <tr><td><code>SLOC_VCS_API_URL</code></td><td>GitHub/GitLab API base URL for <code>pr-comment</code>.</td><td>—</td></tr>
-  <tr><td><code>SLOC_VCS_REPO</code></td><td>Repository path for <code>pr-comment</code>.</td><td>—</td></tr>
-  <tr><td><code>SLOC_PR_NUMBER</code></td><td>PR number for <code>pr-comment</code>.</td><td>—</td></tr>
-  <tr><td><code>SLOC_VCS_TOKEN</code></td><td>VCS API token for <code>pr-comment</code>.</td><td>—</td></tr>
+  <tr><td><code>SLOC_COVERAGE_FILE</code></td><td>LCOV <code>.info</code> file (alternative to <code>--coverage-file</code>).</td><td>-</td></tr>
+  <tr><td><code>SLOC_SMTP_HOST</code></td><td>SMTP server hostname.</td><td>-</td></tr>
+  <tr><td><code>SLOC_SMTP_USER</code></td><td>SMTP username.</td><td>-</td></tr>
+  <tr><td><code>SLOC_SMTP_PASS</code></td><td>SMTP password (<strong>preferred</strong> over <code>--smtp-pass</code>).</td><td>-</td></tr>
+  <tr><td><code>SLOC_WEBHOOK_TOKEN</code></td><td>Default bearer token for outbound webhook calls.</td><td>-</td></tr>
+  <tr><td><code>SLOC_CONFLUENCE_URL</code></td><td>Confluence base URL.</td><td>-</td></tr>
+  <tr><td><code>SLOC_CONFLUENCE_USER</code></td><td>Confluence username / email.</td><td>-</td></tr>
+  <tr><td><code>SLOC_CONFLUENCE_TOKEN</code></td><td>Confluence API token / PAT (<strong>preferred</strong>).</td><td>-</td></tr>
+  <tr><td><code>SLOC_CONFLUENCE_SPACE</code></td><td>Confluence space key.</td><td>-</td></tr>
+  <tr><td><code>SLOC_VCS_API_URL</code></td><td>GitHub/GitLab API base URL for <code>pr-comment</code>.</td><td>-</td></tr>
+  <tr><td><code>SLOC_VCS_REPO</code></td><td>Repository path for <code>pr-comment</code>.</td><td>-</td></tr>
+  <tr><td><code>SLOC_PR_NUMBER</code></td><td>PR number for <code>pr-comment</code>.</td><td>-</td></tr>
+  <tr><td><code>SLOC_VCS_TOKEN</code></td><td>VCS API token for <code>pr-comment</code>.</td><td>-</td></tr>
   <tr><td><code>OXIDE_SLOC_ROOT</code></td><td>Working directory for output files and relative path resolution.</td><td>current dir</td></tr>
   <tr><td><code>RUST_LOG</code></td><td>Tracing log level (<code>info</code>, <code>debug</code>, <code>warn</code>).</td><td><code>warn</code></td></tr>
 </table>
@@ -790,7 +790,7 @@ oxide-sloc serve --server</pre>
 <!-- ═══════════════════════════════════ LANGUAGES ════════════════════════════════════════ -->
 <h1 id="languages" class="page-break">10. Supported Languages (60)</h1>
 
-<p>TOML, Markdown, and YAML are intentionally not supported — no meaningful SLOC metric applies.</p>
+<p>TOML, Markdown, and YAML are intentionally not supported - no meaningful SLOC metric applies.</p>
 
 <table>
   <tr>
@@ -825,10 +825,10 @@ oxide-sloc serve --server</pre>
 <h2>CI / CD</h2>
 <p>oxide-sloc ships with pre-built CI integration files:</p>
 <ul>
-  <li><code>.github/workflows/ci.yml</code> — GitHub Actions CI/CD pipeline</li>
-  <li><code>Jenkinsfile</code> — Jenkins declarative pipeline</li>
-  <li><code>ci/sloc-ci-*.toml</code> — named CI preset configs</li>
-  <li><code>docs/ci-integrations.md</code> — Jenkins manual setup guide</li>
+  <li><code>.github/workflows/ci.yml</code> - GitHub Actions CI/CD pipeline</li>
+  <li><code>Jenkinsfile</code> - Jenkins declarative pipeline</li>
+  <li><code>ci/sloc-ci-*.toml</code> - named CI preset configs</li>
+  <li><code>docs/ci-integrations.md</code> - Jenkins manual setup guide</li>
 </ul>
 
 <h2>GitHub / GitLab</h2>

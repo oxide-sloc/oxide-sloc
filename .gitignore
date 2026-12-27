@@ -8,7 +8,7 @@ __pycache__/
 # Ruff linter cache (regenerated on every ruff run)
 .ruff_cache/
 
-# Uncompressed vendor sources — always extract from the vendor.tar.gz.* parts; never commit the directory
+# Uncompressed vendor sources - always extract from the vendor.tar.gz.* parts; never commit the directory
 /vendor/
 # CI marker recording which vendor set the extracted vendor/ came from (ci/jenkins/setup-vendor.sh)
 /.vendor-stamp
@@ -19,7 +19,7 @@ __pycache__/
 
 # CI/local air-gap replay homes: CARGO_HOME=${CI_PROJECT_DIR}/.cargo and
 # RUSTUP_HOME=${CI_PROJECT_DIR}/.rustup, where the committed toolchain bundle is
-# extracted (~1 GB). Never commit — the bundle lives under toolchain/.
+# extracted (~1 GB). Never commit - the bundle lives under toolchain/.
 /.cargo/
 /.rustup/
 
@@ -41,10 +41,10 @@ Thumbs.db
 .env
 ci/jenkins/.env
 
-# Local setup notes — not for publication
+# Local setup notes - not for publication
 sonarqube-manual-setup.md
 
-# Signing cert generation output — private keys and PFX bundles, never committed
+# Signing cert generation output - private keys and PFX bundles, never committed
 /_signing/
 
 # Private-key / cert-bundle material anywhere in the tree (defence-in-depth; the
@@ -83,17 +83,17 @@ flamegraph.svg
 perf.data
 perf.data.old
 
-# Compiled binaries — never committed; users build from toolchain/ + vendor sources
+# Compiled binaries - never committed; users build from toolchain/ + vendor sources
 *.exe
 *.dll
 /oxide-sloc
 
-# dist/ — ignored for local builds to prevent accidental commits.
+# dist/ - ignored for local builds to prevent accidental commits.
 # update-dist.yml uses `git add -f` to intentionally commit the signed
 # Windows zip (oxide-sloc-windows-x64.zip) after each release.
 /dist/
 
-# toolchain/ — bundled Rust toolchain archives (7-zip level 9, split into ≤45 MB parts)
+# toolchain/ - bundled Rust toolchain archives (7-zip level 9, split into ≤45 MB parts)
 # committed by maintainers via bundle-rust-toolchain.sh. Only ignore temp extraction dirs.
 /toolchain/tmp/
 /.tools/
@@ -112,11 +112,11 @@ junit.xml
 /oxide-sloc-bundle*.7z
 /oxide-sloc-bundle*.tar.gz
 
-# Claude Code (project-local AI context — not for commit)
+# Claude Code (project-local AI context - not for commit)
 CLAUDE.md
 .claude
 
-# Corporate secure profile — the filled-in env holds secrets; keep only the .example
+# Corporate secure profile - the filled-in env holds secrets; keep only the .example
 deploy/corp.env
 
 # Editor / build integration output - regeneratable, never committed

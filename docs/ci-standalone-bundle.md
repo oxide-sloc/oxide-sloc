@@ -9,7 +9,7 @@ local-import/compare bundle.
 ```bash
 oxide-sloc analyze ./my-project \
   --coverage-file coverage/lcov.info \
-  --report-title "My Project — main" \
+  --report-title "My Project - main" \
   --ci-bundle --out-dir out/oxide-sloc
 ```
 
@@ -19,7 +19,7 @@ oxide-sloc analyze ./my-project \
 |---|---|
 | `result.json` | Full `AnalysisRun` model; also the local-import / compare artifact. |
 | `report.html` | Full interactive HTML report (the standalone **`OxideSLOC_HTML_Report_*`** entry page). Its **View PDF** button opens the sibling `report.pdf` directly, even offline / from Jenkins HTML Publisher. |
-| `report.pdf` | PDF report (pure-Rust writer — **no browser required**). |
+| `report.pdf` | PDF report (pure-Rust writer - **no browser required**). |
 | `report.csv`, `report.xlsx` | Tabular exports. |
 | `scan-config.json` | The effective scan configuration. |
 | `summary.json` | Stable, machine-readable CI summary payload (see below). |
@@ -32,7 +32,7 @@ files. No credentials are written and nothing performs network access.
 
 ## Jenkins HTML Publisher
 
-Publish the two standalone entry pages directly — no helper scripts:
+Publish the two standalone entry pages directly - no helper scripts:
 
 ```groovy
 publishHTML(target: [
@@ -46,7 +46,7 @@ publishHTML(target: [
 ```
 
 If your Jenkins controller runs a strict resource Content-Security-Policy that blocks inline
-scripts/styles, publish `csp/report.html` instead of `report.html` — its CSS/JS are externalized
+scripts/styles, publish `csp/report.html` instead of `report.html` - its CSS/JS are externalized
 into `csp/assets/` and load under `script-src 'self'` / `style-src 'self'`.
 
 ## Machine-readable summary (`summary.json`)
@@ -57,7 +57,7 @@ card without parsing the HTML report or depending on any oxide-sloc helper. Shap
 ```jsonc
 {
   "schema": "oxide-sloc.ci-summary/v1",
-  "report_title": "My Project — main",
+  "report_title": "My Project - main",
   "scanner": "sloc",
   "scanner_version": "1.6.35",
   "generated_utc": "2026-11-12T04:35:37+00:00",
@@ -84,12 +84,12 @@ card without parsing the HTML report or depending on any oxide-sloc helper. Shap
 The payload (and both HTML pages) keep three distinct signals separate so a build card never
 conflates them:
 
-- **`lexical_tests`** — source-text detections (e.g. GoogleTest `TEST(...)`, `EXPECT_*`). These
+- **`lexical_tests`** - source-text detections (e.g. GoogleTest `TEST(...)`, `EXPECT_*`). These
   are *not* executed test results. Your JUnit/CTest run and its pass-fail trend are published
   separately by your pipeline.
-- **`coverage`** — coverage **imported** from a file you supply (`--coverage-file`, accepting
+- **`coverage`** - coverage **imported** from a file you supply (`--coverage-file`, accepting
   LCOV, Cobertura XML, or JaCoCo XML). oxide-sloc never runs tests or instruments code.
-- **`coverage_diagnostics`** — present whenever a coverage file was supplied, so you can tell an
+- **`coverage_diagnostics`** - present whenever a coverage file was supplied, so you can tell an
   oxide-sloc *ingestion* problem from a *build/test* configuration problem. `outcome` is one of
   `read_error`, `parsed_no_entries`, `no_match`, or `matched`, alongside the resolved path and the
   matched/unmatched file counts.

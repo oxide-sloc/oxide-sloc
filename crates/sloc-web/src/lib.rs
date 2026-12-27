@@ -105,7 +105,7 @@ mod win_dialog_focus {
     type UINT = u32;
     type BOOL = i32;
 
-    // Mirror of FLASHWINFO — only needed with the native-dialog rfd integration.
+    // Mirror of FLASHWINFO - only needed with the native-dialog rfd integration.
     #[cfg(feature = "native-dialog")]
     #[repr(C)]
     #[allow(non_snake_case)]
@@ -261,7 +261,7 @@ mod win_dialog_focus {
             // background thread is blocked by Windows' foreground lock:
             // SetForegroundWindow silently fails and only the taskbar button
             // flashes.  The reliable workaround is to temporarily attach our input
-            // queue to the thread that currently owns the foreground window — while
+            // queue to the thread that currently owns the foreground window - while
             // attached, SetForegroundWindow/BringWindowToTop actually activate the
             // window instead of merely flashing it.
             let my_tid = GetCurrentThreadId();
@@ -276,7 +276,7 @@ mod win_dialog_focus {
 
             // Windows 10/11 hardened the foreground lock so that AttachThreadInput
             // alone no longer reliably activates a window owned by another process
-            // (Explorer) — SetForegroundWindow silently fails and only the taskbar
+            // (Explorer) - SetForegroundWindow silently fails and only the taskbar
             // button flashes.  Synthesising a tap of the ALT key marks *our* process
             // as the one that received the last input event, which is one of the
             // documented conditions under which the lock is lifted, so the
@@ -285,7 +285,7 @@ mod win_dialog_focus {
             keybd_event(0x12, 0, 0, 0);
             keybd_event(0x12, 0, 0x0002, 0);
 
-            // SW_RESTORE = 9 — un-minimise the Explorer window (it may have opened
+            // SW_RESTORE = 9 - un-minimise the Explorer window (it may have opened
             // as a taskbar button) without forcing a full-screen maximise.
             ShowWindow(hwnd, 9);
             BringWindowToTop(hwnd);
@@ -310,7 +310,7 @@ mod win_dialog_focus {
     /// Opens `path` in Windows Explorer and forces it to the foreground.
     /// `ShellExecuteW` alone cannot guarantee foreground placement when the
     /// caller is not the foreground process (the browser is).  After launching,
-    /// we poll for a new `CabinetWClass` window and call `SwitchToThisWindow` —
+    /// we poll for a new `CabinetWClass` window and call `SwitchToThisWindow` -
     /// an undocumented API that bypasses Windows' foreground-lock restriction
     /// so the window surfaces regardless of which process currently has focus.
     pub fn open_folder_foreground(path: std::path::PathBuf) {
@@ -348,7 +348,7 @@ mod win_dialog_focus {
                     }
                 }
 
-                // Fallback: Explorer reused an existing window — bring whichever
+                // Fallback: Explorer reused an existing window - bring whichever
                 // CabinetWClass window is first in Z-order to the front.
                 let w = FindWindowW(class_w.as_ptr(), core::ptr::null());
                 if !w.is_null() {
@@ -392,7 +392,7 @@ mod win_dialog_focus {
 }
 
 /// Sliding-window rate limiter keyed by client IP.
-/// Uses only std primitives — no external crate required.
+/// Uses only std primitives - no external crate required.
 pub(crate) struct IpRateLimiter {
     window: Duration,
     max_requests: usize,
@@ -600,7 +600,7 @@ enum AsyncRunState {
     Cancelled,
 }
 
-/// A saved scan configuration profile — stores the form parameters so users can
+/// A saved scan configuration profile - stores the form parameters so users can
 /// re-run a favourite scan with one click.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct ScanProfile {
@@ -645,7 +645,7 @@ pub(crate) struct SessionState {
 
 // The bool fields below are independent runtime flags (server mode, unauth-allow,
 // TLS, proxy trust), not a state machine. Folding them into an enum/sub-struct would
-// churn every construction and access site across this crate for no clarity gain —
+// churn every construction and access site across this crate for no clarity gain -
 // and that mechanical churn is exactly what risks the new_duplicated_lines_density
 // gate. Scope the allow to this struct rather than refactoring.
 #[allow(clippy::struct_excessive_bools)]
@@ -666,7 +666,7 @@ pub(crate) struct AppState {
     pub(crate) api_keys: Arc<Vec<secrecy::SecretBox<String>>>,
     /// Read-only credentials (`SLOC_API_KEYS_READONLY`): authenticate for safe
     /// (GET/HEAD/OPTIONS) requests but are rejected on state-changing methods.
-    /// Empty by default, so all keys are full-access — the prior behaviour.
+    /// Empty by default, so all keys are full-access - the prior behaviour.
     pub(crate) readonly_api_keys: Arc<Vec<secrecy::SecretBox<String>>>,
     pub(crate) rate_limiter: Arc<IpRateLimiter>,
     pub(crate) trust_proxy: bool,
@@ -1036,7 +1036,7 @@ fn ownership_page_nav() -> &'static str {
       </div>
       <div class="server-status-wrap" id="server-status-wrap">
         <div class="nav-pill server-online-pill" id="server-status-pill"><span class="status-dot" id="status-dot"></span><span id="server-status-label">Server</span><span class="sx-d60f2ef3" id="server-ping-ms" ></span></div>
-        <div class="server-status-tip">OxideSLOC is running &mdash; accessible on your network.<span class="sx-238af6bc" id="server-tip-ping" ></span></div>
+        <div class="server-status-tip">OxideSLOC is running - accessible on your network.<span class="sx-238af6bc" id="server-tip-ping" ></span></div>
       </div>
       <button type="button" class="theme-toggle" id="settings-btn" aria-label="Color scheme" title="Color scheme settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button>
@@ -1098,7 +1098,7 @@ fn ownership_page_scripts() -> &'static str {
     code:{label:'Code lines',desc:'Physical lines that contain executable source code. Comment-only and blank lines are excluded.'},
     comment:{label:'Comment lines',desc:'Physical lines that are entirely comments or documentation.'},
     blank:{label:'Blank lines',desc:'Empty or whitespace-only lines separating code.'},
-    total:{label:'Total lines',desc:'Every physical line this contributor last touched \u2014 code, comments and blanks combined.'}
+    total:{label:'Total lines',desc:'Every physical line this contributor last touched - code, comments and blanks combined.'}
   };
   var SCOPE_LABEL={all:'',dev:' (development files)',test:' (test files)'};
   var activeMetric='code',activeScope='all';
@@ -1295,7 +1295,7 @@ fn ownership_page_scripts() -> &'static str {
       b.appendChild(sw);b.appendChild(tx);
       // Highlight on enter/focus. The reset lives on the CONTAINER's mouseleave (below), not per
       // item: the item pops up on hover (transform), which can slip out from under the cursor and
-      // miss a per-item mouseleave — leaving the chart stuck dimmed. Container mouseleave is reliable.
+      // miss a per-item mouseleave - leaving the chart stuck dimmed. Container mouseleave is reliable.
       b.addEventListener('mouseenter',function(){highlight(ch,kind,it.idx);});
       b.addEventListener('focus',function(){b.classList.add('active');highlight(ch,kind,it.idx);});
       b.addEventListener('blur',function(){b.classList.remove('active');restoreChart(ch);});
@@ -1373,9 +1373,9 @@ fn ownership_page_scripts() -> &'static str {
   }
   function openModalChart(title,h,cfgFn,kind){var view=buildView(chartScope).view;var cv2=makeOverlay(title,h);if(cv2)requestAnimationFrame(function(){var mc=new Chart(cv2,cfgFn(view,true));mc.$view=view;buildLegend(mc,document.getElementById('own-modal-legend'),kind);});}
   var compBtn=document.getElementById('own-comp-expand');
-  if(compBtn)compBtn.addEventListener('click',function(){var n=buildView(chartScope).view.length;openModalChart('Line composition per contributor \u2014 Full View',Math.min(1000,Math.max(640,n*92+260)),compConfig,'datasets');});
+  if(compBtn)compBtn.addEventListener('click',function(){var n=buildView(chartScope).view.length;openModalChart('Line composition per contributor - Full View',Math.min(1000,Math.max(640,n*92+260)),compConfig,'datasets');});
   var shareBtn=document.getElementById('own-share-expand');
-  if(shareBtn)shareBtn.addEventListener('click',function(){openModalChart('Share of codebase (code lines) \u2014 Full View',760,shareConfig,'slices');});
+  if(shareBtn)shareBtn.addEventListener('click',function(){openModalChart('Share of codebase (code lines) - Full View',760,shareConfig,'slices');});
 })();
 (function(){
   // Contributors table: click a header to sort asc/desc; drag the right edge to resize a column.
@@ -1423,7 +1423,7 @@ fn ownership_page_scripts() -> &'static str {
 })();"#
 }
 
-/// GET `/code-ownership` — per-author blame-based code ownership for the latest scan.
+/// GET `/code-ownership` - per-author blame-based code ownership for the latest scan.
 /// Path to the operator-defined author identity-merge map, alongside the scan registry.
 fn identities_path(state: &AppState) -> PathBuf {
     state.registry_path.parent().map_or_else(
@@ -1524,10 +1524,10 @@ async fn code_ownership_handler(
 fn render_watched_bar(server_mode: bool, watched: &[String], redirect_to: &str) -> String {
     use std::fmt::Write as _;
     if server_mode {
-        return r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode &mdash; watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string();
+        return r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode - watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string();
     }
     let chips: String = if watched.is_empty() {
-        r#"<span class="watched-none">No folders watched &mdash; click Choose to add one</span>"#
+        r#"<span class="watched-none">No folders watched - click Choose to add one</span>"#
             .to_string()
     } else {
         watched.iter().fold(String::new(), |mut s, d| {
@@ -1595,7 +1595,7 @@ fn urldecode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// POST `/api/ownership/merge` — combine the selected contributor emails into one identity.
+/// POST `/api/ownership/merge` - combine the selected contributor emails into one identity.
 /// The checkbox group submits `email=` repeatedly, so the body is parsed manually.
 async fn ownership_merge_handler(State(state): State<AppState>, body: String) -> Response {
     let pairs = parse_form_pairs(&body);
@@ -1628,7 +1628,7 @@ fn merge_redirect_target(pairs: &[(String, String)]) -> String {
         .to_string()
 }
 
-/// POST `/api/ownership/unmerge` — split a previously merged identity back apart.
+/// POST `/api/ownership/unmerge` - split a previously merged identity back apart.
 async fn ownership_unmerge_handler(State(state): State<AppState>, body: String) -> Response {
     let pairs = parse_form_pairs(&body);
     if let Some((_, email)) = pairs.iter().find(|(k, _)| k == "canonical_email") {
@@ -1640,7 +1640,7 @@ async fn ownership_unmerge_handler(State(state): State<AppState>, body: String) 
     axum::response::Redirect::to(&merge_redirect_target(&pairs)).into_response()
 }
 
-/// GET `/code-ownership/mailmap` — download the current merges as a git `.mailmap` file.
+/// GET `/code-ownership/mailmap` - download the current merges as a git `.mailmap` file.
 async fn ownership_mailmap_handler(State(state): State<AppState>) -> Response {
     let map = IdentityMap::load(&identities_path(&state));
     (
@@ -1732,7 +1732,7 @@ fn render_code_ownership_html(
   {content}
 </div>
 <footer class="site-footer">
-  oxide-sloc v{version} &mdash; local code metrics workbench &nbsp;&middot;&nbsp;
+  oxide-sloc v{version} - local code metrics workbench &nbsp;&middot;&nbsp;
   Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
   &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
   &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -1865,7 +1865,7 @@ static LANGUAGE_BADGES: &[(&[&str], &str, &str)] = &[
 
 /// Known `(abbreviation, brand-ish hex)` for a language display name. Matched loosely (lowercased,
 /// substring) so it survives minor label variations; `None` falls back to initials + a neutral tone.
-/// Deliberately generated inline SVG badges rather than downloaded icon files — keeps the tool fully
+/// Deliberately generated inline SVG badges rather than downloaded icon files - keeps the tool fully
 /// offline / air-gap friendly and sidesteps third-party icon licensing. See [`LANGUAGE_BADGES`] for
 /// the ordered lookup table and needle-matching rules.
 fn language_badge_meta(name: &str) -> Option<(&'static str, &'static str)> {
@@ -2087,7 +2087,7 @@ fn render_ownership_empty(project_label: &str) -> String {
   <div class="own-empty-title">No ownership data for the latest scan</div>
   <p class="muted sx-3ce1b575" >
     Code ownership is computed from <strong>git blame</strong> and is <strong>on by default</strong>.
-    This scan has none &mdash; the scanned path is likely not a git repository, or attribution was
+    This scan has none - the scanned path is likely not a git repository, or attribution was
     turned off for this run. Re-scan a git repo with attribution on to populate this page:
   </p>
   <pre class="own-code">oxide-sloc analyze {project}</pre>
@@ -2151,14 +2151,14 @@ fn render_merge_panel(
         }
         // Explain what the .mailmap download actually does, right where it becomes actionable.
         merge_existing.push_str(
-            r#"<p class="merge-mailmap-note"><strong>What is <code>.mailmap</code>?</strong> It is a small text file that git reads from your repository root. Downloading it and committing it as <code>.mailmap</code> makes git itself &mdash; and every future oxide-sloc scan &mdash; permanently treat the combined names and emails above as one contributor. That means <code>git shortlog</code>, <code>git blame</code>, and re-scans all show the merged identity automatically, so you never have to redo these merges. Without it, the merges above live only in this app.</p>"#,
+            r#"<p class="merge-mailmap-note"><strong>What is <code>.mailmap</code>?</strong> It is a small text file that git reads from your repository root. Downloading it and committing it as <code>.mailmap</code> makes git itself - and every future oxide-sloc scan - permanently treat the combined names and emails above as one contributor. That means <code>git shortlog</code>, <code>git blame</code>, and re-scans all show the merged identity automatically, so you never have to redo these merges. Without it, the merges above live only in this app.</p>"#,
         );
         merge_existing.push_str("</div>");
     }
     format!(
         r#"<div class="section-header">Combine contributors</div>
 <div class="panel">
-  <p class="muted sx-16dbf2a3" >Same person committing under different names or emails? Select two or more contributors and merge them into a single identity. This is applied on top of the scan &mdash; <strong>no re-scan needed</strong> &mdash; and can be exported as a git <code>.mailmap</code> so the merge carries into git itself and future scans.</p>
+  <p class="muted sx-16dbf2a3" >Same person committing under different names or emails? Select two or more contributors and merge them into a single identity. This is applied on top of the scan - <strong>no re-scan needed</strong> - and can be exported as a git <code>.mailmap</code> so the merge carries into git itself and future scans.</p>
   <form method="POST" action="/api/ownership/merge">
     <input type="hidden" name="redirect_to" value="{redirect}">
     <div class="merge-grid">{merge_checks}</div>
@@ -2286,7 +2286,7 @@ fn render_ownership_populated(
         r#"<div class="summary-strip">
   <div class="stat-chip"><div class="stat-chip-val">{contributors}</div><div class="stat-chip-label">Contributors</div><span class="stat-chip-tip">Distinct authors who own at least one line in this scan, after identity merges are applied.</span></div>
   <div class="stat-chip"><div class="stat-chip-val">{top_name}</div><div class="stat-chip-label">Top Owner &middot; {top_pct:.0}% of code</div><span class="stat-chip-tip">The single contributor who owns the largest share of code lines, and what percentage of all code that is. Click the name to open their profile.</span></div>
-  <div class="stat-chip"><div class="stat-chip-val">{bus_factor}</div><div class="stat-chip-label">Bus Factor (owners of 50% code)</div><span class="stat-chip-tip">The fewest contributors who together own at least half of the code. A low number means knowledge is concentrated in very few people &mdash; a project risk.</span></div>
+  <div class="stat-chip"><div class="stat-chip-val">{bus_factor}</div><div class="stat-chip-label">Bus Factor (owners of 50% code)</div><span class="stat-chip-tip">The fewest contributors who together own at least half of the code. A low number means knowledge is concentrated in very few people - a project risk.</span></div>
   <div class="stat-chip"><div class="stat-chip-val">{total_code}</div><div class="stat-chip-label">Total Code Lines</div><span class="stat-chip-tip">Total physical code lines attributed across all contributors. Comments and blank lines are excluded from this figure.</span></div>
   <div class="stat-chip"><div class="stat-chip-val">{dev_code}</div><div class="stat-chip-label">Development Code</div><span class="stat-chip-tip">Code lines owned in non-test files. This is total code minus code that lives in files detected as tests.</span></div>
   <div class="stat-chip"><div class="stat-chip-val">{test_code}</div><div class="stat-chip-label">Test Code &middot; {test_pct:.0}% of code</div><span class="stat-chip-tip">Code lines owned in files classified as tests (detected from test functions/assertions or a test-path convention). A healthy share suggests good test coverage effort.</span></div>
@@ -2296,7 +2296,7 @@ fn render_ownership_populated(
 {intro}
 
 <div class="section-header">Contributor breakdown</div>
-<p class="muted own-charts-sub">Interactive charts for this scan &mdash; hover a legend entry to isolate it, click a bar or slice to open that contributor's profile, and use <strong>Full View</strong> for a larger chart. These follow the ownership scope filter below.</p>
+<p class="muted own-charts-sub">Interactive charts for this scan - hover a legend entry to isolate it, click a bar or slice to open that contributor's profile, and use <strong>Full View</strong> for a larger chart. These follow the ownership scope filter below.</p>
 <div class="own-charts-grid">
   <div class="chart-box">
     <div class="toolbar"><div class="toolbar-left"><span class="chart-box-title">Line composition per contributor</span></div><button type="button" class="chart-expand-btn" id="own-comp-expand" title="View full chart" aria-label="Expand chart">&#x2922; Full View</button></div>
@@ -2453,7 +2453,7 @@ fn build_router(state: AppState) -> Router {
         .route("/api/git/compare-refs", get(git_browser::api_compare_refs))
         // ── Report export (HTML→PDF via headless Chrome) ──────────────────────
         // The request body is the full rendered HTML report, whose size scales
-        // with file count — large repos (Compare Scans, Files, Trend, Test
+        // with file count - large repos (Compare Scans, Files, Trend, Test
         // Metrics) can exceed the global 10 MB limit and 413 without this raise.
         .route(
             "/export/pdf",
@@ -2527,7 +2527,7 @@ fn build_router(state: AppState) -> Router {
         .route("/api/admin/config", get(api_admin_config))
         // ── REST API reference page ────────────────────────────────────────────
         .route("/api-docs", get(api_docs_handler))
-        // ── Prometheus metrics — behind API-key auth ───────────────────────────
+        // ── Prometheus metrics - behind API-key auth ───────────────────────────
         .route("/metrics", get(metrics_handler))
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
@@ -2539,7 +2539,7 @@ fn build_router(state: AppState) -> Router {
         .route("/readyz", get(readyz))
         .route("/api/health", get(api_health_handler))
         .route("/api/version", get(api_version_handler))
-        // Air-gap posture for the shared footer script — public so it works on every page,
+        // Air-gap posture for the shared footer script - public so it works on every page,
         // including authenticated servers. Non-sensitive (offline flag + repo URL).
         .route("/api/connectivity", get(connectivity::connectivity_handler))
         .route("/api/openapi.yaml", get(openapi_yaml_handler))
@@ -2555,7 +2555,7 @@ fn build_router(state: AppState) -> Router {
         .route("/auth/logout", post(auth::auth_logout))
         // Pre-access consent acknowledgement endpoint (public; exempt from the gate).
         .route("/auth/consent", get(auth::auth_consent_accept))
-        // Webhook receivers are public (no API-key auth) — they use per-schedule HMAC secrets.
+        // Webhook receivers are public (no API-key auth) - they use per-schedule HMAC secrets.
         // Explicit 512 KB body cap: generous for any real webhook payload, blocks body-flood attacks.
         .route(
             "/webhooks/github",
@@ -2740,7 +2740,7 @@ pub const TEST_SERVER_MODE_API_KEY: &str = "oxide-sloc-test-server-mode-internal
 fn test_app_state(tmp_subdir: &str) -> AppState {
     // Root every router in its OWN temp subdirectory. Multiple routers share a
     // namespace prefix (e.g. "sloc_test"), so a fixed name would make parallel
-    // tests read/write the same registry.json + artifact tree and race — a
+    // tests read/write the same registry.json + artifact tree and race - a
     // concurrently-mutated shared store is what made multi_compare_* flaky.
     // A per-call counter (plus PID, to avoid leftover-dir collisions across
     // runs) guarantees isolation, honouring this fn's "per-test subdir" contract.
@@ -2785,13 +2785,13 @@ fn test_app_state(tmp_subdir: &str) -> AppState {
     }
 }
 
-/// Build a minimal router suitable for integration tests — no TCP binding, no API keys, no TLS.
+/// Build a minimal router suitable for integration tests - no TCP binding, no API keys, no TLS.
 pub fn make_test_router() -> Router {
     build_router(test_app_state("sloc_test"))
 }
 
 /// Test-only: validate that a PEM certificate + key pair builds a usable rustls
-/// server config — the exact path [`serve`] takes when `SLOC_TLS_CERT` /
+/// server config - the exact path [`serve`] takes when `SLOC_TLS_CERT` /
 /// `SLOC_TLS_KEY` are set (and `SLOC_TLS_CLIENT_CA` for mutual TLS). Returns
 /// `Ok(())` on success so callers don't need the rustls types in scope.
 pub fn validate_tls_pair_for_test(cert_path: &str, key_path: &str) -> anyhow::Result<()> {
@@ -2956,7 +2956,7 @@ fn require_tls() -> bool {
 }
 
 /// Optional sliding idle timeout for authenticated sessions. `None` (the default)
-/// means only the 8-hour absolute cap applies — identical to prior behaviour.
+/// means only the 8-hour absolute cap applies - identical to prior behaviour.
 /// `SLOC_SESSION_IDLE_SECS=<n>` sets an explicit idle limit (`0` disables); under
 /// `SLOC_HARDENED` it defaults to 15 minutes. Each authenticated request refreshes
 /// the session's last-seen time, so the window slides.
@@ -3078,7 +3078,7 @@ fn render_consent_page(text: &str, next_path: &str, nonce: &str) -> Response {
     let body = format!(
         r#"<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notice and Consent — OxideSLOC</title>
+<title>Notice and Consent - OxideSLOC</title>
 <style nonce="{nonce}">body{{font-family:system-ui,sans-serif;max-width:560px;margin:64px auto;padding:0 24px;color:#2f241c}}
 h1{{color:#b85d33;font-size:20px}}.notice{{line-height:1.65;background:#f7efe7;border:1px solid #e2d2c2;border-radius:10px;padding:18px 20px;white-space:pre-wrap}}
 .agree{{display:inline-block;margin-top:20px;background:#b85d33;color:#fff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:700}}
@@ -3152,7 +3152,7 @@ fn host_check_exempt(path: &str) -> bool {
 /// Resolve the effective Host allowlist for server mode: the explicit
 /// `SLOC_ALLOWED_HOSTS` entries, plus the host of `SLOC_PUBLIC_URL` when set (so the
 /// canonical hostname is implicitly trusted). Returns `None` when `SLOC_ALLOWED_HOSTS`
-/// is unset/empty — enforcement is strictly opt-in, so IP-based access is never broken
+/// is unset/empty - enforcement is strictly opt-in, so IP-based access is never broken
 /// by accident. Setting only `SLOC_PUBLIC_URL` does not, by itself, turn enforcement on.
 fn effective_allowed_hosts() -> Option<Vec<String>> {
     let raw = std::env::var("SLOC_ALLOWED_HOSTS").ok()?;
@@ -3177,8 +3177,8 @@ fn effective_allowed_hosts() -> Option<Vec<String>> {
 /// or in desktop mode, so default deployments and IP access are unaffected.
 /// True when `host` (a `Host` header value, possibly with a port) is either
 /// `localhost` or an IP literal. A DNS-rebinding page always arrives with the
-/// attacker's *domain name* in the Host header — a browser cannot forge an
-/// IP-literal Host for a name-based origin — so restricting desktop mode to
+/// attacker's *domain name* in the Host header - a browser cannot forge an
+/// IP-literal Host for a name-based origin - so restricting desktop mode to
 /// localhost / IP-literal hosts defeats the rebind while still admitting every
 /// legitimate local access (`localhost`, `127.0.0.1`, `[::1]`, operator LAN-IP
 /// binds, which must parse as a `SocketAddr`).
@@ -3228,7 +3228,7 @@ async fn host_allowlist_guard(
         );
         return (
             StatusCode::MISDIRECTED_REQUEST,
-            "421 Misdirected Request — this host is not served here\n",
+            "421 Misdirected Request - this host is not served here\n",
         )
             .into_response();
     }
@@ -3248,7 +3248,7 @@ async fn host_allowlist_guard(
     );
     (
         StatusCode::MISDIRECTED_REQUEST,
-        "421 Misdirected Request — this host is not served here\n",
+        "421 Misdirected Request - this host is not served here\n",
     )
         .into_response()
 }
@@ -3256,7 +3256,7 @@ async fn host_allowlist_guard(
 /// Emit operator-facing warnings for insecure server-mode configurations.
 /// Pure side-effect (stdout); no bearing on the returned config values.
 // The bools are independent configuration facts read from the resolved config, not
-// a mode enum — folding them into a struct just to pass them here would add
+// a mode enum - folding them into a struct just to pass them here would add
 // ceremony without clarity. Scope the allow to this diagnostic helper.
 #[allow(clippy::fn_params_excessive_bools)]
 fn emit_server_mode_warnings(
@@ -3269,9 +3269,9 @@ fn emit_server_mode_warnings(
     if server_mode && api_keys_empty && allow_unauthenticated_server_mode() {
         // Absence of a key is a hard startup failure in server mode (enforced by the
         // caller, `serve`). The only exception is an explicit operator opt-in via
-        // SLOC_ALLOW_UNAUTHENTICATED=1 for trusted-LAN testing — warn loudly then.
+        // SLOC_ALLOW_UNAUTHENTICATED=1 for trusted-LAN testing - warn loudly then.
         println!(
-            "WARNING: SLOC_ALLOW_UNAUTHENTICATED=1 — server mode is running with NO \
+            "WARNING: SLOC_ALLOW_UNAUTHENTICATED=1 - server mode is running with NO \
              authentication. Every web endpoint is publicly reachable. Do NOT use this \
              outside a trusted, isolated network."
         );
@@ -3292,7 +3292,7 @@ fn emit_server_mode_warnings(
     emit_trust_proxy_note(server_mode, trust_proxy, trusted_proxy_ips);
     if std::env::var_os("SLOC_GIT_SSL_NO_VERIFY").is_some() {
         println!(
-            "WARNING: SLOC_GIT_SSL_NO_VERIFY is set — TLS certificate verification is \
+            "WARNING: SLOC_GIT_SSL_NO_VERIFY is set - TLS certificate verification is \
              DISABLED for all git operations. Remove this variable before production use."
         );
     }
@@ -3309,7 +3309,7 @@ fn emit_trust_proxy_note(server_mode: bool, trust_proxy: bool, trusted_proxy_ips
             );
         } else {
             println!(
-                "NOTE: SLOC_TRUST_PROXY=1 — X-Forwarded-For is trusted from proxy IPs: {}",
+                "NOTE: SLOC_TRUST_PROXY=1 - X-Forwarded-For is trusted from proxy IPs: {}",
                 trusted_proxy_ips
                     .iter()
                     .map(std::string::ToString::to_string)
@@ -3369,7 +3369,7 @@ fn load_runtime_security_config(server_mode: bool) -> RuntimeSecurityConfig {
         .and_then(|v| v.parse::<u64>().ok())
         .unwrap_or(3600);
     // Default: 600 req/min in local mode (suits air-gapped/single-user use),
-    // 120 req/min in server mode (shared network — reduce fuzzing exposure).
+    // 120 req/min in server mode (shared network - reduce fuzzing exposure).
     // Override with SLOC_RATE_LIMIT=<requests_per_minute>.
     let default_rpm: usize = if server_mode { 120 } else { 600 };
     let rate_limit_rpm = std::env::var("SLOC_RATE_LIMIT")
@@ -3485,7 +3485,7 @@ pub async fn serve(mut config: AppConfig) -> Result<()> {
     let bind_address = config.web.bind_address.clone();
     let server_mode = enforce_network_facing_server_mode(&mut config, &bind_address);
     let output_root = resolve_output_root(None);
-    // SLOC_REGISTRY_PATH overrides the registry location — useful for shared drives/mounts.
+    // SLOC_REGISTRY_PATH overrides the registry location - useful for shared drives/mounts.
     let registry_path = std::env::var("SLOC_REGISTRY_PATH")
         .map_or_else(|_| output_root.join("registry.json"), PathBuf::from);
     let mut registry = ScanRegistry::load(&registry_path);
@@ -3650,7 +3650,7 @@ pub async fn serve(mut config: AppConfig) -> Result<()> {
 
 /// Discover the primary non-loopback IPv4 address by asking the OS which
 /// outbound interface it would use to reach a public address.  No packets are
-/// sent — the UDP socket is only used to query the routing table.
+/// sent - the UDP socket is only used to query the routing table.
 fn primary_lan_ip() -> Option<String> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
     socket.connect("8.8.8.8:80").ok()?;
@@ -3714,7 +3714,7 @@ fn split_host_port(authority: &str) -> (&str, Option<&str>) {
 /// learns immediately whether LAN clients can reach the server by name. When the name
 /// does not resolve to an address on this host, it prints the exact `hosts` file line
 /// and a DNS A-record hint. A no-op when `SLOC_PUBLIC_URL` is unset. Never fails the
-/// server start — purely advisory.
+/// server start - purely advisory.
 fn emit_hostname_guidance(bound: SocketAddr) {
     let Ok(public_url) = std::env::var("SLOC_PUBLIC_URL") else {
         return;
@@ -3754,7 +3754,7 @@ fn emit_hostname_guidance(bound: SocketAddr) {
              (Windows: C:\\Windows\\System32\\drivers\\etc\\hosts, Linux/macOS: /etc/hosts)"
         );
     } else if resolved.iter().any(|ip| local_ips.contains(ip)) {
-        println!("  '{host}' resolves to this host — LAN clients can use the canonical URL.");
+        println!("  '{host}' resolves to this host - LAN clients can use the canonical URL.");
     } else {
         let resolved_list = resolved
             .iter()
@@ -3780,7 +3780,7 @@ fn emit_hostname_guidance(bound: SocketAddr) {
 fn open_browser_tab(url: &str) {
     // Windows: invoke the URL protocol handler directly via rundll32 rather than
     // `cmd /c start`. `cmd.exe` special-cases `&`, `^`, `%` and `start` treats the
-    // first quoted token as a window title — both are fragile and shell-parsed. The
+    // first quoted token as a window title - both are fragile and shell-parsed. The
     // url.dll handler receives the URL as a single, non-shell argument.
     #[cfg(target_os = "windows")]
     let _ = std::process::Command::new("rundll32")
@@ -3835,7 +3835,7 @@ fn build_tls_config(cert_path: &str, key_path: &str) -> Result<rustls::ServerCon
 
     // Explicitly pin the accepted protocol versions to TLS 1.2 and 1.3 (these are
     // rustls's safe defaults; stated here so the accepted set is auditable). rustls
-    // ships only modern AEAD cipher suites — no CBC/RC4/3DES — so no suite pinning is
+    // ships only modern AEAD cipher suites - no CBC/RC4/3DES - so no suite pinning is
     // needed to exclude weak ciphers.
     // Use the ring crypto provider deliberately: the aws-lc-rs default pulls in cmake +
     // a C toolchain, which breaks the air-gapped/offline and Windows builds. PQ key
@@ -3848,7 +3848,7 @@ fn build_tls_config(cert_path: &str, key_path: &str) -> Result<rustls::ServerCon
     .context("failed to configure TLS protocol versions")?;
 
     // Opt-in mutual TLS: when SLOC_TLS_CLIENT_CA points to a PEM CA bundle, require
-    // every client to present a certificate that chains to it — a transport-layer
+    // every client to present a certificate that chains to it - a transport-layer
     // factor on top of the application API key. Unset = no client auth (prior
     // behaviour).
     let config = match client_cert_verifier()? {
@@ -3863,7 +3863,7 @@ fn build_tls_config(cert_path: &str, key_path: &str) -> Result<rustls::ServerCon
 }
 
 /// Build a client-certificate verifier when `SLOC_TLS_CLIENT_CA` is configured,
-/// enabling mutual TLS. Returns `None` (no client auth) when unset — the default.
+/// enabling mutual TLS. Returns `None` (no client auth) when unset - the default.
 fn client_cert_verifier() -> Result<Option<Arc<dyn rustls::server::danger::ClientCertVerifier>>> {
     use rustls_pki_types::CertificateDer;
     use rustls_pki_types::pem::PemObject;
@@ -4091,11 +4091,11 @@ async fn add_security_headers(
 /// This blocks cross-site form/`fetch` POSTs that ride an ambient session cookie.
 ///
 /// Deliberately exempt:
-/// * Safe methods (GET/HEAD/OPTIONS/TRACE) — never state-changing.
-/// * Requests bearing `Authorization: Bearer` / `X-API-Key` — token auth is not
+/// * Safe methods (GET/HEAD/OPTIONS/TRACE) - never state-changing.
+/// * Requests bearing `Authorization: Bearer` / `X-API-Key` - token auth is not
 ///   ambient, so it is not CSRF-exploitable.
-/// * `/webhooks/*` — authenticated by per-schedule HMAC and legitimately cross-origin.
-/// * Requests with neither `Origin` nor `Referer` — non-browser clients (curl, CI);
+/// * `/webhooks/*` - authenticated by per-schedule HMAC and legitimately cross-origin.
+/// * Requests with neither `Origin` nor `Referer` - non-browser clients (curl, CI);
 ///   a browser performing a CSRF attack always sends `Origin`.
 async fn csrf_protect(req: Request<Body>, next: Next) -> Response {
     use axum::http::Method;
@@ -4155,7 +4155,7 @@ async fn csrf_protect(req: Request<Body>, next: Next) -> Response {
             );
             (
                 StatusCode::FORBIDDEN,
-                "403 Forbidden — cross-origin request rejected\n",
+                "403 Forbidden - cross-origin request rejected\n",
             )
                 .into_response()
         }
@@ -4164,7 +4164,7 @@ async fn csrf_protect(req: Request<Body>, next: Next) -> Response {
 
 /// Lightweight fade-in applied to ordinary web-UI pages (Home, Compare Scans,
 /// Test Metrics, …). These render instantly, so a full spinner "Loading…" screen
-/// is overkill — a short opacity fade gives a smooth page-to-page transition
+/// is overkill - a short opacity fade gives a smooth page-to-page transition
 /// without the heavy overlay. Slow pages (the standalone HTML report) keep the
 /// branded spinner: they bake in their own `#rpt-loading-overlay` and are skipped
 /// by `inject_page_fade_into_html`. The early dark-theme apply prevents a
@@ -4174,7 +4174,7 @@ fn page_fade_html(nonce: &str) -> String {
     // watermarks, and code particles persistent across navigation. A plain CSS fade-in
     // with NO `fill-mode` and NO JS gating: we must not hold the content at `opacity:0`
     // before the animation starts. An `animation: ... both` (or a JS-added `opacity:0`
-    // class) keeps it invisible from the moment this style parses — at the top of <body> —
+    // class) keeps it invisible from the moment this style parses - at the top of <body> -
     // through the entire body parse, which reads as a delay before navigation "begins"
     // and then a blink. Without a fill-mode the animation starts at first paint and plays
     // 0 -> 1 cleanly, with no pre-paint hold.
@@ -4187,7 +4187,7 @@ body.sloc-leaving .page,body.sloc-leaving .site-footer{opacity:0;transition:opac
     // `dark`: apply the saved dark theme before paint to avoid a light flash.
     // The click handler gives immediate feedback by fading the *content* out the moment a
     // same-origin nav link is clicked, while the top nav stays put. It does NOT call
-    // preventDefault or delay navigation — the browser navigates instantly and the fade
+    // preventDefault or delay navigation - the browser navigates instantly and the fade
     // plays opportunistically during the natural fetch window, so no latency is added.
     // Skips new-tab/modified clicks, downloads, hashes, external links, and same-page
     // links. A safety timer + `pageshow` clear the class so content can't get stuck hidden
@@ -4197,14 +4197,14 @@ body.sloc-leaving .page,body.sloc-leaving .site-footer{opacity:0;transition:opac
 }
 
 /// Self-contained branded loading overlay for the heavy comparison pages (Scan
-/// Delta, Multi-Scan Timeline). Returns a block — its own `<style>`, markup and
-/// `<script>` — meant to be spliced in immediately after `<body>`.
+/// Delta, Multi-Scan Timeline). Returns a block - its own `<style>`, markup and
+/// `<script>` - meant to be spliced in immediately after `<body>`.
 ///
 /// It pairs the spinner with a **visibility gate**: from the first byte the page
 /// content is held at `visibility:hidden` (only the overlay paints), so the user
 /// never sees a half-rendered flash while charts/tables are still settling. On
 /// `load` the gate is lifted to reveal the fully-laid-out page *underneath* the
-/// still-opaque overlay, which then fades out one frame later — so the reveal is
+/// still-opaque overlay, which then fades out one frame later - so the reveal is
 /// of a finished page, with no glitch on either side of the transition.
 ///
 /// `visibility:hidden` (unlike `display:none`) preserves layout boxes, so charts
@@ -4296,7 +4296,7 @@ body.dark-theme .rpt-progress{background:rgba(196,92,16,.2);}
     if(done)return;done=true;
     clearInterval(msgTimer);clearInterval(progTimer);setProg(100);if(statusEl)statusEl.textContent='Done';
     // Reveal the fully-rendered page under the still-opaque overlay, let it paint
-    // for two frames, THEN fade the overlay — so no half-rendered state is shown.
+    // for two frames, THEN fade the overlay - so no half-rendered state is shown.
     reveal();
     requestAnimationFrame(function(){requestAnimationFrame(function(){
       setTimeout(function(){ov.classList.add('fade-out');setTimeout(function(){if(ov.parentNode)ov.parentNode.removeChild(ov);},480);},80);
@@ -4329,10 +4329,10 @@ body.dark-theme .rpt-progress{background:rgba(196,92,16,.2);}
 /// placed just before `</body>`.
 ///
 /// It defines two globals:
-/// * `window.slocToast(msg, {type})` — shows a stacked, auto-dismissing toast in the
+/// * `window.slocToast(msg, {type})` - shows a stacked, auto-dismissing toast in the
 ///   bottom-right (`type` = `success` | `error` | `info` | `loading`). A `loading`
 ///   toast stays up until its returned handle's `.dismiss()` is called.
-/// * `window.slocExportPdf({html, filename, button})` — the single code path for every
+/// * `window.slocExportPdf({html, filename, button})` - the single code path for every
 ///   "Export PDF" button: greys the button, shows a loading toast, POSTs to
 ///   `/export/pdf`, triggers the download, then raises a success or error toast and
 ///   restores the button. Centralising this guarantees identical, obvious feedback
@@ -4406,7 +4406,7 @@ body.dark-theme .sloc-toast-spin{border-color:rgba(232,147,47,.25);border-top-co
         document.body.appendChild(a);a.click();document.body.removeChild(a);
         setTimeout(function(){URL.revokeObjectURL(a.href);},400);
         load.dismiss();
-        window.slocToast('PDF exported — '+fname+' saved to your local disk.',{type:'success'});
+        window.slocToast('PDF exported - '+fname+' saved to your local disk.',{type:'success'});
       })
       .catch(function(e){
         load.dismiss();
@@ -4476,7 +4476,7 @@ async fn inject_page_fade_into_html(resp: &mut Response, nonce: &str) {
 /// Resolve the rate-limit identity from `X-Forwarded-For` the spoof-resistant
 /// way: walk the appended chain right-to-left (across every XFF header instance,
 /// most-recently-appended first) and return the first hop that is NOT a
-/// configured trusted proxy — i.e. the real client as observed by the innermost
+/// configured trusted proxy - i.e. the real client as observed by the innermost
 /// trusted proxy. Taking the leftmost entry instead would trust a fully
 /// client-controlled value, letting any client behind the proxy mint unlimited
 /// fresh buckets or pin a victim's IP. Returns `None` if no untrusted hop is
@@ -4724,7 +4724,7 @@ fn uptime_seconds() -> u64 {
     process_start().elapsed().as_secs()
 }
 
-/// Liveness probe — the process is up and the event loop is servicing requests.
+/// Liveness probe - the process is up and the event loop is servicing requests.
 /// Deliberately trivial and dependency-free so container/systemd probes stay fast
 /// and stable. Readiness (dependency health) is `/readyz`; rich status is `/api/health`.
 async fn healthz() -> &'static str {
@@ -4883,7 +4883,7 @@ fn prom_last_run() -> &'static LastRunGauges {
 }
 
 /// Record a completed run in the Prometheus registry: bump the run counter and refresh the
-/// last-run gauges. Values are saturated into `i64` (gauge type) — code bases never approach the
+/// last-run gauges. Values are saturated into `i64` (gauge type) - code bases never approach the
 /// ceiling, and a clamp is safer than an overflow panic.
 fn prom_record_run(run: &AnalysisRun) {
     prom_runs_total().inc();
@@ -5001,7 +5001,7 @@ async fn chart_js_handler() -> impl IntoResponse {
 }
 
 /// Shared utility stylesheet (`/static/app.css`). Served same-origin so it is
-/// permitted by `style-src 'self'` without a nonce — part of migrating inline
+/// permitted by `style-src 'self'` without a nonce - part of migrating inline
 /// `style="…"` attributes off the CSP's `'unsafe-inline'` allowance.
 async fn app_css_handler() -> impl IntoResponse {
     (
@@ -6065,7 +6065,7 @@ pub(crate) async fn register_artifacts_in_registry(
     // Sanitize at the single storage choke point so every producer stores an
     // inert `[a-z0-9-]` slug. /api/ingest (and webhook/poll schedule labels)
     // previously stored the raw ?label= verbatim, which later rendered inside a
-    // single-quoted JS string and unescaped card HTML on /multi-compare — a
+    // single-quoted JS string and unescaped card HTML on /multi-compare - a
     // stored-XSS vector. sanitize_project_label is idempotent on an existing
     // slug, so already-sanitized callers are unaffected.
     entry.project_label = sanitize_project_label(label);
@@ -6332,7 +6332,7 @@ async fn locate_report_handler(
             state.artifacts.lock().await.remove(&run_id);
             return redirect_or_json_ok(want_json, &safe_redirect);
         }
-        // No existing entry — build one from the JSON.
+        // No existing entry - build one from the JSON.
         match read_json(&json_path) {
             Ok(run) => {
                 let entry = registry_entry_from_run(&run, json_path, html_path);
@@ -6358,7 +6358,7 @@ async fn locate_report_handler(
         }
     }
 
-    // No JSON found — if expected_run_id matches an existing registry entry, just update html_path.
+    // No JSON found - if expected_run_id matches an existing registry entry, just update html_path.
     if let Some(entry) = reg
         .entries
         .iter_mut()
@@ -6661,7 +6661,7 @@ fn find_matching_run_json(candidates: &[PathBuf], run_id: &str) -> Option<PathBu
 
 /// Return the best folder hint for the relocate page.
 /// When the JSON file lives in a named subfolder (json/, html/, pdf/, excel/)
-/// point at the parent — the actual top-level output directory — so the user
+/// point at the parent - the actual top-level output directory - so the user
 /// selects the root folder rather than the subfolder.
 fn output_folder_hint(json_path: &std::path::Path) -> String {
     let Some(direct_parent) = json_path.parent() else {
@@ -6760,7 +6760,7 @@ fn find_file_by_ext(dir: &Path, ext: &str) -> Option<PathBuf> {
 /// pathological trees.
 const WATCHED_SCAN_MAX_DEPTH: usize = 24;
 
-/// Directory names that never contain scan output and can be huge — pruned from the recursive
+/// Directory names that never contain scan output and can be huge - pruned from the recursive
 /// walk so watching a large project root stays fast.
 fn is_pruned_scan_dir(name: &str) -> bool {
     matches!(
@@ -7290,7 +7290,7 @@ async fn api_suggest_coverage(
     Query(query): Query<SuggestCoverageQuery>,
 ) -> impl IntoResponse {
     const CANDIDATES: &[&str] = &[
-        // LCOV — cargo-llvm-cov, gcov, lcov
+        // LCOV - cargo-llvm-cov, gcov, lcov
         "coverage/lcov.info",
         "lcov.info",
         "target/llvm-cov/lcov.info",
@@ -7299,17 +7299,17 @@ async fn api_suggest_coverage(
         "coverage/coverage.lcov",
         "build/coverage/lcov.info",
         "reports/lcov.info",
-        // Cobertura XML — pytest-cov, Maven Cobertura plugin, PHP
+        // Cobertura XML - pytest-cov, Maven Cobertura plugin, PHP
         "coverage.xml",
         "coverage/coverage.xml",
         "target/site/cobertura/coverage.xml",
         "build/reports/coverage/coverage.xml",
-        // JaCoCo XML — Gradle, Maven JaCoCo plugin
+        // JaCoCo XML - Gradle, Maven JaCoCo plugin
         "target/site/jacoco/jacoco.xml",
         "build/reports/jacoco/test/jacocoTestReport.xml",
         "build/reports/jacoco/jacocoTestReport.xml",
         "build/jacoco/jacoco.xml",
-        // coverage.py native JSON — `coverage json`
+        // coverage.py native JSON - `coverage json`
         "coverage.json",
         "coverage/coverage.json",
     ];
@@ -7318,7 +7318,7 @@ async fn api_suggest_coverage(
     // In server mode, apply the same fail-closed allowed-roots gate the sibling
     // preview/analyze handlers use. Without it this endpoint is a host-wide
     // filesystem existence oracle (which directories exist, build system in use,
-    // canonical paths of hits) for any authenticated caller — including a
+    // canonical paths of hits) for any authenticated caller - including a
     // least-privilege read-only key. On rejection, return an all-null body so
     // neither hits nor build markers leak.
     if state.server_mode && authorize_preview_path(&state, &root).is_err() {
@@ -7382,7 +7382,7 @@ fn humanize_duration(secs: u64) -> String {
     }
 }
 
-/// GET `/api/attribution-estimate?path=…` — a fast, git-metadata-only estimate of how costly the
+/// GET `/api/attribution-estimate?path=…` - a fast, git-metadata-only estimate of how costly the
 /// per-author attribution (git blame) pass would be, so the scan form can warn the user and
 /// auto-default attribution off on very large repositories. Best-effort: any failure returns a
 /// neutral "light" estimate rather than an error.
@@ -7477,8 +7477,8 @@ fn validate_server_scan_path(
         return Err(forbidden_html_response(
             "Scan path rejected: this server has no scan roots configured, so \
              scanning server-side paths is disabled. Set the SLOC_ALLOWED_ROOTS \
-             environment variable (colon-separated absolute paths) — or \
-             allowed_scan_roots in the config TOML — then restart. Tip: the \
+             environment variable (colon-separated absolute paths) - or \
+             allowed_scan_roots in the config TOML - then restart. Tip: the \
              Browse / directory-upload flow works without this; uploaded folders \
              are scanned from the server's temp area and bypass this check.",
             csp_nonce,
@@ -7486,7 +7486,7 @@ fn validate_server_scan_path(
         ));
     }
     // Fail closed: if the path cannot be canonicalised (does not resolve to a real
-    // location) we must NOT fall back to the raw, un-normalised path — a textual
+    // location) we must NOT fall back to the raw, un-normalised path - a textual
     // `starts_with` on an unresolved `<root>/../../etc` would otherwise pass the
     // allowlist. A non-resolvable scan target is rejected outright.
     let Ok(canonical) = fs::canonicalize(resolved_path) else {
@@ -7715,7 +7715,7 @@ fn apply_style_lang_scope(config: &mut sloc_config::AppConfig, form: &AnalyzeFor
 }
 
 fn apply_activity_window(config: &mut sloc_config::AppConfig, form: &AnalyzeForm) {
-    // Git hotspots window. On by default (config default 90). A parsed value overrides it —
+    // Git hotspots window. On by default (config default 90). A parsed value overrides it -
     // including 0, which disables hotspots. A blank/unparseable field keeps the default.
     if let Some(w) = form.activity_window.as_deref() {
         let w = w.trim();
@@ -7910,7 +7910,7 @@ async fn analyze_handler(
     let Ok(sem_permit) = Arc::clone(&state.analyze_semaphore).try_acquire_owned() else {
         let template = ErrorTemplate {
             message: format!(
-                "Server is busy — all {MAX_CONCURRENT_ANALYSES} analysis slots are in use. \
+                "Server is busy - all {MAX_CONCURRENT_ANALYSES} analysis slots are in use. \
              Please wait a moment and try again."
             ),
             last_report_url: None,
@@ -8013,7 +8013,7 @@ async fn analyze_handler(
         git_repo: form.git_repo.clone().filter(|s| !s.is_empty()),
         git_ref: form.git_ref.clone().filter(|s| !s.is_empty()),
         project_path: form.path.clone(),
-        // In server mode the client-supplied output_dir is ignored — artifacts are
+        // In server mode the client-supplied output_dir is ignored - artifacts are
         // always written under the server's configured output root so remote users
         // cannot direct writes to arbitrary filesystem paths.
         output_dir: if state.server_mode {
@@ -8096,7 +8096,7 @@ async fn run_analysis_task(task: AnalysisTask) {
         files_done: Arc::clone(&task.files_done),
         files_total: Arc::clone(&task.files_total),
         // Share the phase handle so core can flip the label to "Attributing authorship" when it
-        // enters the blame pass — the web layer only sets "Scanning files"/"Writing reports".
+        // enters the blame pass - the web layer only sets "Scanning files"/"Writing reports".
         phase: Some(Arc::clone(&task.phase)),
         attrib_done: Arc::clone(&task.attrib_done),
         attrib_total: Arc::clone(&task.attrib_total),
@@ -8301,7 +8301,7 @@ async fn run_analysis_task(task: AnalysisTask) {
 
     prom_record_run(&run);
 
-    // Mark complete — client is now polling and will be redirected to /runs/result/{run_id}.
+    // Mark complete - client is now polling and will be redirected to /runs/result/{run_id}.
     let mut runs = task.state.async_runs.lock().await;
     runs.insert(
         task.wait_id.clone(),
@@ -8792,7 +8792,7 @@ fn compute_delta_fields(
     scan_delta: Option<&sloc_core::ScanComparison>,
 ) -> DeltaFields {
     let prev_sum = prev_entry.map(|e| &e.summary);
-    let fmt_prev = |opt: Option<u64>| opt.map_or_else(|| "\u{2014}".into(), |v| v.to_string());
+    let fmt_prev = |opt: Option<u64>| opt.map_or_else(|| "-".into(), |v| v.to_string());
 
     let (delta_fa_str, delta_fa_class) =
         summary_delta(files_analyzed, prev_sum.map(|s| s.files_analyzed));
@@ -8817,7 +8817,7 @@ fn compute_delta_fields(
                 let net = a - r;
                 (fmt_delta(net), delta_class(net).to_string())
             }
-            _ => ("\u{2014}".to_string(), "na".to_string()),
+            _ => ("-".to_string(), "na".to_string()),
         };
 
     DeltaFields {
@@ -9132,7 +9132,7 @@ fn render_result_ownership_section(
         <span class="cocomo-box-title">Code Ownership</span>
         <span class="own-result-count">{count} contributor{plural}</span>
       </div>
-      <p class="cocomo-box-note own-result-intro">Per-author line ownership from <strong>git blame</strong>. GitHub no-reply aliases fold into a contributor's real email automatically; use <strong>Combine contributors</strong> below to merge across different emails &mdash; applied on top of the scan with no re-scan, and reflected right here on this report.</p>
+      <p class="cocomo-box-note own-result-intro">Per-author line ownership from <strong>git blame</strong>. GitHub no-reply aliases fold into a contributor's real email automatically; use <strong>Combine contributors</strong> below to merge across different emails - applied on top of the scan with no re-scan, and reflected right here on this report.</p>
       <div class="own-result-scroll">
         <table class="own-result-table">
           <thead><tr><th>Author</th><th>Email</th><th class="num">Code</th><th class="num">Comment</th><th class="num">Blank</th><th class="num">Total</th><th class="num">Code %</th><th class="num">Files</th></tr></thead>
@@ -9576,7 +9576,7 @@ async fn delete_run_handler(
         let _ = reg.save(&state.registry_path);
     }
 
-    // Delete on-disk artifacts. Treat NotFound as success — concurrent tests or
+    // Delete on-disk artifacts. Treat NotFound as success - concurrent tests or
     // a prior delete may have already removed the directory.
     if output_dir.exists() {
         match tokio::fs::remove_dir_all(&output_dir).await {
@@ -9599,7 +9599,7 @@ async fn delete_run_handler(
 
 /// Operator-configured export destination directory (a mounted network/share drive or
 /// any local path). From `SLOC_EXPORT_DIR`. `None` when unset/empty. This is set by the
-/// host operator via environment/systemd — never by a web client — so the destination is
+/// host operator via environment/systemd - never by a web client - so the destination is
 /// trusted and not subject to the scan-path allowlist.
 fn export_share_dir() -> Option<PathBuf> {
     std::env::var("SLOC_EXPORT_DIR")
@@ -9610,7 +9610,7 @@ fn export_share_dir() -> Option<PathBuf> {
 }
 
 /// Whether a finished scan should be auto-published to the configured export target.
-/// From `SLOC_EXPORT_AUTO`. Off by default — export is a manual, admin-triggered action
+/// From `SLOC_EXPORT_AUTO`. Off by default - export is a manual, admin-triggered action
 /// unless the operator opts in.
 fn export_auto_enabled() -> bool {
     matches!(
@@ -9810,7 +9810,7 @@ async fn export_run_handler(
             let title = {
                 let reg = state.registry.lock().await;
                 reg.find_by_run_id(&run_id)
-                    .map(|e| format!("oxide-sloc — {}", e.project_label))
+                    .map(|e| format!("oxide-sloc - {}", e.project_label))
             }
             .unwrap_or_else(|| "oxide-sloc SLOC report".to_string());
             confluence::publish_run(&state, &run_id, &title, None).await
@@ -9833,7 +9833,7 @@ async fn export_run_handler(
 /// controls are active, the disk ceiling, the export target, and the hostname settings.
 /// When `SLOC_ADMIN_KEY` is configured this endpoint requires it specifically (a plain
 /// user key is not enough); when it is unset, the surrounding API-key gate applies.
-/// Never returns secret values — only whether each is set.
+/// Never returns secret values - only whether each is set.
 async fn api_admin_config(
     State(state): State<AppState>,
     headers: axum::http::HeaderMap,
@@ -10176,7 +10176,7 @@ async fn run_auto_cleanup(state: &AppState) -> u32 {
 
 // ── Auto-cleanup policy API ───────────────────────────────────────────────────
 
-/// GET /api/cleanup-policy — returns the current policy and last-run metadata.
+/// GET /api/cleanup-policy - returns the current policy and last-run metadata.
 async fn api_get_cleanup_policy(State(state): State<AppState>) -> Response {
     let store = state.cleanup_policy.lock().await;
     Json(serde_json::json!({
@@ -10187,7 +10187,7 @@ async fn api_get_cleanup_policy(State(state): State<AppState>) -> Response {
     .into_response()
 }
 
-/// POST /api/cleanup-policy — save a new policy and (re)start the background task.
+/// POST /api/cleanup-policy - save a new policy and (re)start the background task.
 async fn api_save_cleanup_policy(
     State(state): State<AppState>,
     Json(mut body): Json<CleanupPolicy>,
@@ -10224,13 +10224,13 @@ async fn api_save_cleanup_policy(
     StatusCode::NO_CONTENT.into_response()
 }
 
-/// POST /api/cleanup-policy/run-now — trigger an immediate cleanup pass.
+/// POST /api/cleanup-policy/run-now - trigger an immediate cleanup pass.
 async fn api_run_cleanup_now(State(state): State<AppState>) -> Response {
     let deleted = run_auto_cleanup(&state).await;
     Json(serde_json::json!({ "deleted": deleted })).into_response()
 }
 
-/// DELETE /api/cleanup-policy — remove the policy and stop the background task.
+/// DELETE /api/cleanup-policy - remove the policy and stop the background task.
 async fn api_delete_cleanup_policy(State(state): State<AppState>) -> Response {
     {
         let mut handle = state.cleanup_task_handle.lock().await;
@@ -10246,7 +10246,7 @@ async fn api_delete_cleanup_policy(State(state): State<AppState>) -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
-/// Serve the HTML artifact for a run — view or download.
+/// Serve the HTML artifact for a run - view or download.
 /// Replace every `nonce="OLD"` attribute in a pre-generated HTML file with
 /// `nonce="NEW"` so that inline `<style>` and `<script>` blocks pass the
 /// Replace the inline Chart.js `<script>` block in `<head>` with a cacheable static URL.
@@ -10275,7 +10275,7 @@ fn patch_html_nonce(html: &str, new_nonce: &str) -> String {
     let Some(start) = html.find("nonce=\"") else {
         // Reports generated before nonce support was added have bare <style> and <script>
         // tags with no nonce attribute.  Inject the nonce so the current-request CSP allows
-        // the inline blocks — without it the browser blocks all CSS and JS.
+        // the inline blocks - without it the browser blocks all CSS and JS.
         return html
             .replace("<style>", &format!("<style nonce=\"{new_nonce}\">"))
             .replace("<script>", &format!("<script nonce=\"{new_nonce}\">"));
@@ -10360,7 +10360,7 @@ fn serve_html_artifact(
     }
 }
 
-/// Serve the PDF artifact for a run — inline or download.
+/// Serve the PDF artifact for a run - inline or download.
 fn serve_pdf_artifact(
     path: &Path,
     report_title: &str,
@@ -10412,7 +10412,7 @@ fn serve_pdf_artifact(
     }
 }
 
-/// Serve the JSON artifact for a run — view or download.
+/// Serve the JSON artifact for a run - view or download.
 fn serve_json_artifact(path: &Path, wants_download: bool, csp_nonce: &str) -> Response {
     match fs::read(path) {
         Ok(bytes) => {
@@ -10549,7 +10549,7 @@ async fn resolve_artifact_set(
         "pdf" | "html" | "json" | "csv" | "xlsx" | "scan-config"
     ) {
         format!(
-            " The URL format appears to be reversed \u{2014} \
+            " The URL format appears to be reversed - \
              the server expects /runs/{run_id}/{{run_id}}, not /runs/{{run_id}}/{run_id}. \
              Use the View Reports page to navigate to your scan."
         )
@@ -10720,7 +10720,7 @@ fn pdf_generating_response(run_id: &str, csp_nonce: &str) -> Response {
                        <div class=\"spin-ring\"></div>\
                        <h1>Generating PDF\u{2026}</h1>\
                        <p>The PDF is being generated from the scan results.<br>\
-                       This page refreshes automatically \u{2014} usually a few seconds.</p>\
+                       This page refreshes automatically - usually a few seconds.</p>\
                        <a class=\"back-link\" href=\"/runs/pdf/{run_id}\">Refresh now</a>\
                      </div></div>\
                      <script nonce=\"{csp_nonce}\">\
@@ -10854,7 +10854,7 @@ fn serve_scan_config_arm(artifact_set: &RunArtifacts) -> Response {
 /// Serve a per-submodule PDF using the programmatic renderer (`write_pdf_from_run`).
 /// The PDF is pre-generated at scan time; if missing it is rebuilt on demand from the
 /// parent JSON + submodule summary. Chrome is never involved for sub-report PDFs.
-/// Artifact format: `sub_{safe}_pdf` — strips the `_pdf` suffix to locate the file.
+/// Artifact format: `sub_{safe}_pdf` - strips the `_pdf` suffix to locate the file.
 async fn serve_submodule_pdf_arm(
     artifact: &str,
     artifact_set: RunArtifacts,
@@ -10890,7 +10890,7 @@ async fn serve_submodule_pdf_arm(
 
     if !pdf_path.exists() {
         let html = render_error_artifact_html(
-            "Sub-report PDF could not be generated — re-run the scan with submodule breakdown \
+            "Sub-report PDF could not be generated - re-run the scan with submodule breakdown \
              enabled."
                 .to_string(),
             Some("/view-reports".to_string()),
@@ -11193,7 +11193,7 @@ fn fmt_git_date(iso: &str) -> Option<String> {
 /// Result JSONs can be very large (100 MB+ for big repos), but the git metadata
 /// is serialized after the per-file records, near the end of the file. We read a
 /// bounded tail and pick the `git_commit_long` value whose hash begins with the
-/// known short SHA — this disambiguates the super-repo commit from any submodule
+/// known short SHA - this disambiguates the super-repo commit from any submodule
 /// commits that also appear. Returns `None` if the file is unreadable or no match.
 fn extract_long_commit_from_json(path: &Path, short: &str) -> Option<String> {
     use std::io::{Read, Seek, SeekFrom};
@@ -11442,16 +11442,16 @@ struct CompareFileDeltaRow {
 
 /// One row of the interactive submodule comparison table on the Scan Delta page: the per-submodule
 /// code churn between the two scans plus the submodule's own git identity (commit/branch/date). The
-/// commit SHA doubles as the submodule's content checksum — it uniquely identifies the exact tree.
+/// commit SHA doubles as the submodule's content checksum - it uniquely identifies the exact tree.
 struct CompareSubmoduleRow {
     name: String,
-    /// Link that scopes the comparison to this submodule — or back to the full scan when this
+    /// Link that scopes the comparison to this submodule - or back to the full scan when this
     /// submodule is already the active scope (so clicking the current row deselects it).
     scope_href: String,
     active: bool,
     /// True when anything differs between the two scans (code churn, file count, or pinned commit).
     changed: bool,
-    /// True when actual submodule *code* changed between scans (added/removed lines) — i.e. a real
+    /// True when actual submodule *code* changed between scans (added/removed lines) - i.e. a real
     /// content change, not merely a moved submodule pointer. Drives the attention highlight.
     code_changed: bool,
     /// True when the submodule's pinned commit SHA differs between the two scans.
@@ -11465,7 +11465,7 @@ struct CompareSubmoduleRow {
     files_changed: usize,
     baseline_commit_short: String,
     current_commit_short: String,
-    /// Full commit SHA of the submodule at the current scan — its content checksum.
+    /// Full commit SHA of the submodule at the current scan - its content checksum.
     checksum: String,
     branch: String,
     last_changed: String,
@@ -11577,7 +11577,7 @@ fn build_compare_submodule_rows(
 fn compare_file_delta_row(d: &sloc_core::FileDelta) -> CompareFileDeltaRow {
     CompareFileDeltaRow {
         relative_path: d.relative_path.clone(),
-        language: d.language.clone().unwrap_or_else(|| "—".into()),
+        language: d.language.clone().unwrap_or_else(|| "-".into()),
         status: match d.status {
             FileChangeStatus::Added => "added".into(),
             FileChangeStatus::Removed => "removed".into(),
@@ -11657,7 +11657,7 @@ fn delta_class(n: i64) -> &'static str {
 #[allow(clippy::cast_precision_loss)]
 fn fmt_pct(delta: i64, baseline: u64) -> String {
     if baseline == 0 {
-        return "—".to_string();
+        return "-".to_string();
     }
     #[allow(clippy::cast_precision_loss)]
     let pct = (delta as f64 / baseline as f64) * 100.0;
@@ -11673,7 +11673,7 @@ fn fmt_pct(delta: i64, baseline: u64) -> String {
 /// Returns (`display_string`, `css_class`) for a numeric change column cell.
 fn summary_delta(curr: u64, prev: Option<u64>) -> (String, &'static str) {
     prev.map_or_else(
-        || ("—".to_string(), "na"),
+        || ("-".to_string(), "na"),
         |p| {
             #[allow(clippy::cast_possible_wrap)]
             let d = curr as i64 - p as i64;
@@ -11757,7 +11757,7 @@ fn compute_churn_stats(
     } else if baseline_code > 0 {
         format!("{churn_pct:.1}%")
     } else {
-        "—".to_string()
+        "-".to_string()
     };
     let churn_rate_class = if new_scope || churn_pct > 20.0 {
         "high".to_string()
@@ -11784,15 +11784,15 @@ fn build_coverage_delta_card(s: &sloc_core::SummaryDelta) -> String {
     }
     let base_str = s
         .baseline_coverage_line_pct
-        .map_or_else(|| "\u{2014}".into(), |p| format!("{p:.1}%"));
+        .map_or_else(|| "-".into(), |p| format!("{p:.1}%"));
     let curr_str = s
         .current_coverage_line_pct
-        .map_or_else(|| "\u{2014}".into(), |p| format!("{p:.1}%"));
+        .map_or_else(|| "-".into(), |p| format!("{p:.1}%"));
     let (delta_str, cls) = match s.coverage_line_pct_delta {
         Some(d) if d > 0.0 => (format!("+{d:.1} pp"), "pos"),
         Some(d) if d < 0.0 => (format!("{d:.1} pp"), "neg"),
         Some(_) => ("\u{00b1}0.0 pp".into(), "zero"),
-        None => ("\u{2014}".into(), "zero"),
+        None => ("-".into(), "zero"),
     };
     format!(
         r#"<div class="delta-card">
@@ -11910,7 +11910,7 @@ async fn compare_handler(
     ) else {
         let html = ErrorTemplate {
             message: "Full comparison requires JSON scan data, which was not saved for one or \
-                      both of these runs. JSON is now always saved for new scans — re-run the \
+                      both of these runs. JSON is now always saved for new scans - re-run the \
                       affected projects to enable comparisons."
                 .to_string(),
             last_report_url: Some("/compare-scans".to_string()),
@@ -12594,7 +12594,7 @@ fn apply_submodule_filter(
         },
     );
 
-    // Aggregate per-file metrics for this submodule — SubmoduleSummary only stores
+    // Aggregate per-file metrics for this submodule - SubmoduleSummary only stores
     // basic SLOC totals, so test_count and coverage must be computed from file records.
     let sub_files: Vec<_> = run
         .per_file_records
@@ -13006,7 +13006,7 @@ fn fmt_comma(n: i64) -> String {
 /// Works for plain integers (`"266148"` → `"266,148"`), signed values
 /// (`"+1234"` → `"+1,234"`), and pre-formatted decimal strings
 /// (`"16608.28"` → `"16,608.28"`). Any input whose integer part is not all
-/// ASCII digits (e.g. `"—"`, `"No prior scan"`) is returned unchanged.
+/// ASCII digits (e.g. `"-"`, `"No prior scan"`) is returned unchanged.
 fn group_thousands(s: &str) -> String {
     let (sign, rest) = match s.as_bytes().first() {
         Some(b'-') => ("-", &s[1..]),
@@ -13042,7 +13042,7 @@ mod filters {
     #![allow(clippy::inline_always, clippy::unused_self, clippy::unnecessary_wraps)]
     use askama::{Result, Values};
 
-    /// `{{ value|commas }}` — render any `Display` value with thousands separators.
+    /// `{{ value|commas }}` - render any `Display` value with thousands separators.
     ///
     /// Integers and pre-formatted decimal strings are grouped; non-numeric text
     /// (dashes, "No prior scan", etc.) passes through untouched.
@@ -13117,7 +13117,7 @@ async fn multi_compare_handler(
         if entry.json_path.is_none() {
             let html = format!(
                 "<p style='font-family:sans-serif;padding:2rem'>Scan <code>{}</code> has no \
-                 JSON data — re-run the analysis to enable comparison. \
+                 JSON data - re-run the analysis to enable comparison. \
                  <a href=\"/compare-scans\">Go back</a></p>",
                 entry.run_id
             );
@@ -13230,17 +13230,17 @@ fn js_escape(s: &str) -> String {
 fn mc_entry_html_data(entries: &[RegistryEntry], idx: usize, run_id: &str) -> (String, String) {
     let Some(entry) = entries.get(idx).filter(|e| e.run_id == run_id) else {
         return (
-            "&mdash;".to_string(),
-            "<span class=\"mc-row-val\">&mdash;</span>".to_string(),
+            "-".to_string(),
+            "<span class=\"mc-row-val\">-</span>".to_string(),
         );
     };
     let cd = entry
         .git_commit_date
         .as_deref()
         .and_then(fmt_git_date)
-        .unwrap_or_else(|| "&mdash;".to_string());
+        .unwrap_or_else(|| "-".to_string());
     let au = entry.git_author.as_deref().map_or_else(
-        || "<span class=\"mc-row-val\">&mdash;</span>".to_string(),
+        || "<span class=\"mc-row-val\">-</span>".to_string(),
         |a| {
             format!(
                 "<span class=\"mc-row-val\"><span class=\"cmp-author-val\">{}</span>\
@@ -13287,11 +13287,11 @@ fn build_mc_scan_strip(
     for (i, pt) in multi.points.iter().enumerate() {
         let ts_ms = pt.timestamp.timestamp_millis();
         let ts = pt.timestamp.format("%Y-%m-%d %H:%M UTC").to_string();
-        let commit = pt.git_commit.as_deref().unwrap_or("\u{2014}");
+        let commit = pt.git_commit.as_deref().unwrap_or("-");
         let branch = pt.git_branch.as_deref().unwrap_or("");
         let report_link = format!("/runs/html/{}", pt.run_id);
         let branch_html = if branch.is_empty() {
-            "<span class=\"mc-row-val\">&mdash;</span>".to_string()
+            "<span class=\"mc-row-val\">-</span>".to_string()
         } else {
             format!(
                 "<span class=\"mc-card-branch\">{}</span>",
@@ -13597,7 +13597,7 @@ fn build_mc_scope_bar(
     Scope:
   </span>
   <div class="submod-scope-divider"></div>
-  <a class="submod-scope-btn{full_cls}" href="{base_url}" title="All files — super-repo and all submodules combined">Full scan</a>
+  <a class="submod-scope-btn{full_cls}" href="{base_url}" title="All files - super-repo and all submodules combined">Full scan</a>
   <a class="submod-scope-btn{super_cls}" href="{base_url}&amp;scope=super" title="Only files not belonging to any submodule">Super-repo only</a>"#,
         full_cls = if full_active { " active" } else { "" },
         super_cls = if super_scope_active { " active" } else { "" },
@@ -13622,12 +13622,12 @@ fn build_mc_scope_label(active_sub: Option<&str>, super_scope_active: bool) -> S
     active_sub.map_or_else(
         || {
             if super_scope_active {
-                "Super-repo only &mdash; ".to_string()
+                "Super-repo only - ".to_string()
             } else {
                 String::new()
             }
         },
-        |s| format!("Submodule: {} &mdash; ", html_escape(s)),
+        |s| format!("Submodule: {} - ", html_escape(s)),
     )
 }
 
@@ -13712,7 +13712,7 @@ fn multi_compare_page(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC | Multi-Scan Timeline — {project_label}</title>
+  <title>OxideSLOC | Multi-Scan Timeline - {project_label}</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -13986,7 +13986,7 @@ fn multi_compare_page(
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running &mdash; accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -14007,7 +14007,7 @@ fn multi_compare_page(
       <div class="mc-hero-header">
         <div>
           <div class="mc-title">Multi-Scan Timeline</div>
-          <p class="mc-desc">Side-by-side metric comparison across multiple scans &mdash; code line progression, file changes, and language breakdown.</p>
+          <p class="mc-desc">Side-by-side metric comparison across multiple scans - code line progression, file changes, and language breakdown.</p>
           <div class="mc-subtitle">{scope_label}{n} scans &middot; project: <strong>{project_label}</strong></div>
         </div>
         <div class="sx-9ca10e51" >
@@ -14038,7 +14038,7 @@ fn multi_compare_page(
     <div class="panel" id="mc-charts-panel">
       <div class="panel-title sx-16dbf2a3" >Scan Delta Charts</div>
       <div class="ic-grid">
-        <!-- Timeline line chart — spans full width -->
+        <!-- Timeline line chart - spans full width -->
         <div class="ic-card sx-aeb7cdee" >
           <div class="ic-card-h2-row">
             <span class="ic-card-h2">Timeline</span>
@@ -14054,7 +14054,7 @@ fn multi_compare_page(
         </div>
         <!-- Code Metrics: Scan 1 vs Latest -->
         <div class="ic-card">
-          <div class="ic-chart-hdr"><span class="ic-card-h2">Code Metrics &mdash; Scan 1 vs Latest</span><button class="ic-expand-btn" data-expand-src="mc-ic-c1" data-expand-title="Code Metrics — Scan 1 vs Latest">&#x2922; Full View</button></div>
+          <div class="ic-chart-hdr"><span class="ic-card-h2">Code Metrics - Scan 1 vs Latest</span><button class="ic-expand-btn" data-expand-src="mc-ic-c1" data-expand-title="Code Metrics - Scan 1 vs Latest">&#x2922; Full View</button></div>
           <div class="ic-leg"><span class="ic-leg-item" data-highlight="Code Lines"><span class="ic-dot sx-618fd811" ></span><span class="sx-d50d9131" >Code Lines</span></span><span class="ic-leg-item" data-highlight="Files"><span class="ic-dot sx-d94e9768" ></span><span class="sx-f6800712" >Files</span></span><span class="ic-leg-item" data-highlight="Comments"><span class="ic-dot sx-38f87134" ></span><span class="sx-c64494ae" >Comments</span></span><span class="sx-53b2a74a" >(faded&nbsp;=&nbsp;scan&nbsp;1)</span></div>
           <div id="mc-ic-c1"></div>
         </div>
@@ -14145,7 +14145,7 @@ fn multi_compare_page(
   </div>
 
   <footer class="site-footer">
-    oxide-sloc v{version} &mdash; local code metrics workbench &nbsp;&middot;&nbsp;
+    oxide-sloc v{version} - local code metrics workbench &nbsp;&middot;&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -14361,15 +14361,15 @@ fn multi_compare_page(
       for(var i=start;i<end;i++){{
         var f=filtered[i];
         var cells='<td class="left"><span class="file-path" title="'+escHtml(f.p)+'">'+escHtml(f.p)+'</span></td>';
-        cells+='<td class="left">'+(f.l?escHtml(f.l):'<span class="absent">\u2014</span>')+'</td>';
+        cells+='<td class="left">'+(f.l?escHtml(f.l):'<span class="absent">-</span>')+'</td>';
         cells+='<td class="left"><span class="status-badge '+f.s+'">'+f.s+'</span></td>';
         for(var j=0;j<N;j++){{
           var cv=f.c[j];
-          cells+='<td class="file-scan-col">'+(cv!=null?fmtFull(cv):'<span class="absent">\u2014</span>')+'</td>';
+          cells+='<td class="file-scan-col">'+(cv!=null?fmtFull(cv):'<span class="absent">-</span>')+'</td>';
           if(j<N-1){{
             var dv=f.d[j+1];
             cells+='<td class="file-delta-col '+(dv!=null?dv>0?'pos':dv<0?'neg':'zero':'absent-delta')+'">'+
-              (dv!=null?fmtDelta(dv):'<span class="absent">\u2014</span>')+'</td>';
+              (dv!=null?fmtDelta(dv):'<span class="absent">-</span>')+'</td>';
           }}
         }}
         var tc=f.t;
@@ -14379,7 +14379,7 @@ fn multi_compare_page(
       tbody.innerHTML=rows.join('');
 
       var info=document.getElementById('pg-info');
-      if(info)info.textContent='Showing '+(total?start+1:0)+'\u2013'+end+' of '+total+' files';
+      if(info)info.textContent='Showing '+(total?start+1:0)+'-'+end+' of '+total+' files';
       renderPgBtns(totalPages);
     }}
 
@@ -14484,7 +14484,7 @@ fn multi_compare_page(
         renderFilePage();
       }});
 
-      // \u2500\u2500 File Matrix Excel export \u2014 Summary + File Delta tabs (matches Scan Delta) \u2500\u2500
+      // \u2500\u2500 File Matrix Excel export - Summary + File Delta tabs (matches Scan Delta) \u2500\u2500
       function mcSignDelta(v){{if(v==null||v==='')return'';var n=+v;return n>0?'+'+n:String(n);}}
       function mcMakeXlsx(fname){{
         var filtered=getFiltered();
@@ -14509,7 +14509,7 @@ fn multi_compare_page(
         var proj=mcExportProj();
         // \u2500\u2500 Summary sheet \u2500\u2500
         var W1=WS(),s1=W1.sc,n1=W1.nc,r1=W1.row;
-        r1(s1(0,'OxideSLOC \u2014 Multi-Scan Timeline Report',1));
+        r1(s1(0,'OxideSLOC - Multi-Scan Timeline Report',1));
         r1(s1(0,proj,2));
         var firstTs=POINTS.length?(POINTS[0].scanned||''):'',lastTs=POINTS.length?(POINTS[POINTS.length-1].scanned||''):'';
         r1(s1(0,firstTs+' \u2192 '+lastTs+'  ('+N+' scans)',2));
@@ -14518,7 +14518,7 @@ fn multi_compare_page(
         r1(s1(0,'Scan',3)+s1(1,'Commit',3)+s1(2,'Branch',3)+s1(3,'Timestamp',3)+s1(4,'Code Lines',3)+s1(5,'Comment Lines',3)+s1(6,'Files',3)+s1(7,'Tests',3));
         POINTS.forEach(function(p,i){{
           var sha=(p.commit||'').replace(/[^A-Za-z0-9]/g,'').slice(0,7);
-          r1(s1(0,'Scan '+(i+1))+s1(1,sha||'\u2014')+s1(2,p.branch||'\u2014')+s1(3,p.scanned||'')+n1(4,p.code,4)+n1(5,p.comments,4)+n1(6,p.files,4)+n1(7,p.tests,4));
+          r1(s1(0,'Scan '+(i+1))+s1(1,sha||'-')+s1(2,p.branch||'-')+s1(3,p.scanned||'')+n1(4,p.code,4)+n1(5,p.comments,4)+n1(6,p.files,4)+n1(7,p.tests,4));
         }});
         r1('');
         if(POINTS.length>1){{
@@ -14596,7 +14596,7 @@ fn multi_compare_page(
       var xlsBtn=document.getElementById('mc-file-xls-btn');
       if(xlsBtn)xlsBtn.addEventListener('click',function(){{mcMakeXlsx(mcExportName('xlsx'));}});
 
-      // File matrix HTML export — interactive: sort by column, filter by status
+      // File matrix HTML export - interactive: sort by column, filter by status
       function mcFileBuildHtml(){{
         function esc(s){{return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}}
         var hdrs=['File','Language','Status'];
@@ -14637,8 +14637,8 @@ fn multi_compare_page(
           (cnt.removed?'<button class="fb" data-f="removed">Removed ('+cnt.removed+')</button>':'')+
           (cnt.unchanged?'<button class="fb" data-f="unchanged">Unchanged ('+cnt.unchanged+')</button>':'');
         var inlineJs='var ALL='+dJson+',HDRS='+hJson+',SI='+SI+',sc=-1,sd=1,sf="";'+
-          'function fc(v,ci){{if(v==null)return"&mdash;";var s=String(v);'+
-          'if(ci===SI){{return s==="added"?"<span class=\\"ap\\">added<\\/span>":s==="removed"?"<span class=\\"an\\">removed<\\/span>":s||"&mdash;";}}'+
+          'function fc(v,ci){{if(v==null)return"-";var s=String(v);'+
+          'if(ci===SI){{return s==="added"?"<span class=\\"ap\\">added<\\/span>":s==="removed"?"<span class=\\"an\\">removed<\\/span>":s||"-";}}'+
           'var n=Number(v);if(ci>SI&&!isNaN(n)&&n!==0){{return n>0?"<span class=\\"ap\\">+"+n.toLocaleString()+"<\\/span>":"<span class=\\"an\\">"+n.toLocaleString()+"<\\/span>";}}'+
           'if(ci>=3&&typeof v==="number")return Number(v).toLocaleString();'+
           'return s.length>80?"<abbr title=\\""+s.replace(/"/g,"&quot;")+"\\" style=\\"cursor:help\\">"+s.slice(0,78)+"\u2026<\\/abbr>":esc(s);}}'+
@@ -14683,7 +14683,7 @@ fn multi_compare_page(
     // ── Inline scan charts (matching Scan Delta layout) ──────────────────────
     (function(){{
       var OX='#C45C10',GN='#2A6846',GD='#D4A017',RD='#B23030';
-      // Deeper shade of each metric hue for "before"/Scan-1 bars — bold, not washed.
+      // Deeper shade of each metric hue for "before"/Scan-1 bars - bold, not washed.
       var OXD='#8a3f0a',GND='#1d4a30',GDD='#9c7610';
       function esc(s){{return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}}
       function fmt2(n){{return Number(n).toLocaleString();}}
@@ -14735,7 +14735,7 @@ fn multi_compare_page(
         {{l:'Comments',b:Number(p0.comments),c:Number(pLast.comments),bc:GDD,cc:GD}}
       ];
       var maxV1=niceMax(Math.max.apply(null,c1mets.map(function(m){{return Math.max(m.b,m.c);}}))||1);
-      // Code Metrics chart — grows to fill the height its grid row settled to (the
+      // Code Metrics chart - grows to fill the height its grid row settled to (the
       // Language Code Delta sibling usually drives that), so it never sits short at
       // the top of an over-tall cell. C1W is fixed; C1H scales with the cell.
       function drawC1(){{
@@ -14954,10 +14954,10 @@ fn multi_compare_page(
           btn.disabled=false;btn.innerHTML=orig;
         }});
       }}
-      // PDF export — comprehensive document-style report: full numbers, all sections
+      // PDF export - comprehensive document-style report: full numbers, all sections
       function mcBuildPdfHtml(){{
         function esc(s){{return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}}
-        function full(n){{if(n==null||n===''||isNaN(Number(n)))return'\u2014';return Number(n).toLocaleString();}}
+        function full(n){{if(n==null||n===''||isNaN(Number(n)))return'-';return Number(n).toLocaleString();}}
         function dStr(v){{return Number(v)>0?'+'+Number(v).toLocaleString():Number(v).toLocaleString();}}
         function dHtml(v){{var s=dStr(v);return Number(v)>0?'<span class="sx-e46b3d3d" >'+s+'</span>':Number(v)<0?'<span class="sx-4e307fd5" >'+s+'</span>':'<span>'+s+'</span>';}}
         var tz;try{{tz=localStorage.getItem('sloc-tz')||'America/Los_Angeles';}}catch(e){{tz='America/Los_Angeles';}}
@@ -14966,7 +14966,7 @@ fn multi_compare_page(
         var commitsList=POINTS.map(function(pt,i){{return esc(ptRef(pt,i));}}).join(', ');
         var p0=N>0?POINTS[0]:null,pLast=N>0?POINTS[N-1]:null;
         var codeDelta=(p0&&pLast)?Number(pLast.code)-Number(p0.code):null;
-        // Header/footer flow in document order (NOT position:fixed) — a fixed
+        // Header/footer flow in document order (NOT position:fixed) - a fixed
         // header repeats every printed page in Chromium and overlaps the content
         // below it, swallowing the first rows of pages 2+ and clipping the cards
         // on page 1. The table <thead> repeats per page natively, so every row
@@ -15007,8 +15007,8 @@ fn multi_compare_page(
             '<td class="sx-5f326564" >'+full(pt.comments)+'</td>'+
             '<td class="sx-5f326564" >'+full(pt.blank)+'</td>'+
             '<td class="sx-5f326564" >'+full(pt.files)+'</td>';
-          if(hasTests)r+='<td class="sx-5f326564" >'+(pt.tests!=null&&Number(pt.tests)>0?full(pt.tests):'&mdash;')+'</td>';
-          if(hasCov)r+='<td class="sx-5f326564" >'+(pt.cov!=null?Number(pt.cov).toFixed(1)+'%':'&mdash;')+'</td>';
+          if(hasTests)r+='<td class="sx-5f326564" >'+(pt.tests!=null&&Number(pt.tests)>0?full(pt.tests):'-')+'</td>';
+          if(hasCov)r+='<td class="sx-5f326564" >'+(pt.cov!=null?Number(pt.cov).toFixed(1)+'%':'-')+'</td>';
           return r+'</tr>';
         }}).join('');
         // ── Scan-to-scan changes ──────────────────────────────────────────────
@@ -15033,27 +15033,27 @@ fn multi_compare_page(
           fmHdr+='<th class="sx-5f326564" >Total \u0394</th>';
           var fmRows=topFiles.map(function(f){{
             var ss=f.s==='added'?'data-sx-style="color:#2a6846;font-weight:700"':f.s==='removed'?'data-sx-style="color:#b23030;font-weight:700"':'';
-            var cols='';for(var fi=startIdx;fi<N;fi++)cols+='<td class="sx-5f326564" >'+(f.c[fi]!=null?Number(f.c[fi]).toLocaleString():'&mdash;')+'</td>';
+            var cols='';for(var fi=startIdx;fi<N;fi++)cols+='<td class="sx-5f326564" >'+(f.c[fi]!=null?Number(f.c[fi]).toLocaleString():'-')+'</td>';
             cols+='<td class="sx-5f326564" >'+dHtml(Number(f.t))+'</td>';
             var sp=f.p.length>55?'\u2026'+f.p.slice(-53):f.p;
             return '<tr><td class="sx-e22f660d" >'+esc(sp)+'</td><td>'+esc(f.l||'')+'</td><td '+ss+'>'+esc(f.s||'')+'</td>'+cols+'</tr>';
           }}).join('');
           var colNote=N>MAXC?' (latest '+MAXC+' scans shown)':'';
-          fmSection='<div class="sec"><p class="sh">File Matrix \u2014 All '+FILES.length+' Files'+colNote+'</p>'+
+          fmSection='<div class="sec"><p class="sh">File Matrix - All '+FILES.length+' Files'+colNote+'</p>'+
             '<table><thead><tr>'+fmHdr+'</tr></thead><tbody>'+fmRows+'</tbody></table></div>';
         }}
         return '<!DOCTYPE html><html><head><meta charset="utf-8">'+
-          '<title>OxideSLOC \u2014 Multi-Scan Timeline</title><style>'+css+'</style></head><body>'+
+          '<title>OxideSLOC - Multi-Scan Timeline</title><style>'+css+'</style></head><body>'+
           '<div class="pdf-header"><div class="page-hdr"><div class="ph-brand"><em>oxide</em>-sloc</div><div class="ph-title">Multi-Scan Timeline</div><div class="ph-date">'+esc(now)+'</div></div><div class="info-bar"><div><div class="ib-name">{project_label}</div></div><div class="ib-right">{n} scans compared<br>'+commitsList+'</div></div></div>'+
 
           '<div class="body">'+
           '<div class="sg">'+
           (pLast?'<div class="sc"><div class="sv">'+full(pLast.code)+'</div><div class="sl">Latest Code Lines</div></div>':
-            '<div class="sc"><div class="sv">&mdash;</div><div class="sl">Latest Code Lines</div></div>')+
+            '<div class="sc"><div class="sv">-</div><div class="sl">Latest Code Lines</div></div>')+
           (pLast?'<div class="sc"><div class="sv">'+full(pLast.files)+'</div><div class="sl">Latest Files</div></div>':
-            '<div class="sc"><div class="sv">&mdash;</div><div class="sl">Latest Files</div></div>')+
+            '<div class="sc"><div class="sv">-</div><div class="sl">Latest Files</div></div>')+
           (codeDelta!==null?'<div class="sc"><div class="sv" data-sx-style="'+(codeDelta>0?'color:#2a6846':codeDelta<0?'color:#b23030':'color:#555')+';font-weight:900">'+dStr(codeDelta)+'</div><div class="sl">Net Code Change</div></div>':
-            '<div class="sc"><div class="sv">&mdash;</div><div class="sl">Net Code Change</div></div>')+
+            '<div class="sc"><div class="sv">-</div><div class="sl">Net Code Change</div></div>')+
           '<div class="sc"><div class="sv sx-55aba240" >{n}</div><div class="sl">Scans Compared</div></div>'+
           '</div>'+
           '<div class="sec"><p class="sh">Metric Progression</p>'+
@@ -15085,11 +15085,11 @@ fn multi_compare_page(
         [mcPdfBtn,mcTopPdfBtn,document.getElementById('mc-file-pdf-btn')].forEach(function(b){{if(b){{b.disabled=true;b.style.opacity='0.45';b.style.cursor='not-allowed';b.title='PDF export requires a running server';b.textContent='Export PDF';}}}} );
       }}
     }})();
-    // ── Scan card modal — document-level click delegation (no timing/parse-order deps) ──
+    // ── Scan card modal - document-level click delegation (no timing/parse-order deps) ──
     (function(){{
       function $(id){{return document.getElementById(id);}}
       function esc(s){{return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}}
-      function full(n){{if(n==null||isNaN(Number(n)))return'\u2014';return Number(n).toLocaleString();}}
+      function full(n){{if(n==null||isNaN(Number(n)))return'-';return Number(n).toLocaleString();}}
       function dS(v){{return Number(v)>0?'+'+Number(v).toLocaleString():Number(v).toLocaleString();}}
       function dSt(v){{return Number(v)>0?'color:#2a6846;font-weight:700':Number(v)<0?'color:#b23030;font-weight:700':'';}}
       function openModal(idx){{
@@ -15098,7 +15098,7 @@ fn multi_compare_page(
         if(idx<0||idx>=N)return;
         var pt=POINTS[idx];
         titleEl.textContent='Scan '+(idx+1);
-        var lbl=pt.tags||(pt.branch?(pt.commit?pt.branch+' @ '+pt.commit:pt.branch):(pt.commit||'\u2014'));
+        var lbl=pt.tags||(pt.branch?(pt.commit?pt.branch+' @ '+pt.commit:pt.branch):(pt.commit||'-'));
         subEl.textContent=lbl;
         var sHtml='<div class="mc-modal-sec"><div class="mc-modal-sec-title">Metrics</div><div class="mc-modal-stats">'+
           '<div class="mc-modal-stat" data-tip="Physical lines of source code that are neither blank nor comment-only. This is the primary SLOC metric used to size the codebase."><div class="mc-modal-stat-val">'+full(pt.code)+'</div><div class="mc-modal-stat-lbl">Code Lines</div></div>'+
@@ -15164,7 +15164,7 @@ fn multi_compare_page(
   }})();
   </script>
   <script nonce="{csp_nonce}">(function(){{var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){{if(lbl)lbl.textContent='Offline';if(dot){{dot.style.background='#888';dot.style.boxShadow='none';}}if(pingEl)pingEl.textContent='';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}}
+  if(location.protocol==='file:'){{if(lbl)lbl.textContent='Offline';if(dot){{dot.style.background='#888';dot.style.boxShadow='none';}}if(pingEl)pingEl.textContent='';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}}
   if(lbl)lbl.textContent=isServer?'Server':'Local';function setDot(ms){{if(!dot)return;if(ms<100){{dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}}else if(ms<300){{dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}}else{{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}}function doPing(){{var t0=performance.now();fetch('/healthz',{{cache:'no-store'}}).then(function(){{var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}}).catch(function(){{if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}});}}doPing();setInterval(doPing,5000);}})();</script>
   <!-- Scan card detail modal -->
   <div class="mc-modal-overlay" id="mc-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-modal-title">
@@ -15238,12 +15238,12 @@ async fn trend_report_handler(
 
     // Build the watched-dirs bar HTML (outside the format! so braces don't need escaping).
     // Build the watched-dirs bar HTML. In Network Server mode show a locked notice instead
-    // of interactive controls — folder watching is managed by the host administrator.
+    // of interactive controls - folder watching is managed by the host administrator.
     let watched_dirs_html: String = if state.server_mode {
-        r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode — watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string()
+        r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode - watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string()
     } else {
         let watched_dirs_chips: String = if watched_dirs_list.is_empty() {
-            r#"<span class="watched-none">No folders watched — click Choose to add one</span>"#
+            r#"<span class="watched-none">No folders watched - click Choose to add one</span>"#
                 .to_string()
         } else {
             watched_dirs_list
@@ -15491,7 +15491,7 @@ async fn trend_report_handler(
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -15512,7 +15512,7 @@ async fn trend_report_handler(
       <div class="scan-overlay-card">
         <div class="scan-spinner"></div>
         <div class="scan-overlay-text">Scanning folder…</div>
-        <div class="scan-overlay-sub">Reading reports and building metrics — this can take a moment for large folders.</div>
+        <div class="scan-overlay-sub">Reading reports and building metrics - this can take a moment for large folders.</div>
       </div>
     </div>
     <style nonce="{nonce}">
@@ -15896,7 +15896,7 @@ async fn trend_report_handler(
       }}
 
       // SVG-level mousemove: show the value tooltip only when the pointer is over the
-      // gradient fill (inside the chart and at/below the line) — never in the empty
+      // gradient fill (inside the chart and at/below the line) - never in the empty
       // space above the line. Cursor follows the same rule.
       (function(){{
         var svgEl=wrap.querySelector('svg');
@@ -15998,17 +15998,17 @@ async fn trend_report_handler(
       if(!tbody)return;
       tbody.innerHTML=visible.map(function(d){{
         var tsHtml=esc(fmtPST(d.timestamp));
-        var tags=(d.tags&&d.tags.length)?d.tags.map(function(t){{return'<span class="tag-chip">'+esc(t)+'</span>';}}).join(''):'<span class="sx-eac76940" >&#8212;</span>';
-        var commitHtml=d.commit?'<span class="git-chip" title="'+esc(d.commit)+'">'+esc(d.commit.substring(0,7))+'</span>':'<span class="sx-eac76940" >&#8212;</span>';
-        var branchHtml=d.branch?'<span class="git-chip">'+esc(d.branch)+'</span>':'<span class="sx-eac76940" >&#8212;</span>';
-        var runIdHtml=d.run_id_short?'<span class="run-id-chip">'+esc(d.run_id_short)+'</span>':'&#8212;';
+        var tags=(d.tags&&d.tags.length)?d.tags.map(function(t){{return'<span class="tag-chip">'+esc(t)+'</span>';}}).join(''):'<span class="sx-eac76940" >-</span>';
+        var commitHtml=d.commit?'<span class="git-chip" title="'+esc(d.commit)+'">'+esc(d.commit.substring(0,7))+'</span>':'<span class="sx-eac76940" >-</span>';
+        var branchHtml=d.branch?'<span class="git-chip">'+esc(d.branch)+'</span>':'<span class="sx-eac76940" >-</span>';
+        var runIdHtml=d.run_id_short?'<span class="run-id-chip">'+esc(d.run_id_short)+'</span>':'-';
         var metricHtml='<span class="metric-num">'+fmtFull(d._metricVal)+'</span>';
         var reportCell='';
         if(d.html_url){{
           reportCell+='<div class="actions-cell"><a class="btn primary rpt-btn" href="'+esc(d.html_url)+'" target="_blank" rel="noopener">View</a>';
           if(d.has_pdf){{var pdfUrl=d.html_url.replace(/\/html$/,'/pdf');reportCell+='<a class="btn primary rpt-btn" href="'+esc(pdfUrl)+'" target="_blank" rel="noopener">PDF</a>';}}
           reportCell+='</div>';
-        }}else{{reportCell='<span class="sx-e7c11689" >&#8212;</span>';}}
+        }}else{{reportCell='<span class="sx-e7c11689" >-</span>';}}
         if(d.submodule_links&&d.submodule_links.length){{
           reportCell+='<details class="submod-details"><summary>&#8627; '+d.submodule_links.length+' submodule(s)</summary><div class="submod-link-list">';
           d.submodule_links.forEach(function(s){{reportCell+='<a href="'+esc(s.url)+'" target="_blank" rel="noopener" class="submod-view-btn">'+esc(s.name)+'</a>';}});
@@ -16026,7 +16026,7 @@ async fn trend_report_handler(
           +'</tr>';
       }}).join('');
       var pgRange=document.getElementById('sh-pg-range');
-      if(pgRange)pgRange.textContent=total?'Showing '+(start+1)+'\u2013'+end+' of '+total:'No results';
+      if(pgRange)pgRange.textContent=total?'Showing '+(start+1)+'-'+end+' of '+total:'No results';
       var pgInfo=document.getElementById('sh-pg-info');
       if(pgInfo)pgInfo.textContent='Page '+shPage+' of '+totalPages;
       var pgBtns=document.getElementById('sh-pg-btns');
@@ -16223,7 +16223,7 @@ async fn trend_report_handler(
         var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
         x+='<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
         x+='<c:date1904 val="0"/><c:lang val="en-US"/><c:chart>';
-        x+='<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="en-US" sz="1400" b="1"/><a:t>Scan History \u2014 all metrics over time</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea>';
+        x+='<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="en-US" sz="1400" b="1"/><a:t>Scan History - all metrics over time</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea>';
         x+='<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>';
         sd.forEach(function(s,i){{
           x+='<c:ser><c:idx val="'+i+'"/><c:order val="'+i+'"/>';
@@ -16437,7 +16437,7 @@ async fn trend_report_handler(
       var now=new Date();
       function p2(n){{return(n<10?'0':'')+n;}}
       var dstr=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate())+' '+p2(now.getHours())+':'+p2(now.getMinutes());
-      return{{title:metricLbl+' \u2014 '+xLbl,sub:'Project: '+proj+subTxt+'  \u00b7  '+cnt+' scan'+(cnt===1?'':'s')+'  \u00b7  Generated '+dstr,date:dstr}};
+      return{{title:metricLbl+' - '+xLbl,sub:'Project: '+proj+subTxt+'  \u00b7  '+cnt+' scan'+(cnt===1?'':'s')+'  \u00b7  Generated '+dstr,date:dstr}};
     }}
 
     function exportPNG(){{
@@ -16495,7 +16495,7 @@ async fn trend_report_handler(
       var css='<style>'
         +'*{{box-sizing:border-box;}}'
         +'html,body{{margin:0;padding:0;}}'
-        // Masthead/footer flow in document order — a position:fixed header repeats
+        // Masthead/footer flow in document order - a position:fixed header repeats
         // on every printed page in Chromium and hides the rows beneath it on pages
         // 2+. The trend table's <thead> repeats per page natively instead.
         +'body{{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#241813;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}'
@@ -16672,7 +16672,7 @@ async fn trend_report_handler(
         +'<div><h2 class="tr-modal-title">Retention Policy</h2><p class="tr-modal-sub">Scheduled automatic cleanup of old scan runs</p></div>'
         +'</div>'
         +'<div class="tr-modal-body">'
-        +'<p class="sx-e0c3d11f" >Automatically clean up old scan runs on a schedule. Both rules apply when set \u2014 a run is deleted if it exceeds the age limit <em>or</em> falls outside the count limit.</p>'
+        +'<p class="sx-e0c3d11f" >Automatically clean up old scan runs on a schedule. Both rules apply when set - a run is deleted if it exceeds the age limit <em>or</em> falls outside the count limit.</p>'
         +'<div class="sx-62b3da63" >'
         +'<input class="sx-d08cd3b7" type="checkbox" id="rp-enabled" >'
         +'<label class="sx-4c8da600" for="rp-enabled" >Enable auto-cleanup</label>'
@@ -16706,7 +16706,7 @@ async fn trend_report_handler(
         +'<option value="168">Every week</option>'
         +'</select>'
         +'</div>'
-        +'<div class="sx-6e3619f2" id="rp-last-run" >\u2014</div>'
+        +'<div class="sx-6e3619f2" id="rp-last-run" >-</div>'
         +'<div class="sx-ef999f9b" id="rp-status" ></div>'
         +'</div>'
         +'<div class="tr-modal-foot">'
@@ -16856,13 +16856,13 @@ async fn trend_report_handler(
   </script>
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{version} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{version} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
     &nbsp;·&nbsp; <a href="/report-bug" rel="noopener">Report a Bug</a> &nbsp;&middot;&nbsp; <a href="/api-docs" rel="noopener">REST API</a>
   </footer>
-  <script nonce="{nonce}">(function(){{var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{version} \u2014 Mode: '+(isServer?'Network Server':'Local');function setDot(ms){{if(!dot)return;if(ms<100){{dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}}else if(ms<300){{dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}}else{{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}}function doPing(){{var t0=performance.now();fetch('/healthz',{{cache:'no-store'}}).then(function(){{var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}}).catch(function(){{if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}});}}doPing();setInterval(doPing,5000);}})();</script>
+  <script nonce="{nonce}">(function(){{var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{version} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){{if(!dot)return;if(ms<100){{dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}}else if(ms<300){{dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}}else{{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}}function doPing(){{var t0=performance.now();fetch('/healthz',{{cache:'no-store'}}).then(function(){{var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}}).catch(function(){{if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}});}}doPing();setInterval(doPing,5000);}})();</script>
   {toast_assets}
 </body>
 </html>"##,
@@ -16989,7 +16989,7 @@ fn build_test_scope_entry(run: &AnalysisRun) -> serde_json::Value {
         0.0
     };
     let most_tested = langs.first().map_or_else(
-        || "\u{2014}".to_string(),
+        || "-".to_string(),
         |l| l.language.display_name().to_string(),
     );
     let test_files: u64 = run
@@ -17077,7 +17077,7 @@ fn build_test_scope_sub_entry(sub: &sloc_core::SubmoduleSummary) -> serde_json::
         0.0
     };
     let most_tested = langs.first().map_or_else(
-        || "\u{2014}".to_string(),
+        || "-".to_string(),
         |l| l.language.display_name().to_string(),
     );
     serde_json::json!({
@@ -17188,7 +17188,7 @@ async fn build_scope_data_json(state: &AppState, latest_run: Option<&AnalysisRun
         latest_run.map_or_else(
             || {
                 serde_json::json!({"totals":{"test_count":0,"assertions":0,"suites":0,
-                    "test_files":0,"total_files":0,"density_str":"0.0","most_tested":"\u{2014}",
+                    "test_files":0,"total_files":0,"density_str":"0.0","most_tested":"-",
                     "langs_with_tests":0,"cov_line":"0","cov_fn":"0","cov_branch":"0"},
                     "lang_tests":[],"cov":[],"cov_tiers":{"high":0,"mid":0,"low":0},
                     "has_coverage":false,"submodules":{}})
@@ -17305,7 +17305,7 @@ async fn test_metrics_handler(
                 .max_by_key(|l| l.test_count)
         })
         .map_or_else(
-            || "\u{2014}".to_string(),
+            || "-".to_string(),
             |l| l.language.display_name().to_string(),
         );
     let test_files_count: u64 = latest_run.as_ref().map_or(0, |r| {
@@ -17392,12 +17392,12 @@ async fn test_metrics_handler(
     let version = env!("CARGO_PKG_VERSION");
 
     // Build the watched-dirs bar HTML. In Network Server mode show a locked notice instead
-    // of interactive controls — folder watching is managed by the host administrator.
+    // of interactive controls - folder watching is managed by the host administrator.
     let watched_dirs_html: String = if state.server_mode {
-        r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode — watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string()
+        r#"<div class="watched-bar"><div class="watched-bar-left"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="watched-label">Watched Folders</span><div class="watched-chips"><span class="watched-none">Network Server mode - watched folder settings can only be modified by the host administrator.</span></div></div></div>"#.to_string()
     } else {
         let watched_dirs_chips: String = if watched_dirs_list.is_empty() {
-            r#"<span class="watched-none">No folders watched — click Choose to add one</span>"#
+            r#"<span class="watched-none">No folders watched - click Choose to add one</span>"#
                 .to_string()
         } else {
             watched_dirs_list
@@ -17534,7 +17534,7 @@ async fn test_metrics_handler(
     .export-btn{{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);text-decoration:none;white-space:nowrap;transition:background .12s ease;}}
     .export-btn:hover{{background:var(--line);}}
     .export-btn svg{{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;}}
-    /* Page-level export controls (Scope toolbar, right-aligned) — identical style to View Reports */
+    /* Page-level export controls (Scope toolbar, right-aligned) - identical style to View Reports */
     .export-group{{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}}
     .scope-export{{margin-left:auto;}}
     body.pdf-mode .export-group{{display:none!important;}}
@@ -17621,7 +17621,7 @@ async fn test_metrics_handler(
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -17642,7 +17642,7 @@ async fn test_metrics_handler(
       <div class="scan-overlay-card">
         <div class="scan-spinner"></div>
         <div class="scan-overlay-text">Scanning folder…</div>
-        <div class="scan-overlay-sub">Reading reports and building metrics — this can take a moment for large folders.</div>
+        <div class="scan-overlay-sub">Reading reports and building metrics - this can take a moment for large folders.</div>
       </div>
     </div>
     <style nonce="{nonce}">
@@ -17790,7 +17790,7 @@ async fn test_metrics_handler(
 
     <div class="panel">
       <h1>Test Metrics</h1>
-      <p class="muted">Lexical test definition counts across your codebase — how many test functions, test cases, and test decorators were detected per language, and how dense the test coverage is relative to production code.</p>
+      <p class="muted">Lexical test definition counts across your codebase - how many test functions, test cases, and test decorators were detected per language, and how dense the test coverage is relative to production code.</p>
 
       <div class="section-header">Language Breakdown</div>
       {cov_no_data_notice}
@@ -17880,7 +17880,7 @@ async fn test_metrics_handler(
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{version} — Mode: Server</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{version} - Mode: Server</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -18408,7 +18408,7 @@ async fn test_metrics_handler(
         tierChart = new Chart(tierCanvas, {{
           type: 'doughnut',
           data: {{
-            labels: ['High (\u226580%)', 'Moderate (50\u201379%)', 'Low (<50%)'],
+            labels: ['High (\u226580%)', 'Moderate (50-79%)', 'Low (<50%)'],
             datasets: [{{ data: [tiers.high || 0, tiers.mid || 0, tiers.low || 0], backgroundColor: ['#2A6846', '#D4A017', '#B23030'], borderWidth: 2, borderColor: isDark() ? '#1e1e1e' : '#f5efe8', hoverOffset: 14 }}]
           }},
           options: {{
@@ -18489,7 +18489,7 @@ async fn test_metrics_handler(
       if (count) count.textContent = shown + ' of ' + filtered.length + ' file' + (filtered.length !== 1 ? 's' : '') + (filtered.length > 500 ? ' (showing first 500)' : '');
       tbody.innerHTML = filtered.slice(0, 500).map(function(f) {{
         var fnCol = f.fn_pct < 0
-          ? '<td class="num sx-eb12fd52" >\u2014</td><td class="num sx-eb12fd52" >\u2014</td>'
+          ? '<td class="num sx-eb12fd52" >-</td><td class="num sx-eb12fd52" >-</td>'
           : '<td class="num">' + pctBadge(f.fn_pct) + '</td><td class="num sx-eb12fd52" >' + f.fhit + ' / ' + f.ffound + '</td>';
         return '<tr>' +
           '<td class="cov-file-path" title="' + f.rel.replace(/"/g, '&quot;') + '">' + f.rel + '</td>' +
@@ -18646,7 +18646,7 @@ async fn test_metrics_handler(
     }}
 
     // Plugin: only show the tooltip / finger cursor when the pointer is over the
-    // gradient fill (inside the plot and at/below the line) — never in the empty
+    // gradient fill (inside the plot and at/below the line) - never in the empty
     // space above the line. Outside the fill we retype the event as 'mouseout' so
     // the core interaction dismisses any active tooltip on its own.
     var tmFillGuard = {{
@@ -18799,7 +18799,7 @@ async fn test_metrics_handler(
         if (!D || !D.length) return;
         var top15 = D.slice(0, 15);
         var h = Math.max(320, top15.length * 36 + 80);
-        var canvas = makeTmOverlay('Test Definitions by Language \u2014 Full View', top15.length + ' languages', h);
+        var canvas = makeTmOverlay('Test Definitions by Language - Full View', top15.length + ' languages', h);
         if (!canvas) return;
         new Chart(canvas, {{
           type: 'bar',
@@ -18829,7 +18829,7 @@ async fn test_metrics_handler(
         if (!D || !D.length) return;
         var topD = D.slice().sort(function(a,b){{ return b.density - a.density; }}).slice(0, 15);
         var h = Math.max(320, topD.length * 36 + 80);
-        var canvas = makeTmOverlay('Test Density (per 1,000 code lines) \u2014 Full View', topD.length + ' languages', h);
+        var canvas = makeTmOverlay('Test Density (per 1,000 code lines) - Full View', topD.length + ' languages', h);
         if (!canvas) return;
         new Chart(canvas, {{
           type: 'bar',
@@ -18859,7 +18859,7 @@ async fn test_metrics_handler(
         if (!pts || !pts.length) return;
         var ctrl = getTrendControls();
         var meta = TM_Y_META[ctrl.yKey] || TM_Y_META['test_count'];
-        var title = meta.label + ' Trend \u2014 Full View';
+        var title = meta.label + ' Trend - Full View';
         var canvas = makeTmOverlay(title, pts.length + ' scan' + (pts.length !== 1 ? 's' : ''), 440);
         if (!canvas) return;
         // Reuse the exact inline-chart config so Full View matches the default view
@@ -18877,7 +18877,7 @@ async fn test_metrics_handler(
         var top15 = D.filter(function(d){{ return d.assertions > 0; }}).slice(0, 15);
         if (!top15.length) return;
         var h = Math.max(320, top15.length * 36 + 80);
-        var canvas = makeTmOverlay('Assertions by Language \u2014 Full View', top15.length + ' languages', h);
+        var canvas = makeTmOverlay('Assertions by Language - Full View', top15.length + ' languages', h);
         if (!canvas) return;
         new Chart(canvas, {{
           type: 'bar',
@@ -18908,7 +18908,7 @@ async fn test_metrics_handler(
         var top15 = D.filter(function(d){{ return d.suites > 0; }}).slice(0, 15);
         if (!top15.length) return;
         var h = Math.max(320, top15.length * 36 + 80);
-        var canvas = makeTmOverlay('Test Suites by Language \u2014 Full View', top15.length + ' languages', h);
+        var canvas = makeTmOverlay('Test Suites by Language - Full View', top15.length + ' languages', h);
         if (!canvas) return;
         new Chart(canvas, {{
           type: 'bar',
@@ -18930,7 +18930,7 @@ async fn test_metrics_handler(
       }});
     }})();
 
-    // Wire trend control selectors — re-render without re-fetching
+    // Wire trend control selectors - re-render without re-fetching
     (function() {{
       ['tm-trend-y','tm-trend-x','tm-trend-size','tm-trend-sub'].forEach(function(id) {{
         var el = document.getElementById(id);
@@ -19094,7 +19094,7 @@ async fn test_metrics_handler(
           var covFileHdr=['File','Language','Line %','Lines Hit','Lines Found','Function %','Fns Hit','Fns Found'];
           var covFileRows=covFileData.map(function(f){{
             var noFn=f.fn_pct<0;
-            return[f.rel,f.lang,Number(f.line_pct).toFixed(1),String(f.lhit),String(f.lfound),noFn?'—':Number(f.fn_pct).toFixed(1),noFn?'—':String(f.fhit),noFn?'—':String(f.ffound)];
+            return[f.rel,f.lang,Number(f.line_pct).toFixed(1),String(f.lhit),String(f.lfound),noFn?'-':Number(f.fn_pct).toFixed(1),noFn?'-':String(f.fhit),noFn?'-':String(f.ffound)];
           }});
           sheets.push({{name:'Coverage by File',tbl:'CoverageByFile',hdr:covFileHdr,rows:covFileRows,tot:null,cols:[40,14,10,10,12,12,10,10]}});
         }}
@@ -19162,7 +19162,7 @@ async fn test_metrics_handler(
       var ids=['canvas-trend','canvas-tests','canvas-density','canvas-assertions','canvas-suites','canvas-files','canvas-composition'];
       if(covShown){{ids.push('canvas-cov','canvas-cov-tiers');}}
       // Include only charts that actually rendered data. A "no data" chart has its
-      // canvas wrap hidden (offsetParent===null) with a placeholder shown instead —
+      // canvas wrap hidden (offsetParent===null) with a placeholder shown instead -
       // skip those so the image has no empty gaps (e.g. Assertions/Suites at 0).
       function chartHasData(c){{return c&&c.width>0&&c.offsetParent!==null;}}
       var canvases=ids.map(function(id){{return document.getElementById(id);}}).filter(chartHasData);
@@ -19205,7 +19205,7 @@ async fn test_metrics_handler(
       // Orange header block
       ctx.fillStyle=oxide;ctx.fillRect(0,0,TOTAL_W,HEADER_H-8);
       ctx.fillStyle='#fff';ctx.font='800 24px '+TM_FONT;ctx.textBaseline='alphabetic';ctx.textAlign='left';
-      ctx.fillText('Test Metrics — '+t.proj,22,42);
+      ctx.fillText('Test Metrics - '+t.proj,22,42);
       ctx.fillStyle='rgba(255,255,255,0.82)';ctx.font='600 13px '+TM_FONT;
       ctx.fillText('oxide-sloc v{version}  ·  Generated '+t.full,22,70);
       ctx.fillStyle=bg;ctx.fillRect(0,HEADER_H-8,TOTAL_W,TOTAL_H-(HEADER_H-8));
@@ -19331,7 +19331,7 @@ async fn test_metrics_handler(
         +'.cov-v{{font-size:18px;font-weight:900;color:#2a6846;margin-top:3px;}}'
         +'.rep-footer{{background:#43342d;color:rgba(255,255,255,0.75);padding:10px 32px;font-size:10px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}'
         +'</style>';
-      // LCOV Coverage Summary section — only rendered when the current scope has coverage.
+      // LCOV Coverage Summary section - only rendered when the current scope has coverage.
       var covDs=(typeof getDataset==='function')?getDataset():null;
       var covHtml='';
       if(covDs&&covDs.has_coverage){{
@@ -19349,8 +19349,8 @@ async fn test_metrics_handler(
             cfrows+='<tr><td>'+f.rel+'</td><td>'+f.lang+'</td>'
               +'<td class="n">'+Number(f.line_pct).toFixed(1)+'%</td>'
               +'<td class="n">'+f.lhit+' / '+f.lfound+'</td>'
-              +'<td class="n">'+(noFn?'—':Number(f.fn_pct).toFixed(1)+'%')+'</td>'
-              +'<td class="n">'+(noFn?'—':f.fhit+' / '+f.ffound)+'</td></tr>';
+              +'<td class="n">'+(noFn?'-':Number(f.fn_pct).toFixed(1)+'%')+'</td>'
+              +'<td class="n">'+(noFn?'-':f.fhit+' / '+f.ffound)+'</td></tr>';
           }});
           covHtml+='<div class="section-hdr">Coverage File Detail</div>'
             +'<table><thead><tr><th>File</th><th>Lang</th><th class="n">Line %</th><th class="n">Lines Hit / Found</th><th class="n">Fn %</th><th class="n">Fns Hit / Found</th></tr></thead><tbody>'+cfrows+'</tbody></table>';
@@ -19371,7 +19371,7 @@ async fn test_metrics_handler(
 
     (function() {{
       // Page-level export controls (Scope toolbar). Every button exports the ENTIRE
-      // Test Metrics page — test metrics + the LCOV Coverage Summary — for the scope.
+      // Test Metrics page - test metrics + the LCOV Coverage Summary - for the scope.
       var xBtn=document.getElementById('tm-export-xlsx-btn');
       var pngBtn=document.getElementById('tm-export-png-btn');
       var pdfBtn=document.getElementById('tm-export-pdf-btn');
@@ -19383,7 +19383,7 @@ async fn test_metrics_handler(
     applyScope();
   }})();
   </script>
-  <script nonce="{nonce}">(function(){{var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{version} \u2014 Mode: '+(isServer?'Network Server':'Local');function setDot(ms){{if(!dot)return;if(ms<100){{dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}}else if(ms<300){{dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}}else{{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}}function doPing(){{var t0=performance.now();fetch('/healthz',{{cache:'no-store'}}).then(function(){{var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}}).catch(function(){{if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}});}}doPing();setInterval(doPing,5000);}})();</script>
+  <script nonce="{nonce}">(function(){{var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{version} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){{if(!dot)return;if(ms<100){{dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}}else if(ms<300){{dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}}else{{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}}function doPing(){{var t0=performance.now();fetch('/healthz',{{cache:'no-store'}}).then(function(){{var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}}).catch(function(){{if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}}});}}doPing();setInterval(doPing,5000);}})();</script>
   {toast_assets}
 </body>
 </html>"#,
@@ -19500,7 +19500,7 @@ fn render_embed_widget(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OxideSLOC &mdash; {project_esc}</title>
+  <title>OxideSLOC - {project_esc}</title>
   <script src="/static/chart.js"></script>
   <style nonce="{csp_nonce}">
     *{{box-sizing:border-box;margin:0;padding:0}}
@@ -19681,7 +19681,7 @@ fn persist_run_artifacts(
         }
     }
 
-    // index.html at root — offline static export of the result-page dashboard.
+    // index.html at root - offline static export of the result-page dashboard.
     generate_offline_index(
         run,
         run_dir,
@@ -19717,13 +19717,13 @@ fn persist_run_artifacts(
 /// layout and registry schema can never drift between the two.
 ///
 /// Layout produced under `<out_root>/<project_label>_<run_id>/`:
-/// - `index.html`                          — offline dashboard
-/// - `html/report_<stem>.html`             — full HTML report
-/// - `json/result_<stem>.json`             — the serialized `AnalysisRun`
-/// - `json/scan-config_<stem>.json`        — scan configuration snapshot
-/// - `pdf/report_<stem>.pdf`               — best-effort native PDF (skipped on failure)
-/// - `excel/report_<stem>.csv` / `.xlsx`   — tabular exports
-/// - `submodules/`                         — per-submodule sub-reports (when enabled)
+/// - `index.html`                          - offline dashboard
+/// - `html/report_<stem>.html`             - full HTML report
+/// - `json/result_<stem>.json`             - the serialized `AnalysisRun`
+/// - `json/scan-config_<stem>.json`        - scan configuration snapshot
+/// - `pdf/report_<stem>.pdf`               - best-effort native PDF (skipped on failure)
+/// - `excel/report_<stem>.csv` / `.xlsx`   - tabular exports
+/// - `submodules/`                         - per-submodule sub-reports (when enabled)
 ///
 /// `<stem>` is `<project_label>_<git_commit_short>` when a commit is known, else
 /// `<project_label>`. Returns the created run-directory path.
@@ -19741,7 +19741,7 @@ pub fn bundle_run(
     // `run.tool.run_id` taken verbatim from the (possibly attacker-supplied)
     // result JSON, so validate it with the same charset rule /api/ingest
     // enforces before its identical join. The charset forbids `/` and `\`, so a
-    // traversal needs a separator that cannot appear here — `.`/`..` alone form
+    // traversal needs a separator that cannot appear here - `.`/`..` alone form
     // a single literal `{label}_..` component and cannot escape out_root.
     let run_id_safe = !run_id.is_empty()
         && run_id.len() <= 128
@@ -20070,7 +20070,7 @@ fn generate_offline_index(
             run.summary_totals.coverage_lines_found,
         ),
         // The offline mirror is a static file:// page with no server behind it, so the
-        // server-backed merge panel is omitted — the run's auto-merged identities still show.
+        // server-backed merge panel is omitted - the run's auto-merged identities still show.
         ownership_html: String::new(),
     };
 
@@ -20133,7 +20133,7 @@ fn find_scan_config_in_dir_flat(dir: &Path) -> Option<PathBuf> {
 
 // ── Config export / import ────────────────────────────────────────────────────
 
-/// POST /export/pdf — JSON body `{ "html": "...", "filename": "report.pdf" }`
+/// POST /export/pdf - JSON body `{ "html": "...", "filename": "report.pdf" }`
 /// Renders the HTML to PDF via headless Chrome and returns the PDF bytes.
 #[derive(Deserialize)]
 struct ExportPdfRequest {
@@ -20167,14 +20167,14 @@ fn neutralize_untrusted_pdf_html(html: &str) -> String {
             i += ch.len_utf8();
         }
     }
-    // Remove framing/embedding elements entirely — reports never use them, and
+    // Remove framing/embedding elements entirely - reports never use them, and
     // they are the primary internal-SSRF / local-file inclusion vector.
     strip_html_elements(&out, &["iframe", "frame", "object", "embed", "base"])
 }
 
 /// Remove every occurrence of the named HTML elements (opening tag through the
 /// matching closing tag, plus self-closing/void forms). Case-insensitive,
-/// allocation-light, and intentionally conservative — it only targets a fixed
+/// allocation-light, and intentionally conservative - it only targets a fixed
 /// allowlist of elements that legitimate reports never contain.
 fn strip_html_elements(html: &str, tags: &[&str]) -> String {
     let mut result = html.to_string();
@@ -20415,7 +20415,7 @@ fn resolve_git_clones_dir(output_root: &Path) -> PathBuf {
 pub(crate) fn git_clone_dest(repo_url: &str, clones_dir: &Path) -> PathBuf {
     // The sanitized prefix alone is lossy: distinct URLs collapse separators to
     // `_` and truncate, so `a/b_c` and `a_b/c` (and any two URLs sharing an
-    // 80-char sanitized prefix) would map to one cache directory — and the
+    // 80-char sanitized prefix) would map to one cache directory - and the
     // fetch path would then serve a victim repo's results from an
     // attacker-chosen clone. Append a fingerprint of the FULL URL so the mapping
     // is injective; keep the whole name within the original 80-char cap.
@@ -20440,7 +20440,7 @@ pub(crate) fn git_clone_dest(repo_url: &str, clones_dir: &Path) -> PathBuf {
 }
 
 /// Run a scan on `scan_path`, persist HTML + JSON artifacts, and return the run ID.
-/// Runs synchronously — call from `tokio::task::spawn_blocking`.
+/// Runs synchronously - call from `tokio::task::spawn_blocking`.
 pub(crate) fn scan_path_to_artifacts(
     scan_path: &Path,
     base_config: &AppConfig,
@@ -20497,7 +20497,7 @@ async fn restart_poll_schedules(state: &AppState) {
 /// Warn at startup when GitLab webhook schedules exist but native TLS is not
 /// enabled. GitLab authenticates webhooks with a plaintext `X-Gitlab-Token`
 /// header (no HMAC over the body), so the token is exposed in cleartext unless
-/// the transport is encrypted. This is only an advisory — TLS may be terminated
+/// the transport is encrypted. This is only an advisory - TLS may be terminated
 /// by an upstream reverse proxy, in which case the warning can be ignored.
 async fn warn_insecure_gitlab_webhooks(state: &AppState) {
     if state.tls_enabled {
@@ -20542,7 +20542,7 @@ pub fn build_sub_run(
         .cloned()
         .collect();
     let mut config = parent.effective_configuration.clone();
-    config.reporting.report_title = format!("{} — {}", config.reporting.report_title, sub.name);
+    config.reporting.report_title = format!("{} - {}", config.reporting.report_title, sub.name);
 
     // Aggregate semantic metrics that SubmoduleSummary doesn't store.
     let mut functions = 0u64;
@@ -20755,7 +20755,7 @@ fn sanitize_path_str(s: &str) -> String {
 }
 
 fn workspace_root() -> PathBuf {
-    // OXIDE_SLOC_ROOT env var takes priority — useful in Docker, systemd, CI.
+    // OXIDE_SLOC_ROOT env var takes priority - useful in Docker, systemd, CI.
     if let Ok(root) = std::env::var("OXIDE_SLOC_ROOT") {
         let p = PathBuf::from(root);
         if p.is_dir() {
@@ -20763,7 +20763,7 @@ fn workspace_root() -> PathBuf {
         }
     }
 
-    // Current working directory — works for `cargo run` from the project root
+    // Current working directory - works for `cargo run` from the project root
     // and for scripts/run.sh which cds there first.
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
@@ -20835,7 +20835,7 @@ fn resolve_input_path(raw: &str) -> PathBuf {
 
 /// Recursively sum the byte size of every regular file under `path`. Best-effort:
 /// unreadable entries count as zero. Symlinks are NOT followed, so a symlink loop
-/// cannot hang the walk and a link into a large tree cannot inflate the total — this
+/// cannot hang the walk and a link into a large tree cannot inflate the total - this
 /// matters because the walk runs over client-uploaded/scanned trees. Iterative to
 /// avoid stack blow-up on deeply nested inputs.
 fn dir_size_bytes(path: &Path) -> u64 {
@@ -20949,14 +20949,14 @@ fn render_multi_repo_warning(root: &Path, layout: &sloc_core::RepositoryLayout, 
     if layout.root_is_repo {
         write!(
             out,
-            r"<strong>Nested repositories detected</strong><p>This repository contains {total} nested git {} that are not registered submodules. Their files will be counted as part of this project. Submodules are fine — but if these are unrelated repositories, scan one repository at a time. Pick a repository to scan on its own:</p>",
+            r"<strong>Nested repositories detected</strong><p>This repository contains {total} nested git {} that are not registered submodules. Their files will be counted as part of this project. Submodules are fine - but if these are unrelated repositories, scan one repository at a time. Pick a repository to scan on its own:</p>",
             if total == 1 { "repository" } else { "repositories" }
         )
         .ok();
     } else {
         write!(
             out,
-            r"<strong>Multiple repositories detected</strong><p>This folder contains {total} independent git repositories. oxide-sloc analyzes one repository at a time — git metrics and totals are only meaningful when the root is a single repository (submodules are fine). Pick one repository as the scan root:</p>"
+            r"<strong>Multiple repositories detected</strong><p>This folder contains {total} independent git repositories. oxide-sloc analyzes one repository at a time - git metrics and totals are only meaningful when the root is a single repository (submodules are fine). Pick one repository as the scan root:</p>"
         )
         .ok();
     }
@@ -20984,7 +20984,7 @@ fn render_multi_repo_warning(root: &Path, layout: &sloc_core::RepositoryLayout, 
     }
     out.push_str(r"</div>");
 
-    out.push_str(r#"<label class="multi-repo-ack-label"><input type="checkbox" class="multi-repo-ack" /> I understand — scan this folder anyway</label>"#);
+    out.push_str(r#"<label class="multi-repo-ack-label"><input type="checkbox" class="multi-repo-ack" /> I understand - scan this folder anyway</label>"#);
     out.push_str(r"</div>");
 }
 
@@ -21091,15 +21091,15 @@ fn build_preview_html(
     out.push_str(r#"<div class="explorer-toolbar compact">"#);
     out.push_str(r#"<div class="explorer-title-group">"#);
     out.push_str(r#"<div class="explorer-title">Project scope preview</div>"#);
-    out.push_str(r#"<div class="explorer-subtitle wide">Pre-scan explorer view for the current built-in analyzers and default skip rules. Untick a folder or file to exclude it from the scan &mdash; your choices fill the Exclude globs field above.</div>"#);
+    out.push_str(r#"<div class="explorer-subtitle wide">Pre-scan explorer view for the current built-in analyzers and default skip rules. Untick a folder or file to exclude it from the scan - your choices fill the Exclude globs field above.</div>"#);
     out.push_str(r"</div></div>");
 
     out.push_str(r#"<div class="scope-stats">"#);
     write!(out, r#"<button type="button" class="scope-stat-button" data-filter="dir" data-tooltip="Total directories in the project scope. Click to filter the explorer to directories only."><span class="scope-stat-label">Directories</span><span class="scope-stat-value">{}</span></button>"#, stats.directories).ok();
     write!(out, r#"<button type="button" class="scope-stat-button" data-filter="file" data-tooltip="Total files found in the project scope. Click to show only files in the explorer."><span class="scope-stat-label">Files</span><span class="scope-stat-value">{}</span></button>"#, stats.files).ok();
-    write!(out, r#"<button type="button" class="scope-stat-button supported" data-filter="supported" data-tooltip="Files with a supported language analyzer — counted in SLOC totals. Click to filter to supported files."><span class="scope-stat-label">Supported files</span><span class="scope-stat-value">{}</span></button>"#, stats.supported).ok();
+    write!(out, r#"<button type="button" class="scope-stat-button supported" data-filter="supported" data-tooltip="Files with a supported language analyzer - counted in SLOC totals. Click to filter to supported files."><span class="scope-stat-label">Supported files</span><span class="scope-stat-value">{}</span></button>"#, stats.supported).ok();
     write!(out, r#"<button type="button" class="scope-stat-button skipped" data-filter="skipped" data-tooltip="Files excluded by a policy rule such as vendor, generated, or minified detection. Click to see skipped files."><span class="scope-stat-label">Skipped by policy</span><span class="scope-stat-value">{}</span></button>"#, stats.skipped).ok();
-    write!(out, r#"<button type="button" class="scope-stat-button unsupported" data-filter="unsupported" data-tooltip="Files outside the supported language set — listed but not counted. Click to filter to unsupported files."><span class="scope-stat-label">Unsupported files</span><span class="scope-stat-value">{}</span></button>"#, stats.unsupported).ok();
+    write!(out, r#"<button type="button" class="scope-stat-button unsupported" data-filter="unsupported" data-tooltip="Files outside the supported language set - listed but not counted. Click to filter to unsupported files."><span class="scope-stat-label">Unsupported files</span><span class="scope-stat-value">{}</span></button>"#, stats.unsupported).ok();
     out.push_str(r#"<button type="button" class="scope-stat-button reset" data-filter="reset-view" data-tooltip="Clear all filters and return to the full project view."><span class="scope-stat-label">Reset view</span><span class="scope-stat-value">All</span></button>"#);
     out.push_str(r"</div>");
 
@@ -21136,7 +21136,7 @@ fn build_preview_html(
         // Per-row include/exclude checkbox. Ticked = in scope (default). Unticking a
         // row writes an exclude glob into the step-1 "Exclude globs" field (folders use
         // "<path>/**", files use the literal path). The root row (row_id 0) carries no
-        // checkbox — it always represents the whole selected project.
+        // checkbox - it always represents the whole selected project.
         let check_html = if row.row_id == 0 {
             String::new()
         } else {
@@ -21153,7 +21153,7 @@ fn build_preview_html(
     }
     if budget.shown >= budget.max_entries {
         let note = format!(
-            "Preview limited to the first {} entries — deeper items are omitted here \
+            "Preview limited to the first {} entries - deeper items are omitted here \
              but are still scanned. Narrow the include/exclude filters to inspect a \
              specific area.",
             budget.max_entries
@@ -21551,7 +21551,7 @@ fn language_icon_file(language: &str) -> Option<&'static str> {
 }
 
 // Inline SVG badges for languages that have no PNG icon in images/icons/.
-// Using inline SVG keeps the web UI fully self-contained — no extra files
+// Using inline SVG keeps the web UI fully self-contained - no extra files
 // needed on disk, no 404s on air-gapped deployments.
 // r##"..."## delimiter used because the SVG content contains "#" (hex colours).
 fn language_inline_svg(language: &str) -> Option<&'static str> {
@@ -22290,7 +22290,7 @@ struct SubmoduleRow {
        gutter doesn't pull the centered card slightly left of true center. */
     body.modal-open { overflow: hidden; }
     .loading-card { position:relative; overflow:hidden; width: min(840px, calc(100vw - 40px)); border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 24px 56px rgba(0,0,0,0.26); padding: 42px 48px; }
-    /* Pulsating gradient sheen behind the modal content — replaces the old "Analysis running" pill */
+    /* Pulsating gradient sheen behind the modal content - replaces the old "Analysis running" pill */
     .loading-card::before { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:inherit; opacity:0; background: radial-gradient(130% 95% at 18% 0%, rgba(211,122,76,0.22), transparent 58%), radial-gradient(120% 90% at 100% 100%, rgba(37,99,235,0.16), transparent 55%), radial-gradient(140% 120% at 50% 120%, rgba(184,93,51,0.14), transparent 60%); transition: opacity .4s ease; }
     .loading-card.lc-pulsing::before { animation: lcCardPulse 3.6s ease-in-out infinite; }
     .loading-card > * { position:relative; z-index:1; }
@@ -22307,7 +22307,7 @@ struct SubmoduleRow {
     .lc-metric-label { font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
     .lc-metric-value { font-size:1rem;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
     /* The Phase value holds long labels ("Attributing authorship", "Summarizing submodules") in a
-       narrow card — let it wrap and shrink so the whole message stays readable instead of clipping. */
+       narrow card - let it wrap and shrink so the whole message stays readable instead of clipping. */
     #lc-phase { font-size:.8rem;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word; }
     .lc-stage-desc { font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 14px;margin-bottom:18px;line-height:1.5;transition:opacity .3s; }
     .lc-steps { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 0;margin-bottom:18px; }
@@ -22471,9 +22471,9 @@ struct SubmoduleRow {
           </div>
           <div class="server-status-tip">
             {% if server_mode %}
-            OxideSLOC is running in server mode — accessible on your LAN.
+            OxideSLOC is running in server mode - accessible on your LAN.
             {% else %}
-            OxideSLOC is running locally — only accessible from this machine.
+            OxideSLOC is running locally - only accessible from this machine.
             {% endif %}
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
@@ -22492,7 +22492,7 @@ struct SubmoduleRow {
   <div class="loading" id="loading">
     <div class="loading-card" id="loading-card">
       <h2 class="lc-title" id="lc-title">Analyzing your project…</h2>
-      <p class="lc-sub">Scanning files, detecting languages, and counting lines — stay for a live view of the results.</p>
+      <p class="lc-sub">Scanning files, detecting languages, and counting lines - stay for a live view of the results.</p>
       <div class="lc-path" id="lc-path"><svg class="sx-9e6dfe63" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" ><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span id="lc-path-text"></span></div>
       <div class="lc-steps" id="lc-steps">
         <div class="lc-step active" id="lc-step-1"><span class="lc-step-num">1</span>Discover</div>
@@ -22510,7 +22510,7 @@ struct SubmoduleRow {
         <div class="lc-metric"><div class="lc-metric-label">Elapsed</div><div class="lc-metric-value" id="lc-elapsed">0s</div></div>
         <div class="lc-metric"><div class="lc-metric-label">Phase</div><div class="lc-metric-value" id="lc-phase">Starting</div></div>
         <div class="lc-metric hidden" id="lc-files-card"><div class="lc-metric-label">Files</div><div class="lc-metric-value" id="lc-files">0</div></div>
-        <div class="lc-metric hidden" id="lc-speed-card"><div class="lc-metric-label">Files/sec</div><div class="lc-metric-value" id="lc-speed">—</div></div>
+        <div class="lc-metric hidden" id="lc-speed-card"><div class="lc-metric-label">Files/sec</div><div class="lc-metric-value" id="lc-speed">-</div></div>
       </div>
       <div class="lc-overall" id="lc-overall">
         <div class="lc-overall-head">
@@ -22520,8 +22520,8 @@ struct SubmoduleRow {
         <div class="lc-overall-track"><div class="lc-overall-fill" id="lc-overall-fill"></div></div>
       </div>
       <div class="progress-bar" id="lc-progress-bar"><span></span></div>
-      <div class="lc-warn hidden" id="lc-warn">This is taking longer than usual. Large repositories — especially with submodules and per-author attribution on — can take several minutes. The analysis is still running.</div>
-      <div class="lc-warn hidden" id="lc-attrib-note">Attributing authorship: running <code>git blame</code> on every source file across the repo and all submodules. This is the slowest stage and scales with file count — the counter above shows live progress. To skip it on future scans, set Code ownership to "Off" in the scan options.</div>
+      <div class="lc-warn hidden" id="lc-warn">This is taking longer than usual. Large repositories - especially with submodules and per-author attribution on - can take several minutes. The analysis is still running.</div>
+      <div class="lc-warn hidden" id="lc-attrib-note">Attributing authorship: running <code>git blame</code> on every source file across the repo and all submodules. This is the slowest stage and scales with file count - the counter above shows live progress. To skip it on future scans, set Code ownership to "Off" in the scan options.</div>
       <div class="lc-err hidden" id="lc-err"><strong>Analysis failed</strong><p id="lc-err-msg">An unexpected error occurred. Check that the path exists and is readable.</p></div>
       <div class="lc-cancelled hidden" id="lc-cancelled"><strong>Scan cancelled</strong></div>
       <div class="lc-actions hidden" id="lc-actions">
@@ -22615,9 +22615,9 @@ struct SubmoduleRow {
             </div>
           </div>
           <div class="ws-divider"></div>
-          <div class="ws-stat ws-stat-clamp" data-wb-tip="Directory path of the project currently selected or most recently analyzed."><span class="ws-label">Active project</span><span class="ws-value" id="live-report-title">—</span></div>
+          <div class="ws-stat ws-stat-clamp" data-wb-tip="Directory path of the project currently selected or most recently analyzed."><span class="ws-label">Active project</span><span class="ws-value" id="live-report-title">-</span></div>
           <div class="ws-divider"></div>
-          <div class="ws-stat ws-stat-output" data-wb-tip="Folder where scan artifacts — JSON, HTML, and PDF reports — are written after each completed scan.">
+          <div class="ws-stat ws-stat-output" data-wb-tip="Folder where scan artifacts - JSON, HTML, and PDF reports - are written after each completed scan.">
             <span class="ws-label">Output</span>
             <span class="ws-value">
               <button type="button" class="ws-path-link open-folder-button" id="ws-output-link" data-folder="" title="Click to open in file explorer">
@@ -22632,15 +22632,15 @@ struct SubmoduleRow {
         <div class="ws-history-inner">
           <div class="ws-mini-box ws-mini-box-sm" data-wb-tip="Total completed scan runs recorded for this project since the server started.">
             <div class="ws-mini-label">Scans</div>
-            <div class="ws-mini-value" id="ws-scan-count">—</div>
+            <div class="ws-mini-value" id="ws-scan-count">-</div>
           </div>
           <div class="ws-mini-box ws-mini-box-lg" data-wb-tip="Timestamp of the most recently completed scan for this project.">
             <div class="ws-mini-label">Last Scan</div>
-            <div class="ws-mini-value" id="ws-last-scan">—</div>
+            <div class="ws-mini-value" id="ws-last-scan">-</div>
           </div>
           <div class="ws-mini-box ws-mini-box-br" data-wb-tip="Git branch name recorded during the most recent scan of this project.">
             <div class="ws-mini-label">Branch</div>
-            <div class="ws-mini-value" id="ws-branch">—</div>
+            <div class="ws-mini-value" id="ws-branch">-</div>
           </div>
         </div>
       </div>
@@ -22667,9 +22667,9 @@ struct SubmoduleRow {
         </div>
 
         <div class="step-nav-summary sx-6aa34d74" id="sidebar-summary" >
-          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Path</span><span class="step-nav-sum-val" id="sum-path">—</span></div>
-          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Preset</span><span class="step-nav-sum-val" id="sum-preset">—</span></div>
-          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Output</span><span class="step-nav-sum-val" id="sum-output">—</span></div>
+          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Path</span><span class="step-nav-sum-val" id="sum-path">-</span></div>
+          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Preset</span><span class="step-nav-sum-val" id="sum-preset">-</span></div>
+          <div class="step-nav-sum-row"><span class="step-nav-sum-key">Output</span><span class="step-nav-sum-val" id="sum-output">-</span></div>
         </div>
 
         <div class="quick-scan-divider"></div>
@@ -22679,7 +22679,7 @@ struct SubmoduleRow {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
             Quick Scan
           </button>
-          <div class="quick-scan-hint">Scan immediately with default settings — skips steps 2-4.</div>
+          <div class="quick-scan-hint">Scan immediately with default settings - skips steps 2-4.</div>
         </div>
 
         <div class="sidebar-kbd-hint"><span class="sidebar-kbd-key">←</span><span>Back</span><span class="sx-2eebea0e" >·</span><span class="sidebar-kbd-key">→</span><span>Next</span></div>
@@ -22717,7 +22717,7 @@ struct SubmoduleRow {
                 <div class="profiles-panel-label" id="profiles-load-label">Load a profile</div>
                 <div class="profiles-panel-row">
                   <select id="profile-select" class="profile-select" aria-label="Saved scan profiles" aria-labelledby="profiles-load-label">
-                    <option value="">&mdash; No saved profiles &mdash;</option>
+                    <option value="">- No saved profiles -</option>
                   </select>
                   <button type="button" class="mini-button" id="profile-load-btn" title="Load the selected profile into the form">Load</button>
                   <button type="button" class="mini-button profiles-danger" id="profile-delete-btn" title="Delete the selected profile">Delete</button>
@@ -22760,37 +22760,37 @@ struct SubmoduleRow {
                     <div class="scope-legend-row">
                       <span class="scope-legend-label">Scope legend:</span>
                       <span class="scope-legend-badges">
-                        <span class="badge badge-scan" data-tooltip="Files with a supported language analyzer — counted in SLOC totals.">supported</span>
+                        <span class="badge badge-scan" data-tooltip="Files with a supported language analyzer - counted in SLOC totals.">supported</span>
                         <span class="badge badge-skip" data-tooltip="Files excluded by a policy rule such as vendor, generated, or minified detection.">skipped by policy</span>
-                        <span class="badge badge-unsupported" data-tooltip="Files outside the supported language set — listed but not counted.">unsupported</span>
+                        <span class="badge badge-unsupported" data-tooltip="Files outside the supported language set - listed but not counted.">unsupported</span>
                       </span>
                     </div>
                   </div>
                   {% if git_repo.is_empty() %}
                   {% if server_mode %}
                   <div id="upload-limit-tip" class="hint sx-df83faee" >
-                    ℹ️ Files are compressed and streamed — no fixed size limit.
+                    ℹ️ Files are compressed and streamed - no fixed size limit.
                   </div>
                   {% endif %}
                   <div class="path-info-row" id="path-info-row">
                     <div class="path-info-cell">
                       <button type="button" class="info-icon-btn" id="project-size-btn" title="Total disk size of the selected project directory">
                         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                        <span id="project-size-text">Project size: —</span>
+                        <span id="project-size-text">Project size: -</span>
                       </button>
                     </div>
                     <div class="path-info-cell pi-branch hidden" id="git-branch-box" title="Currently checked-out git branch">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
                       <span class="pi-branch-label">Git Branch:</span>
-                      <span class="pi-branch-name" id="git-branch-name">—</span>
+                      <span class="pi-branch-name" id="git-branch-name">-</span>
                     </div>
                     <div class="commit-counts hidden" id="commit-counts" title="Git commit history depth (HEAD)">
                       <div class="cc-item">
-                        <span class="cc-val" id="cc-super">—</span>
+                        <span class="cc-val" id="cc-super">-</span>
                         <span class="cc-label">super-repo commits</span>
                       </div>
                       <div class="cc-item" id="cc-combined-item">
-                        <span class="cc-val" id="cc-combined">—</span>
+                        <span class="cc-val" id="cc-combined">-</span>
                         <span class="cc-label">with submodules</span>
                       </div>
                     </div>
@@ -22824,7 +22824,7 @@ struct SubmoduleRow {
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
                     <div class="field-help-title sx-c500155b" >What this does</div>
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Group each git submodule&#39;s files into its own section in the report so you can see per-submodule SLOC totals alongside overall figures.<br /><strong>Good default when:</strong> your repository contains nested sub-projects managed as git submodules.<br /><strong>Turn it off when:</strong> the repository has no submodules, or you only need aggregate totals across the whole tree.<br /><strong>Heads up:</strong> submodule working trees are scanned in full, so a repo with many large submodules (e.g. vendored dependencies) can hold tens of thousands of files. That makes the scan — and the per-author attribution pass in particular — take noticeably longer. The scan screen shows live progress for each stage.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Group each git submodule&#39;s files into its own section in the report so you can see per-submodule SLOC totals alongside overall figures.<br /><strong>Good default when:</strong> your repository contains nested sub-projects managed as git submodules.<br /><strong>Turn it off when:</strong> the repository has no submodules, or you only need aggregate totals across the whole tree.<br /><strong>Heads up:</strong> submodule working trees are scanned in full, so a repo with many large submodules (e.g. vendored dependencies) can hold tens of thousands of files. That makes the scan - and the per-author attribution pass in particular - take noticeably longer. The scan screen shows live progress for each stage.</div>
                     <div class="code-sample sx-726e8b31" >[submodule "libs/core"]
     path = libs/core
     url  = https://github.com/org/core.git
@@ -22840,8 +22840,8 @@ struct SubmoduleRow {
                 <div class="field-grid">
                   <div class="field">
                     <div class="glob-label-row">
-                      <label class="sx-e34c4670" for="include_globs" >Include globs <span class="lbl-opt">— optional</span></label>
-                      <div id="include-scope-badge" class="include-scope-badge scope-all sx-bacc46ba" aria-live="polite" ><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> All files eligible &mdash; no include filter active</div>
+                      <label class="sx-e34c4670" for="include_globs" >Include globs <span class="lbl-opt">- optional</span></label>
+                      <div id="include-scope-badge" class="include-scope-badge scope-all sx-bacc46ba" aria-live="polite" ><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> All files eligible - no include filter active</div>
                     </div>
                     <textarea id="include_globs" name="include_globs" class="glob-textarea" placeholder="Leave blank to scan everything&#10;&#10;Or narrow scope with patterns:&#10;src/**/*.py&#10;lib/**/*.js&#10;scripts/*.sh"></textarea>
                     <div class="hint"><strong>Leave blank to scan everything</strong> under the project path. Only add patterns here when you want to limit the scan to specific folders or file types. Patterns are line- or comma-separated and relative to the project path.</div>
@@ -22870,7 +22870,7 @@ struct SubmoduleRow {
                   </div>
                   <div class="glob-guidance-card">
                     <strong>Common include examples</strong>
-                    <p><strong>Empty (default)</strong> — scans everything. <code>src/**/*.rs</code> only Rust sources, <code>scripts/*</code> top-level scripts only, <code>tests/**</code> everything under tests.</p>
+                    <p><strong>Empty (default)</strong> - scans everything. <code>src/**/*.rs</code> only Rust sources, <code>scripts/*</code> top-level scripts only, <code>tests/**</code> everything under tests.</p>
                   </div>
                   <div class="glob-guidance-card">
                     <strong>Common exclude examples</strong>
@@ -22896,23 +22896,23 @@ struct SubmoduleRow {
                   <div class="explainer-card prominent sx-38965f9b" >
                     <div class="field-help-title sx-c500155b" >What this does</div>
                     <div class="advanced-rule-description"><strong>Purpose:</strong> Overlay line, function, and branch coverage on each file in the HTML report and populate the Test Metrics dashboard.<br /><strong>Good default when:</strong> your test suite emits a coverage report in one of the supported formats.<br /><strong>Leave blank when:</strong> you only need SLOC totals without coverage data.</div>
-                    <div class="code-sample sx-161ac0cc" ># C / C++ — gcov + lcov (LCOV)
+                    <div class="code-sample sx-161ac0cc" ># C / C++ - gcov + lcov (LCOV)
 lcov --capture --directory . --output-file coverage/lcov.info
 
-# C / C++ — llvm-cov (LCOV)
+# C / C++ - llvm-cov (LCOV)
 llvm-profdata merge -sparse default.profraw -o default.profdata
 llvm-cov export -format=lcov -instr-profile=default.profdata ./mybinary > coverage/lcov.info
 
-# C# — coverlet (Cobertura XML)
+# C# - coverlet (Cobertura XML)
 dotnet test --collect:"XPlat Code Coverage"
 
-# Python — pytest-cov (Cobertura XML)
+# Python - pytest-cov (Cobertura XML)
 pytest --cov --cov-report=xml
 
-# Python — coverage.py native JSON
+# Python - coverage.py native JSON
 coverage run -m pytest && coverage json   # writes coverage.json
 
-# Java / Kotlin — Gradle + JaCoCo (JaCoCo XML)
+# Java / Kotlin - Gradle + JaCoCo (JaCoCo XML)
 ./gradlew jacocoTestReport</div>
                   </div>
                 </div>
@@ -22924,7 +22924,7 @@ coverage run -m pytest && coverage json   # writes coverage.json
                   <div id="preview-gate-status" class="preview-gate-status sx-d0466aa3" aria-live="polite" >
                     <span class="preview-gate-spinner" aria-hidden="true"></span>
                     <span class="preview-gate-text">Scanning project scope&hellip;</span>
-                    <button type="button" class="preview-gate-info" id="preview-gate-info" title="What is this? Jump up to the live scope preview" aria-label="Show what is being scanned — jump to the scope preview">
+                    <button type="button" class="preview-gate-info" id="preview-gate-info" title="What is this? Jump up to the live scope preview" aria-label="Show what is being scanned - jump to the scope preview">
                       <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                     </button>
                   </div>
@@ -23069,7 +23069,7 @@ coverage run -m pytest && coverage json   # writes coverage.json
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Controls how a statement that spans several physical lines is counted. Applies to every language.<br /><strong>Each physical line</strong> — the IEEE 1045-1992 default; every line with content is counted separately.<br /><strong>Collapse to logical</strong> — a statement split across multiple lines counts as one logical code line: backslash-continued sequences (C macros, shell, Makefile) <em>and</em> wrapped expressions or multi-line signatures in any language.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Controls how a statement that spans several physical lines is counted. Applies to every language.<br /><strong>Each physical line</strong> - the IEEE 1045-1992 default; every line with content is counted separately.<br /><strong>Collapse to logical</strong> - a statement split across multiple lines counts as one logical code line: backslash-continued sequences (C macros, shell, Makefile) <em>and</em> wrapped expressions or multi-line signatures in any language.</div>
                     <div class="code-sample sx-161ac0cc" >result =
     a +
     b;
@@ -23087,7 +23087,7 @@ coverage run -m pytest && coverage json   # writes coverage.json
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Decides how blank lines that fall inside a block comment (<code class="sx-c42f23b8" >/* … */</code> and each language's equivalent) are classified.<br /><strong>Count as comment</strong> — IEEE-aligned; blank lines are part of the comment body.<br /><strong>Count as blank</strong> — legacy behaviour; blank lines inside block comments are treated as ordinary blank lines.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Decides how blank lines that fall inside a block comment (<code class="sx-c42f23b8" >/* … */</code> and each language's equivalent) are classified.<br /><strong>Count as comment</strong> - IEEE-aligned; blank lines are part of the comment body.<br /><strong>Count as blank</strong> - legacy behaviour; blank lines inside block comments are treated as ordinary blank lines.</div>
                     <div class="code-sample sx-161ac0cc" >/*
  * Summary line
  *              ← blank inside block comment
@@ -23107,7 +23107,7 @@ coverage run -m pytest && coverage json   # writes coverage.json
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> IEEE 1045-1992 §4.2 — controls whether preprocessor directives contribute to code SLOC. Applies to C, C++, and Objective-C.<br /><strong>Include</strong> — <code class="sx-c42f23b8" >#include</code> / <code class="sx-c42f23b8" >#define</code> lines count toward code SLOC (default).<br /><strong>Exclude</strong> — directives are tracked separately in raw counts but not added to effective code SLOC; useful when comparing with tools that strip the preprocessor layer.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> IEEE 1045-1992 §4.2 - controls whether preprocessor directives contribute to code SLOC. Applies to C, C++, and Objective-C.<br /><strong>Include</strong> - <code class="sx-c42f23b8" >#include</code> / <code class="sx-c42f23b8" >#define</code> lines count toward code SLOC (default).<br /><strong>Exclude</strong> - directives are tracked separately in raw counts but not added to effective code SLOC; useful when comparing with tools that strip the preprocessor layer.</div>
                     <div class="code-sample sx-161ac0cc" >#include &lt;stdio.h&gt;   ← compiler directive
 #define BUF 256     ← compiler directive
 int main() { … }   ← code
@@ -23125,11 +23125,11 @@ int main() { … }   ← code
                     <h4 class="sx-0ace2b19" >Enable style analysis</h4>
                     <select name="style_analysis_enabled" id="style_analysis_enabled">
                       <option value="enabled" selected>Enabled (default)</option>
-                      <option value="disabled">Disabled — skip style scoring</option>
+                      <option value="disabled">Disabled - skip style scoring</option>
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Controls whether lexical style-guide heuristics run at all.<br /><strong>Enable</strong> — every supported file is scored against its language's style guides and the results appear in the report (default).<br /><strong>Disable</strong> — style scoring is skipped entirely; useful for very large repos where you only need SLOC counts.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Controls whether lexical style-guide heuristics run at all.<br /><strong>Enable</strong> - every supported file is scored against its language's style guides and the results appear in the report (default).<br /><strong>Disable</strong> - style scoring is skipped entirely; useful for very large repos where you only need SLOC counts.</div>
                     <div class="code-sample sx-161ac0cc" ># style_analysis_enabled = true   (default)
 # style_analysis_enabled = false  (skip, faster scan)
 # Disabling removes the Code Style section from the report.</div>
@@ -23146,7 +23146,7 @@ int main() { … }   ← code
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Sets the column width used to compute the <em>N-col Compliant</em> summary chip in the Code Style Analysis section of the report.<br /><strong>A file is compliant</strong> when ≤&thinsp;5&thinsp;% of its lines exceed this limit.<br /><strong>Does not affect SLOC counts</strong> — only the style-adherence reporting. The style guide scores themselves are always computed across all three thresholds (80 / 100 / 120) regardless of this setting.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Sets the column width used to compute the <em>N-col Compliant</em> summary chip in the Code Style Analysis section of the report.<br /><strong>A file is compliant</strong> when ≤&thinsp;5&thinsp;% of its lines exceed this limit.<br /><strong>Does not affect SLOC counts</strong> - only the style-adherence reporting. The style guide scores themselves are always computed across all three thresholds (80 / 100 / 120) regardless of this setting.</div>
                     <div class="code-sample sx-161ac0cc" ># style_col_threshold = 80  (PEP 8, Google, gofmt)
 # style_col_threshold = 100 (Uber Go, Google Java)
 # style_col_threshold = 120 (Uber Go max, Kotlin)
@@ -23159,15 +23159,15 @@ int main() { … }   ← code
                     <div class="field-help-title">Score alert threshold</div>
                     <h4 class="sx-0ace2b19" >Low-score file alert</h4>
                     <select name="style_score_threshold" id="style_score_threshold">
-                      <option value="0" selected>Off — no threshold (default)</option>
-                      <option value="40">40% — flag poorly styled files</option>
-                      <option value="50">50% — flag below-average files</option>
-                      <option value="60">60% — flag below-good files</option>
-                      <option value="70">70% — flag below-strong files</option>
+                      <option value="0" selected>Off - no threshold (default)</option>
+                      <option value="40">40% - flag poorly styled files</option>
+                      <option value="50">50% - flag below-average files</option>
+                      <option value="60">60% - flag below-good files</option>
+                      <option value="70">70% - flag below-strong files</option>
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Files whose dominant-guide adherence score falls below this percentage are highlighted with a red left-border in the per-file style table — making it easy to spot the lowest-conformance files at a glance.<br /><strong>Off</strong> — all files shown without any alert (default).<br /><strong>Any other value</strong> — a red indicator flags each file scoring below the threshold.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Files whose dominant-guide adherence score falls below this percentage are highlighted with a red left-border in the per-file style table - making it easy to spot the lowest-conformance files at a glance.<br /><strong>Off</strong> - all files shown without any alert (default).<br /><strong>Any other value</strong> - a red indicator flags each file scoring below the threshold.</div>
                     <div class="code-sample sx-161ac0cc" ># style_score_threshold = 0   (off, default)
 # style_score_threshold = 50  (flag files &lt; 50%)
 # Low-scoring files get a red left-border in the
@@ -23179,9 +23179,9 @@ int main() { … }   ← code
               <div class="always-tracked-tip">
                 <div class="always-tracked-tip-icon">ℹ</div>
                 <div class="always-tracked-tip-body">
-                  <div class="field-help-title">Always tracked — not configurable &nbsp;·&nbsp; What these settings change</div>
+                  <div class="field-help-title">Always tracked - not configurable &nbsp;·&nbsp; What these settings change</div>
                   <h4>Comment and blank-line basics &amp; Lines on the boundary</h4>
-                  <div class="advanced-rule-description">Pure comment lines, multi-line comment blocks, blank lines, and total physical lines are always included by every supported analyzer. The settings on this page only affect lines that live on the boundary between code and comments — for example <code class="sx-c42f23b8" >x = 1  # counter</code>, which contains both executable code and inline comment text. Every other category is always counted the same regardless of these settings.</div>
+                  <div class="advanced-rule-description">Pure comment lines, multi-line comment blocks, blank lines, and total physical lines are always included by every supported analyzer. The settings on this page only affect lines that live on the boundary between code and comments - for example <code class="sx-c42f23b8" >x = 1  # counter</code>, which contains both executable code and inline comment text. Every other category is always counted the same regardless of these settings.</div>
                 </div>
               </div>
 
@@ -23192,13 +23192,13 @@ int main() { … }   ← code
                     <div class="field-help-title">COCOMO mode</div>
                     <h4 class="sx-0ace2b19" >Cost estimation model</h4>
                     <select name="cocomo_mode" id="cocomo_mode">
-                      <option value="organic" selected>Organic — small team, familiar domain (default)</option>
-                      <option value="semi_detached">Semi-detached — mixed constraints</option>
-                      <option value="embedded">Embedded — tight hardware/OS constraints</option>
+                      <option value="organic" selected>Organic - small team, familiar domain (default)</option>
+                      <option value="semi_detached">Semi-detached - mixed constraints</option>
+                      <option value="embedded">Embedded - tight hardware/OS constraints</option>
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Selects the COCOMO I Basic mode used to estimate development effort, schedule, and team size from code SLOC.<br /><strong>Organic</strong> — small teams with good experience on similar problems (most software projects).<br /><strong>Semi-detached</strong> — mixed experience; some novel aspects; medium-sized projects.<br /><strong>Embedded</strong> — tight hardware, OS, or real-time constraints; high innovation; large projects.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Selects the COCOMO I Basic mode used to estimate development effort, schedule, and team size from code SLOC.<br /><strong>Organic</strong> - small teams with good experience on similar problems (most software projects).<br /><strong>Semi-detached</strong> - mixed experience; some novel aspects; medium-sized projects.<br /><strong>Embedded</strong> - tight hardware, OS, or real-time constraints; high innovation; large projects.</div>
                     <div class="code-sample sx-161ac0cc" ># Organic:      Effort = 2.4 × KSLOC^1.05
 # Semi-detached: Effort = 3.0 × KSLOC^1.12
 # Embedded:     Effort = 3.6 × KSLOC^1.20
@@ -23209,10 +23209,10 @@ int main() { … }   ← code
                   <div class="toggle-card sx-38965f9b" >
                     <div class="field-help-title">Complexity alert</div>
                     <h4 class="sx-0ace2b19" >Complexity score alert threshold</h4>
-                    <input class="sx-31b6fe48" type="number" name="complexity_alert" id="complexity_alert" min="0" max="9999" placeholder="e.g. 100 — leave blank for no alert"  />
+                    <input class="sx-31b6fe48" type="number" name="complexity_alert" id="complexity_alert" min="0" max="9999" placeholder="e.g. 100 - leave blank for no alert"  />
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> When set, files whose total cyclomatic complexity score exceeds this threshold are highlighted in the results page with an accent border.<br /><strong>Complexity score</strong> counts branch decision keywords (if, for, while, ||, &amp;&amp;, …) across all code lines — a fast lexical approximation of McCabe complexity.<br /><strong>Common thresholds:</strong> 50 for a simple project, 100-200 for medium, 300+ for large repos.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> When set, files whose total cyclomatic complexity score exceeds this threshold are highlighted in the results page with an accent border.<br /><strong>Complexity score</strong> counts branch decision keywords (if, for, while, ||, &amp;&amp;, …) across all code lines - a fast lexical approximation of McCabe complexity.<br /><strong>Common thresholds:</strong> 50 for a simple project, 100-200 for medium, 300+ for large repos.</div>
                     <div class="code-sample sx-161ac0cc" ># 0 or blank = no alert (default)
 # 50  = flag any file with &gt; 50 branch points
 # 100 = flag any file with &gt; 100 branch points
@@ -23224,10 +23224,10 @@ int main() { … }   ← code
                   <div class="toggle-card sx-38965f9b" >
                     <div class="field-help-title">Git hotspots</div>
                     <h4 class="sx-0ace2b19" >Activity window (days)</h4>
-                    <input class="sx-31b6fe48" type="number" name="activity_window" id="activity_window" min="0" max="3650" value="90" placeholder="e.g. 90 — set 0 to disable"  />
+                    <input class="sx-31b6fe48" type="number" name="activity_window" id="activity_window" min="0" max="3650" value="90" placeholder="e.g. 90 - set 0 to disable"  />
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> <strong>On by default (90 days).</strong> oxide-sloc runs a single <code>git log</code> pass over the last N days and ranks files by <strong>code&nbsp;lines&nbsp;&times;&nbsp;recent&nbsp;commits</strong> in a Git Hotspots table — large files that change often are the strongest refactoring candidates.<br /><strong>Requires</strong> the scanned path to be a git repository. This is distinct from the scan-to-scan churn rate shown on the Compare page.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> <strong>On by default (90 days).</strong> oxide-sloc runs a single <code>git log</code> pass over the last N days and ranks files by <strong>code&nbsp;lines&nbsp;&times;&nbsp;recent&nbsp;commits</strong> in a Git Hotspots table - large files that change often are the strongest refactoring candidates.<br /><strong>Requires</strong> the scanned path to be a git repository. This is distinct from the scan-to-scan churn rate shown on the Compare page.</div>
                     <div class="code-sample sx-161ac0cc" ># 90  = last quarter (default)
 # 30  = last month of activity
 # 365 = last year
@@ -23240,13 +23240,13 @@ int main() { … }   ← code
                     <div class="field-help-title">Code ownership</div>
                     <h4 class="sx-0ace2b19" >Per-author attribution (git blame)</h4>
                     <select name="attribution" id="attribution">
-                      <option value="enabled" selected>On — attribute lines per author (default)</option>
-                      <option value="disabled">Off — skip the blame pass</option>
+                      <option value="enabled" selected>On - attribute lines per author (default)</option>
+                      <option value="disabled">Off - skip the blame pass</option>
                     </select>
                     <div class="attrib-estimate hidden" id="attrib-estimate" role="status"></div>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> When on, oxide-sloc runs <code>git blame</code> on every analyzed file and attributes each physical line to the author who last touched it, split into <strong>code / comment / blank</strong> per contributor. Results appear on the Code Ownership page and in the HTML/PDF/CSV reports.<br /><strong>Requires</strong> the scanned path to be a git repository. <strong>On by default.</strong><br /><strong>Speed:</strong> the blame pass runs after file counting and is the slowest stage on big trees — it does one <code>git blame</code> per file, so cost scales with file count (submodules included). It is parallelized across CPU cores and the scan screen shows a live "Blamed N / M" counter, but on a repo with tens of thousands of files it can still take a few minutes. Turn it off for the fastest possible scan when you don&#39;t need ownership data. Same-email identities are merged automatically and the repo <code>.mailmap</code> is honoured.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> When on, oxide-sloc runs <code>git blame</code> on every analyzed file and attributes each physical line to the author who last touched it, split into <strong>code / comment / blank</strong> per contributor. Results appear on the Code Ownership page and in the HTML/PDF/CSV reports.<br /><strong>Requires</strong> the scanned path to be a git repository. <strong>On by default.</strong><br /><strong>Speed:</strong> the blame pass runs after file counting and is the slowest stage on big trees - it does one <code>git blame</code> per file, so cost scales with file count (submodules included). It is parallelized across CPU cores and the scan screen shows a live "Blamed N / M" counter, but on a repo with tens of thousands of files it can still take a few minutes. Turn it off for the fastest possible scan when you don&#39;t need ownership data. Same-email identities are merged automatically and the repo <code>.mailmap</code> is honoured.</div>
                     <div class="code-sample sx-161ac0cc" ># On  = per-author code/comment/blank ownership (default)
 # Off = skip blame, no ownership data
 # CLI equivalent: analyze --no-attribution to disable
@@ -23263,7 +23263,7 @@ int main() { … }   ← code
                     </select>
                   </div>
                   <div class="explainer-card prominent sx-38965f9b" >
-                    <div class="advanced-rule-description"><strong>Purpose:</strong> Detects files with identical content (bit-for-bit copies) that would otherwise inflate SLOC counts.<br /><strong>Detect and report only</strong> — duplicates are counted normally in totals; a "Duplicate groups" chip in the result page shows how many groups exist (default).<br /><strong>Detect and exclude</strong> — only one file per identical-content group contributes to code/comment/blank line totals; the rest are silently excluded.</div>
+                    <div class="advanced-rule-description"><strong>Purpose:</strong> Detects files with identical content (bit-for-bit copies) that would otherwise inflate SLOC counts.<br /><strong>Detect and report only</strong> - duplicates are counted normally in totals; a "Duplicate groups" chip in the result page shows how many groups exist (default).<br /><strong>Detect and exclude</strong> - only one file per identical-content group contributes to code/comment/blank line totals; the rest are silently excluded.</div>
                     <div class="code-sample sx-161ac0cc" ># A repo with 3 identical config files:
 # detect only   → all 3 counted in SLOC
 # exclude dupes → 1 counted, 2 excluded
@@ -23273,10 +23273,10 @@ int main() { … }   ← code
                 <div class="always-tracked-tip sx-a9d31d9e" >
                   <div class="always-tracked-tip-icon">ℹ</div>
                   <div class="always-tracked-tip-body">
-                    <div class="field-help-title">Always computed &mdash; every scan produces these automatically</div>
+                    <div class="field-help-title">Always computed - every scan produces these automatically</div>
                     <div class="always-tracked-metrics-row">
                       <div><strong>Cyclomatic complexity</strong>Counts branch keywords per file.</div>
-                      <div><strong>Logical SLOC</strong>Executable statements &mdash; C-family, Python, Ruby, Shell &amp; more.</div>
+                      <div><strong>Logical SLOC</strong>Executable statements - C-family, Python, Ruby, Shell &amp; more.</div>
                       <div><strong>ULOC &amp; DRYness</strong>De-duplicates lines project-wide; DRYness&nbsp;%&nbsp;=&nbsp;ULOC&nbsp;&divide;&nbsp;Code&nbsp;Lines.</div>
                       <div><strong>COCOMO&nbsp;I</strong>Converts total SLOC into effort, schedule &amp; team-size estimates.</div>
                     </div>
@@ -23350,14 +23350,14 @@ int main() { … }   ← code
                     <div class="input-group compact">
                       <input class="sx-338e056b" id="output_dir" name="output_dir" type="text" value="" placeholder="auto: project/sloc" readonly  />
                     </div>
-                    <div class="hint">Output path is managed by the server — each run stores artifacts in a unique timestamped subfolder automatically.</div>
+                    <div class="hint">Output path is managed by the server - each run stores artifacts in a unique timestamped subfolder automatically.</div>
                     {% else %}
                     <div class="input-group compact">
                       <input id="output_dir" name="output_dir" type="text" value="" placeholder="auto: project/sloc" />
                       <button type="button" class="mini-button oxide" id="browse-output-dir">Browse</button>
                       <button type="button" class="mini-button" id="use-default-output">Use default</button>
                     </div>
-                    <div class="hint">A unique timestamped subfolder is created automatically for each run — your existing files are never overwritten.</div>
+                    <div class="hint">A unique timestamped subfolder is created automatically for each run - your existing files are never overwritten.</div>
                     {% endif %}
                   </div>
                   <div class="output-field-aside">
@@ -23385,8 +23385,8 @@ int main() { … }   ← code
                 <div class="output-field-row">
                   <div class="field">
                     <label for="report_header_footer">Report header / footer</label>
-                    <input id="report_header_footer" name="report_header_footer" type="text" value="" placeholder="e.g. Acme Corp — Confidential · Project Athena" />
-                    <div class="hint sx-72d22148" >Printed on every HTML/PDF page — company name, project ID, or scanner tag.</div>
+                    <input id="report_header_footer" name="report_header_footer" type="text" value="" placeholder="e.g. Acme Corp - Confidential · Project Athena" />
+                    <div class="hint sx-72d22148" >Printed on every HTML/PDF page - company name, project ID, or scanner tag.</div>
                   </div>
                   <div class="output-field-aside">
                     <strong>Page-level identification</strong>
@@ -23546,7 +23546,7 @@ int main() { … }   ← code
       var includeGlobsInput = document.getElementById("include_globs");
       var excludeGlobsInput = document.getElementById("exclude_globs");
 
-      // Include globs scope badge — updates reactively as the user types.
+      // Include globs scope badge - updates reactively as the user types.
       (function() {
         var badge = document.getElementById("include-scope-badge");
         if (!badge || !includeGlobsInput) return;
@@ -23556,18 +23556,18 @@ int main() { … }   ← code
           var val = includeGlobsInput.value.trim();
           if (!val) {
             badge.className = "include-scope-badge scope-all";
-            badge.innerHTML = iconCheck + "All files eligible \u2014 no include filter active";
+            badge.innerHTML = iconCheck + "All files eligible - no include filter active";
           } else {
             var count = val.split(/[\n,]+/).filter(function(s) { return s.trim(); }).length;
             badge.className = "include-scope-badge scope-narrow";
-            badge.innerHTML = iconFilter + "Scoped to " + count + " pattern" + (count === 1 ? "" : "s") + " \u2014 only matching files will be included";
+            badge.innerHTML = iconFilter + "Scoped to " + count + " pattern" + (count === 1 ? "" : "s") + " - only matching files will be included";
           }
         }
         includeGlobsInput.addEventListener("input", update);
         update();
       }());
 
-      // Quick-exclude chips — append pattern to exclude_globs textarea.
+      // Quick-exclude chips - append pattern to exclude_globs textarea.
       document.querySelectorAll(".quick-excl-chip").forEach(function(chip) {
         chip.addEventListener("click", function() {
           var pattern = chip.getAttribute("data-pattern") || "";
@@ -23724,12 +23724,12 @@ int main() { … }   ← code
           'Starting': 'Initializing language analyzers and loading configuration\u2026',
           'Scanning files': 'Walking the directory tree, applying scope filters, and reading file bytes\u2026',
           'Running': 'Running the lexical state machine across all discovered source files\u2026',
-          'Attributing authorship': 'Running git blame on every source file (including submodules) to attribute each line to its author \u2014 the slowest stage on large repositories\u2026',
+          'Attributing authorship': 'Running git blame on every source file (including submodules) to attribute each line to its author - the slowest stage on large repositories\u2026',
           'Summarizing submodules': 'Detecting git submodules and rolling up per-submodule line totals\u2026',
           'Computing metrics': 'Computing ULOC, duplicate groups, complexity and COCOMO estimates\u2026',
           'Reading git history': 'Reading recent git history to rank change hotspots\u2026',
           'Writing reports': 'Rendering the HTML report and saving JSON artifacts to disk\u2026',
-          'Done': 'Analysis complete \u2014 loading your results\u2026',
+          'Done': 'Analysis complete - loading your results\u2026',
           'Failed': 'Analysis encountered an error. Check the path and permissions, then try again.'
         };
         // 5 stages: 1 Discover (walk+count), 2 Analyze (metrics/submodules/git history),
@@ -23839,7 +23839,7 @@ int main() { … }   ← code
                 }
                 lcSetPhase(data.phase || "Running");
                 // During the git-blame attribution pass the file counter is already maxed out, so
-                // switch the live metric over to blame progress — otherwise the modal looks frozen
+                // switch the live metric over to blame progress - otherwise the modal looks frozen
                 // at "files done / files total" for the slowest stage of the whole scan.
                 var attribActive = (data.attrib_total || 0) > 0;
                 var curDone = attribActive ? (data.attrib_done || 0) : (data.files_done || 0);
@@ -23960,7 +23960,7 @@ int main() { … }   ← code
 
       var artifactPresetInfo = {
         review: {
-          description: "HTML report for in-browser review. No PDF or data exports \u2014 fast and lightweight.",
+          description: "HTML report for in-browser review. No PDF or data exports - fast and lightweight.",
           chips: ["HTML", "no PDF", "no JSON/CSV/XLSX"],
           example: "Ideal for a quick local review before sharing results."
         },
@@ -23975,7 +23975,7 @@ int main() { … }   ← code
           example: "Fastest option when you only need to open the report in a browser."
         },
         machine: {
-          description: "JSON and CSV data files only \u2014 no HTML or PDF. Designed for CI pipelines and automation.",
+          description: "JSON and CSV data files only - no HTML or PDF. Designed for CI pipelines and automation.",
           chips: ["JSON", "CSV", "no HTML", "no PDF"],
           example: "Use in CI to capture metrics without generating visual reports."
         }
@@ -24054,9 +24054,9 @@ int main() { … }   ← code
         var pathVal    = (pathInput && pathInput.value.trim()) ? inferTitleFromPath(pathInput.value) : "";
         var presetVal  = (scanPreset && scanPreset.value)    ? scanPreset.value.replace(/_/g, " ")    : "";
         var outputVal  = (artifactPreset && artifactPreset.value) ? artifactPreset.value.replace(/_/g, " ") : "";
-        if (sumPath)   sumPath.textContent   = pathVal   || "\u2014";
-        if (sumPreset) sumPreset.textContent = presetVal || "\u2014";
-        if (sumOutput) sumOutput.textContent = outputVal || "\u2014";
+        if (sumPath)   sumPath.textContent   = pathVal   || "-";
+        if (sumPreset) sumPreset.textContent = presetVal || "-";
+        if (sumOutput) sumOutput.textContent = outputVal || "-";
         if (sidebarSummary) sidebarSummary.style.display = (pathVal || presetVal || outputVal) ? "" : "none";
       }
 
@@ -24217,7 +24217,7 @@ int main() { … }   ← code
 
         if (previewSummary) {
           if (GIT_MODE) {
-            previewSummary.innerHTML = '<li class="sx-7f8edb5d" >Scope preview is not pre-computed in git-browser mode \u2014 the repository will be cloned and fully analyzed during the scan run.</li>';
+            previewSummary.innerHTML = '<li class="sx-7f8edb5d" >Scope preview is not pre-computed in git-browser mode - the repository will be cloned and fully analyzed during the scan run.</li>';
           } else {
           var statButtons = Array.prototype.slice.call(previewPanel.querySelectorAll('.scope-stat-button'));
           var languages = Array.prototype.slice.call(previewPanel.querySelectorAll('.detected-language-chip')).map(function (node) { return node.textContent.trim(); }).filter(Boolean);
@@ -24723,7 +24723,7 @@ int main() { … }   ← code
         box.className = 'attrib-estimate est-' + sev;
         if (sev === 'heavy') {
           box.innerHTML = on
-            ? '<b>Heads up — attribution is ON for a very large repo.</b> Blaming ' + files +
+            ? '<b>Heads up - attribution is ON for a very large repo.</b> Blaming ' + files +
               ' files across ~' + commits + ' commits will make this scan take roughly <b>' + dur +
               '</b> longer. Turn it off here for a fast scan.'
             : '<b>Large history detected.</b> Attributing ' + files + ' files (~' + commits +
@@ -24732,7 +24732,7 @@ int main() { … }   ← code
           box.innerHTML = (on ? 'With attribution on, this scan blames ' : 'Attribution (currently off) would blame ') +
             '<b>' + files + '</b> files (~' + commits + ' commits) and add about <b>' + dur + '</b>.';
         } else {
-          box.innerHTML = 'Per-author attribution is quick here — about <b>' + (dur || '~1s') +
+          box.innerHTML = 'Per-author attribution is quick here - about <b>' + (dur || '~1s') +
             '</b> for <b>' + files + '</b> files.';
         }
       }
@@ -24892,12 +24892,12 @@ int main() { … }   ← code
               if (sizeText) sizeText.textContent = 'Original: ' + fmtBytes(us.original_bytes) +
                 ' \xb7 Compressed: ' + fmtBytes(us.compressed_bytes);
               if (sizeBtn) sizeBtn.title = 'Original project size: ' + fmtBytes(us.original_bytes) +
-                ' \u2014 Compressed archive size: ' + fmtBytes(us.compressed_bytes);
+                ' - Compressed archive size: ' + fmtBytes(us.compressed_bytes);
             } else if (sizeText && projectSize) {
               sizeText.textContent = 'Project size: ' + projectSize;
               if (sizeBtn) sizeBtn.title = 'Total disk size of the selected project directory: ' + projectSize;
             } else if (sizeText) {
-              sizeText.textContent = 'Project size: \u2014';
+              sizeText.textContent = 'Project size: -';
             }
             if (zeroWarn) {
               var supportedBtn = previewPanel.querySelector('.scope-stat-button.supported .scope-stat-value');
@@ -24905,7 +24905,7 @@ int main() { … }   ← code
               var supportedCount = supportedBtn ? parseInt(supportedBtn.textContent, 10) : -1;
               var fileCount = filesBtn ? parseInt(filesBtn.textContent, 10) : -1;
               if (supportedCount === 0 && fileCount > 0) {
-                zeroWarn.textContent = '\u26a0 Warning: No supported source files detected\u2014this scan will analyze 0 files. The directory may contain only binaries, archives, or unsupported file types (e.g. JSON, Markdown).';
+                zeroWarn.textContent = '\u26a0 Warning: No supported source files detected-this scan will analyze 0 files. The directory may contain only binaries, archives, or unsupported file types (e.g. JSON, Markdown).';
                 zeroWarn.style.display = '';
               } else {
                 zeroWarn.style.display = 'none';
@@ -24929,7 +24929,7 @@ int main() { … }   ← code
         if (SERVER_MODE) {
           if (kind === 'output') {
             showBannerToast(
-              'Server mode: type the output path directly into the field \u2014 the path must exist on the server, not your local machine.',
+              'Server mode: type the output path directly into the field - the path must exist on the server, not your local machine.',
               false,
               { top: true, icon: '\u{1F4C1}' }
             );
@@ -25043,7 +25043,7 @@ int main() { … }   ← code
                       ' \u00b7 Compressed: ' + fmtBytes(sizes.compressed_bytes);
                   }
                   if (sizeBtn) sizeBtn.title = 'Original project size: ' + fmtBytes(sizes.original_bytes) +
-                    ' \u2014 Compressed archive size: ' + fmtBytes(sizes.compressed_bytes);
+                    ' - Compressed archive size: ' + fmtBytes(sizes.compressed_bytes);
                 }
                 if (targetInput === pathInput) {
                   updateReportTitleFromPath();
@@ -25172,7 +25172,7 @@ int main() { … }   ← code
                 })();
 
               } else {
-                // ── Path B: Legacy fallback — sequential JSON+base64 batches ─
+                // ── Path B: Legacy fallback - sequential JSON+base64 batches ─
                 // Used only on browsers that lack CompressionStream (pre-2023).
                 var BATCH = 200;
                 var batches = [];
@@ -25454,7 +25454,7 @@ int main() { … }   ← code
                 if (sizeText) sizeText.textContent = 'Original: ' + fmtBytes(sizes.original_bytes) +
                   ' \u00b7 Compressed: ' + fmtBytes(sizes.compressed_bytes);
                 if (sizeBtn) sizeBtn.title = 'Original project size: ' + fmtBytes(sizes.original_bytes) +
-                  ' \u2014 Compressed archive size: ' + fmtBytes(sizes.compressed_bytes);
+                  ' - Compressed archive size: ' + fmtBytes(sizes.compressed_bytes);
               }
               updateReportTitleFromPath();
               autoSetOutputDir(tmpPath);
@@ -25552,7 +25552,7 @@ int main() { … }   ← code
           html += '<div class="cov-scan-actions"><button type="button" class="cov-scan-use cov-scan-remove">Remove</button></div>';
         } else if (state === "hint") {
           var tb2 = opts.tool ? '<span class="cov-scan-tool">' + escapeHtml(opts.tool) + '</span>' : '';
-          html += '<div class="cov-scan-title">' + tb2 + ' project &mdash; no coverage report found yet</div>';
+          html += '<div class="cov-scan-title">' + tb2 + ' project - no coverage report found yet</div>';
           html += '<div class="cov-scan-sub">Generate a report with your test framework\'s coverage tool, then browse to the output file. Supported: LCOV .info &middot; Cobertura XML &middot; JaCoCo XML &middot; coverage.py JSON &middot; Istanbul JSON</div>';
         } else if (state === "none") {
           html += '<div class="cov-scan-title">No coverage files detected in this project</div>';
@@ -25689,9 +25689,9 @@ int main() { … }   ← code
 
       function fetchProjectHistory(projectPath) {
         if (!projectPath || !projectPath.trim()) {
-          if (wsScanCount) wsScanCount.textContent = "\u2014";
-          if (wsLastScan)  wsLastScan.textContent  = "\u2014";
-          if (wsBranch)    wsBranch.textContent    = "\u2014";
+          if (wsScanCount) wsScanCount.textContent = "-";
+          if (wsLastScan)  wsLastScan.textContent  = "-";
+          if (wsBranch)    wsBranch.textContent    = "-";
           if (historyBadge) historyBadge.style.display = "none";
           return;
         }
@@ -25704,17 +25704,17 @@ int main() { … }   ← code
               : "never";
             var tsStr = data.last_scan_timestamp
               ? data.last_scan_timestamp.replace(" UTC","")
-              : "\u2014";
+              : "-";
             if (wsScanCount) wsScanCount.textContent = countStr;
             if (wsLastScan)  wsLastScan.textContent  = tsStr;
-            if (wsBranch)    wsBranch.textContent    = data.last_git_branch || "\u2014";
+            if (wsBranch)    wsBranch.textContent    = data.last_git_branch || "-";
             if (data.scan_count > 0) {
               if (historyBadge) {
                 var branch = data.last_git_branch ? " on " + data.last_git_branch : "";
                 historyBadge.textContent = data.scan_count + " previous scan" +
                   (data.scan_count === 1 ? "" : "s") + " found" + branch + ". " +
-                  "Last: " + (data.last_scan_timestamp || "\u2014") +
-                  " \u2014 " + (data.last_scan_code_lines ? (function(v){return v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+'M':v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,'')+'K':Number(v).toLocaleString();})(data.last_scan_code_lines) : "?") + " code lines.";
+                  "Last: " + (data.last_scan_timestamp || "-") +
+                  " - " + (data.last_scan_code_lines ? (function(v){return v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+'M':v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,'')+'K':Number(v).toLocaleString();})(data.last_scan_code_lines) : "?") + " code lines.";
                 historyBadge.className = "path-history-badge found";
                 historyBadge.style.display = "";
               }
@@ -26013,7 +26013,7 @@ int main() { … }   ← code
       function updateActiveIndicator() {
         if (!activeStatus) return;
         if (!activeProfileId || !profileNames[activeProfileId]) {
-          // No profile is the source of the current form — say nothing rather
+          // No profile is the source of the current form - say nothing rather
           // than claim an arbitrary one is active.
           activeStatus.hidden = true;
           activeStatus.classList.remove('is-customized');
@@ -26076,7 +26076,7 @@ int main() { … }   ← code
         while (select.options.length) select.remove(0);
         var ph = document.createElement('option');
         ph.value = '';
-        ph.textContent = list.length ? '— Select a saved profile —' : '— No saved profiles —';
+        ph.textContent = list.length ? '- Select a saved profile -' : '- No saved profiles -';
         select.appendChild(ph);
         list.forEach(function (p) {
           profileParams[p.id] = p.params;
@@ -26234,13 +26234,13 @@ int main() { … }   ← code
     }
     doPing();
     setInterval(doPing,5000);
-    if(fm){var isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';fm.textContent='oxide-sloc v{{ version }} \u2014 Mode: '+(isServer?'Network Server':'Local');}
+    if(fm){var isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');}
   })();
   </script>
   <span class="sx-dab0f2f8" id="page-bottom" aria-hidden="true" ></span>
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: {% if server_mode %}Network Server{% else %}Local{% endif %}</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: {% if server_mode %}Network Server{% else %}Local{% endif %}</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -26274,7 +26274,7 @@ struct IndexTemplate {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — local code analysis - metrics, history and reports</title>
+  <title>OxideSLOC - local code analysis - metrics, history and reports</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -26285,7 +26285,7 @@ struct IndexTemplate {
     "name": "oxide-sloc",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Windows, Linux",
-    "description": "IEEE 1045-1992 SLOC analysis workbench — CLI, web UI, MCP server, 60 languages, offline-first. Counts code, comment, and blank lines; detects unit tests; produces HTML and PDF reports.",
+    "description": "IEEE 1045-1992 SLOC analysis workbench - CLI, web UI, MCP server, 60 languages, offline-first. Counts code, comment, and blank lines; detects unit tests; produces HTML and PDF reports.",
     "softwareVersion": "{{ version }}",
     "author": { "@type": "Person", "name": "Nima Shafie", "url": "https://github.com/NimaShafie" },
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -26557,7 +26557,7 @@ struct IndexTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            {% if server_mode %}OxideSLOC is running in server mode — accessible on your LAN.{% else %}OxideSLOC is running locally — only accessible from this machine.{% endif %}
+            {% if server_mode %}OxideSLOC is running in server mode - accessible on your LAN.{% else %}OxideSLOC is running locally - only accessible from this machine.{% endif %}
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -26582,7 +26582,7 @@ struct IndexTemplate {
         <div class="hero-title-aura" aria-hidden="true"></div>
         <h1 class="hero-title" id="hero-title">OxideSLOC</h1>
       </div>
-      <p class="hero-subtitle" id="hero-subtitle">A fast, self-contained local code analysis tool. Count SLOC, measure test coverage, track trends, compare snapshots, and automate scans via webhook — no setup required.</p>
+      <p class="hero-subtitle" id="hero-subtitle">A fast, self-contained local code analysis tool. Count SLOC, measure test coverage, track trends, compare snapshots, and automate scans via webhook - no setup required.</p>
     </div>
 
     <div class="card-sections">
@@ -26613,7 +26613,7 @@ struct IndexTemplate {
                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
               </div>
               <div class="action-card-title">Batch Scan</div>
-              <p class="action-card-desc clamp2">Queue many projects in one run &mdash; paste directories, pick a profile, and get a combined index linking every report.</p>
+              <p class="action-card-desc clamp2">Queue many projects in one run - paste directories, pick a profile, and get a combined index linking every report.</p>
               <span class="action-card-cta">Scan a queue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </div>
             <div class="action-card-sep"></div>
@@ -26652,7 +26652,7 @@ struct IndexTemplate {
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             </div>
             <div class="action-card-title">View Reports</div>
-            <p class="action-card-desc">Browse recorded scans, open HTML reports, and review historical metrics — code, comments, blank lines, and git branch info.</p>
+            <p class="action-card-desc">Browse recorded scans, open HTML reports, and review historical metrics - code, comments, blank lines, and git branch info.</p>
             <span class="action-card-cta">Open reports <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
           <a class="action-card compare" href="/compare-scans">
@@ -26660,7 +26660,7 @@ struct IndexTemplate {
               <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             </div>
             <div class="action-card-title">Compare Scans</div>
-            <p class="action-card-desc">Pick any two builds for a side-by-side diff — added, removed, and changed files with exact line-count deltas.</p>
+            <p class="action-card-desc">Pick any two builds for a side-by-side diff - added, removed, and changed files with exact line-count deltas.</p>
             <span class="action-card-cta">Compare builds <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
           <a class="action-card trend" href="/trend-reports">
@@ -26676,7 +26676,7 @@ struct IndexTemplate {
               <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
             </div>
             <div class="action-card-title">Code Ownership</div>
-            <p class="action-card-desc">Attribute every line to its author via git blame — per-author breakdowns, a contributor leaderboard, and hotspot ownership.</p>
+            <p class="action-card-desc">Attribute every line to its author via git blame - per-author breakdowns, a contributor leaderboard, and hotspot ownership.</p>
             <span class="action-card-cta">View ownership <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </a>
         </div>
@@ -26691,7 +26691,7 @@ struct IndexTemplate {
                 <svg viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>
               </div>
               <div class="action-card-title">Git Browser</div>
-              <p class="action-card-desc">Browse branches and commits, scan any ref on demand, and diff two refs side-by-side — all from within the browser, without any local setup.</p>
+              <p class="action-card-desc">Browse branches and commits, scan any ref on demand, and diff two refs side-by-side - all from within the browser, without any local setup.</p>
               <span class="action-card-cta">Open Git Browser <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </div>
             <div class="action-card-sep"></div>
@@ -26738,7 +26738,7 @@ struct IndexTemplate {
           Copy URL
         </button>
       </div>
-      <p class="lan-hint">Share this address with anyone on the same network.{% if has_api_key %} Authentication: enabled.{% else %} Authentication: not configured — all endpoints are open.{% endif %}</p>
+      <p class="lan-hint">Share this address with anyone on the same network.{% if has_api_key %} Authentication: enabled.{% else %} Authentication: not configured - all endpoints are open.{% endif %}</p>
       {% if has_api_key %}
       <div class="lan-auth-row">curl -H &quot;Authorization: Bearer $SLOC_API_KEY&quot; http://{{ ip }}:{{ port }}/healthz</div>
       {% endif %}
@@ -26759,14 +26759,14 @@ struct IndexTemplate {
         </div>
       </div>
       <div class="info-chip">
-        <div class="info-chip-tip">Single binary — no runtime, no daemon,<br>no install beyond the executable</div>
+        <div class="info-chip-tip">Single binary - no runtime, no daemon,<br>no install beyond the executable</div>
         <div class="chip-slide">
           <div class="info-chip-val">100%</div>
           <div class="info-chip-label">Self-contained</div>
         </div>
       </div>
       <div class="info-chip">
-        <div class="info-chip-tip">Self-contained HTML reports with light/dark theme<br>— shareable without a server. PDF via headless Chromium (CLI).</div>
+        <div class="info-chip-tip">Self-contained HTML reports with light/dark theme<br>- shareable without a server. PDF via headless Chromium (CLI).</div>
         <div class="chip-slide">
           <div class="info-chip-val">HTML+PDF</div>
           <div class="info-chip-label">Exportable reports</div>
@@ -26798,7 +26798,7 @@ struct IndexTemplate {
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -27061,7 +27061,7 @@ struct IndexTemplate {
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   }());
   </script>
-  <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl&&lbl.textContent==='Server')lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl&&lbl.textContent==='Server')lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -27086,7 +27086,7 @@ struct SplashTemplate {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — Start a Scan</title>
+  <title>OxideSLOC - Start a Scan</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -27179,7 +27179,7 @@ struct SplashTemplate {
     body.dark-theme .btn-secondary{color:var(--oxide);}
     .btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;}
     .card-tip{font-size:11px;color:var(--muted);text-align:center;margin:0;line-height:1.5;}
-    /* File input overlay — must be full-width so it aligns with other card-right buttons */
+    /* File input overlay - must be full-width so it aligns with other card-right buttons */
     .file-input-wrap{position:relative;width:100%;}
     .file-input-wrap .btn{width:100%;}
     .file-input-wrap input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
@@ -27188,7 +27188,7 @@ struct SplashTemplate {
     .code-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
     .code-particle{position:absolute;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;color:var(--oxide);opacity:0;white-space:nowrap;user-select:none;animation:floatCode linear infinite;}
     @keyframes floatCode{0%{opacity:0;transform:translateY(0) rotate(var(--rot));}10%{opacity:var(--op);}85%{opacity:var(--op);}100%{opacity:0;transform:translateY(-200px) rotate(var(--rot));}}
-    /* Recent list (card 3 — full-width section below header) */
+    /* Recent list (card 3 - full-width section below header) */
     .section-divider{height:1px;background:var(--line);margin:16px 0 14px;}
     .recent-list{display:flex;flex-direction:column;gap:8px;}
     .recent-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;transition:border-color 0.15s ease,background 0.15s ease;}
@@ -27251,7 +27251,7 @@ struct SplashTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -27284,11 +27284,11 @@ struct SplashTemplate {
           <div class="card-left">
             <div class="card-text">
               <div class="option-title">Start a new scan</div>
-              <p class="option-desc">Walk through the 4-step guided wizard — pick a project folder, configure counting rules, choose output formats, then review before running.</p>
+              <p class="option-desc">Walk through the 4-step guided wizard - pick a project folder, configure counting rules, choose output formats, then review before running.</p>
               <ul class="feature-list">
                 <li>Live project scope preview before you run</li>
                 <li>4 IEEE 1045-1992 counting modes with interactive examples</li>
-                <li>HTML, PDF, and JSON output — your choice</li>
+                <li>HTML, PDF, and JSON output - your choice</li>
               </ul>
             </div>
           </div>
@@ -27313,10 +27313,10 @@ struct SplashTemplate {
           <div class="card-left">
             <div class="card-text">
               <div class="option-title">Load a saved config</div>
-              <p class="option-desc">Upload a <strong>scan-config.json</strong> exported from a previous run. The wizard opens pre-filled — you can still tweak anything before running.</p>
+              <p class="option-desc">Upload a <strong>scan-config.json</strong> exported from a previous run. The wizard opens pre-filled - you can still tweak anything before running.</p>
               <ul class="feature-list">
                 <li>All 15 settings restored from the file</li>
-                <li>Fully editable — change path or output dir</li>
+                <li>Fully editable - change path or output dir</li>
                 <li>Works with any scan-config.json</li>
               </ul>
             </div>
@@ -27346,7 +27346,7 @@ struct SplashTemplate {
             <div class="card-left">
               <div class="card-text">
                 <div class="option-title">Re-scan a recent project</div>
-                <p class="option-desc">Pick a recent run to instantly restore all its settings in the wizard — path, output folder, filters, and more. Tweak anything before scanning.</p>
+                <p class="option-desc">Pick a recent run to instantly restore all its settings in the wizard - path, output folder, filters, and more. Tweak anything before scanning.</p>
                 <ul class="feature-list">
                   <li>All 15+ settings restored from the saved config</li>
                   <li>Path and output dir are editable before running</li>
@@ -27356,7 +27356,7 @@ struct SplashTemplate {
             </div>
             <div class="card-right">
               <div class="rescan-count-box">
-                <div class="rescan-count-num" id="rescan-count-num">—</div>
+                <div class="rescan-count-num" id="rescan-count-num">-</div>
                 <div class="rescan-count-label">saved configs</div>
               </div>
               <a class="btn btn-secondary" href="/view-reports">
@@ -27379,7 +27379,7 @@ struct SplashTemplate {
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -27481,7 +27481,7 @@ struct SplashTemplate {
         if (validEntries.length > MAX_RECENT) {
           var moreEl = document.createElement('div');
           moreEl.className = 'recent-more-link';
-          moreEl.innerHTML = '+' + (validEntries.length - MAX_RECENT) + ' more &mdash; <a href="/view-reports">view all runs</a>';
+          moreEl.innerHTML = '+' + (validEntries.length - MAX_RECENT) + ' more - <a href="/view-reports">view all runs</a>';
           list.appendChild(moreEl);
         }
       }
@@ -27510,7 +27510,7 @@ struct SplashTemplate {
           reader.onload = function (e) {
             try {
               var cfg = JSON.parse(e.target.result);
-              if (!cfg || typeof cfg !== 'object') { alert('Invalid config file \u2014 expected a JSON object.'); return; }
+              if (!cfg || typeof cfg !== 'object') { alert('Invalid config file - expected a JSON object.'); return; }
               var params = configToParams(cfg);
               window.location.href = '/scan?' + params.toString();
             } catch (err) {
@@ -27548,8 +27548,8 @@ struct SplashTemplate {
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -27716,7 +27716,7 @@ struct ScanSetupTemplate {
       display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid rgba(111, 144, 255, 0.30); padding: 11px 14px; text-decoration: none; color: white; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-weight: 800; font-size: 14px; box-shadow: 0 12px 24px rgba(73, 106, 255, 0.22); cursor: pointer;
     }
     .button.secondary, .copy-button.secondary { background: var(--surface-3); box-shadow: none; color: var(--text); border-color: var(--line-strong); }
-    /* Destructive delete flow — ID-scoped so the danger red beats the generic .button
+    /* Destructive delete flow - ID-scoped so the danger red beats the generic .button
        blue gradient (both are single-class, and the inline .button rule loads after
        app.css). Keeps the trigger + confirm buttons in the same red as the heading so
        the dialog reads as one coherent danger surface instead of a red/blue mix. */
@@ -27831,7 +27831,7 @@ struct ScanSetupTemplate {
     .stat-chip-tip::after { content:''; position:absolute; bottom:100%; left:50%; transform:translateX(-50%); border:5px solid transparent; border-bottom-color:var(--text); }
     .stat-chip:hover .stat-chip-tip { opacity:1; transform:translateX(-50%) translateY(0); }
     .cocomo-box { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
-    /* COCOMO / Tests strips carry only four chips — pin them to four columns so they fill the
+    /* COCOMO / Tests strips carry only four chips - pin them to four columns so they fill the
        box width instead of inheriting the eight-column hero grid and bunching to the left. */
     .cocomo-box .summary-strip { grid-template-columns:repeat(4,1fr); margin-top:0; }
     @media(max-width:640px){.cocomo-box .summary-strip{grid-template-columns:repeat(2,1fr);}}
@@ -28022,7 +28022,7 @@ struct ScanSetupTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -28047,13 +28047,13 @@ struct ScanSetupTemplate {
         <div>
           <div class="sx-5de06b01" >
             <h1 class="hero-title sx-38965f9b" >{{ report_title }}</h1>
-            <span class="run-id-short-badge" title="Short run ID — matches the ID shown in View Reports">{{ run_id_short }}</span>
+            <span class="run-id-short-badge" title="Short run ID - matches the ID shown in View Reports">{{ run_id_short }}</span>
             <div class="soft-chip success sx-c9fd821d" ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Run finished successfully</div>
           </div>
         </div>
         <div class="hero-quick-actions">
           {% if server_mode %}
-          <button type="button" class="copy-button secondary sx-c7c70665" disabled title="Output folder is on the server — path is not meaningful for remote users" >Copy output folder</button>
+          <button type="button" class="copy-button secondary sx-c7c70665" disabled title="Output folder is on the server - path is not meaningful for remote users" >Copy output folder</button>
           {% else %}
           <button type="button" class="copy-button secondary" data-copy-value="{{ output_dir }}">Copy output folder</button>
           {% endif %}
@@ -28071,7 +28071,7 @@ struct ScanSetupTemplate {
         <span class="run-id-chip" data-copy="{{ run_id }}">
           <span class="run-id-chip-label"><svg class="chip-label-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>Run ID</span>
           <span class="run-id-chip-value">{{ run_id }}</span>
-          <span class="chip-tooltip">Unique identifier for this analysis run — click to copy</span>
+          <span class="chip-tooltip">Unique identifier for this analysis run - click to copy</span>
         </span>
         {% match git_commit_long %}
           {% when Some with (long_sha) %}
@@ -28080,13 +28080,13 @@ struct ScanSetupTemplate {
             <a class="run-id-chip" href="{{ commit_url }}" target="_blank" rel="noopener">
               <span class="run-id-chip-label"><svg class="chip-label-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="1" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="23" y2="12"/></svg>Git Commit<svg class="chip-label-icon sx-6d255c61" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
               <span class="run-id-chip-value">{{ long_sha }}</span>
-              <span class="chip-tooltip">Open commit on version control — click to navigate</span>
+              <span class="chip-tooltip">Open commit on version control - click to navigate</span>
             </a>
             {% when None %}
             <span class="run-id-chip" data-copy="{{ long_sha }}">
               <span class="run-id-chip-label"><svg class="chip-label-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="1" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="23" y2="12"/></svg>Git Commit</span>
               <span class="run-id-chip-value">{{ long_sha }}</span>
-              <span class="chip-tooltip">Full commit SHA for the scanned state — click to copy</span>
+              <span class="chip-tooltip">Full commit SHA for the scanned state - click to copy</span>
             </span>
           {% endmatch %}
           {% when None %}
@@ -28103,7 +28103,7 @@ struct ScanSetupTemplate {
             <a class="run-id-chip" href="{{ branch_url }}" target="_blank" rel="noopener">
               <span class="run-id-chip-label"><svg class="chip-label-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>Branch<svg class="chip-label-icon sx-6d255c61" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
               <span class="run-id-chip-value">{{ branch }}</span>
-              <span class="chip-tooltip">Open branch on version control — click to navigate</span>
+              <span class="chip-tooltip">Open branch on version control - click to navigate</span>
             </a>
             {% when None %}
             <span class="run-id-chip">
@@ -28216,9 +28216,9 @@ struct ScanSetupTemplate {
         </div>
         <div class="stat-chip" data-density data-code="{{ code_lines }}" data-physical="{{ physical_lines }}">
           <div class="stat-chip-label">Code density</div>
-          <div class="stat-chip-val stat-chip-density-val">—</div>
+          <div class="stat-chip-val stat-chip-density-val">-</div>
           <div class="stat-chip-exact"></div>
-          <div class="stat-chip-tip">Percentage of physical lines that contain executable source code — higher means a leaner, code-dense codebase.</div>
+          <div class="stat-chip-tip">Percentage of physical lines that contain executable source code - higher means a leaner, code-dense codebase.</div>
         </div>
         <div class="stat-chip" data-raw="{{ files_analyzed }}">
           <div class="stat-chip-label">Files analyzed</div>
@@ -28231,7 +28231,7 @@ struct ScanSetupTemplate {
           <div class="stat-chip-label">Complexity score</div>
           <div class="stat-chip-val">{{ cyclomatic_complexity }}</div>
           <div class="stat-chip-exact"></div>
-          <div class="stat-chip-tip">Sum of branch decision keywords (if, for, while, ||, &amp;&amp;, …) across all code lines — a lexical approximation of McCabe cyclomatic complexity.{% if complexity_alert > 0 %} Alert threshold: {{ complexity_alert }}.{% endif %}</div>
+          <div class="stat-chip-tip">Sum of branch decision keywords (if, for, while, ||, &amp;&amp;, …) across all code lines - a lexical approximation of McCabe cyclomatic complexity.{% if complexity_alert > 0 %} Alert threshold: {{ complexity_alert }}.{% endif %}</div>
         </div>
         {% endif %}
         {% if uloc > 0 %}
@@ -28247,7 +28247,7 @@ struct ScanSetupTemplate {
           <div class="stat-chip-label">DRYness</div>
           <div class="stat-chip-val">{{ dryness_pct_str }}%</div>
           <div class="stat-chip-exact"></div>
-          <div class="stat-chip-tip">ULOC &divide; Code Lines — the fraction of code lines that are unique. Higher = less copy-paste across the codebase. 100% means every code line is distinct.</div>
+          <div class="stat-chip-tip">ULOC &divide; Code Lines - the fraction of code lines that are unique. Higher = less copy-paste across the codebase. 100% means every code line is distinct.</div>
         </div>
         {% endif %}
         {% if duplicate_group_count > 0 %}
@@ -28290,49 +28290,49 @@ struct ScanSetupTemplate {
           {% if delta_lines_added.is_some() %}
           <div class="delta-cards-inline">
             <div class="delta-card-inline">
-              <div class="delta-card-val pos">{% if let Some(v) = delta_lines_added %}+{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val pos">{% if let Some(v) = delta_lines_added %}+{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">lines added</div>
               <div class="delta-card-tip">Code lines added since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val neg">{% if let Some(v) = delta_lines_removed %}&minus;{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val neg">{% if let Some(v) = delta_lines_removed %}&minus;{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">lines removed</div>
               <div class="delta-card-tip">Code lines removed since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val">{% if let Some(v) = delta_unmodified_lines %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val">{% if let Some(v) = delta_unmodified_lines %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">unmodified lines</div>
               <div class="delta-card-tip">Code lines unchanged since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val mod">{% if let Some(v) = delta_files_modified %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val mod">{% if let Some(v) = delta_files_modified %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">files modified</div>
               <div class="delta-card-tip">Files with at least one line changed</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val pos">{% if let Some(v) = delta_files_added %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val pos">{% if let Some(v) = delta_files_added %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">files added</div>
               <div class="delta-card-tip">New files added since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val neg">{% if let Some(v) = delta_files_removed %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val neg">{% if let Some(v) = delta_files_removed %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">files removed</div>
               <div class="delta-card-tip">Files deleted since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val">{% if let Some(v) = delta_files_unchanged %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val">{% if let Some(v) = delta_files_unchanged %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">files unchanged</div>
               <div class="delta-card-tip">Files with no changes since the previous scan</div>
             </div>
             <div class="delta-card-inline">
-              <div class="delta-card-val">{% if let Some(v) = delta_files_total %}{{ v|commas }}{% else %}—{% endif %}</div>
+              <div class="delta-card-val">{% if let Some(v) = delta_files_total %}{{ v|commas }}{% else %}-{% endif %}</div>
               <div class="delta-card-lbl">files total</div>
               <div class="delta-card-tip">Total files across both scans (modified + added + removed + unchanged)</div>
             </div>
           </div>
           {% else %}
           <p class="sx-7c192d5b" >
-            Line-level delta not available — previous scan's result file could not be read. Re-running will restore full delta tracking.
+            Line-level delta not available - previous scan's result file could not be read. Re-running will restore full delta tracking.
           </p>
           {% endif %}
           </div>
@@ -28384,7 +28384,7 @@ struct ScanSetupTemplate {
                     <p class="action-empty-note sx-df83faee" >Generates the PDF report from the scan results. Usually completes within a few seconds.</p>
                   {% when None %}
                     <p class="action-empty-note sx-e5c6f3b4" >
-                      PDF could not be generated for this run — Chromium or Edge may not be installed. The HTML report is always available above.
+                      PDF could not be generated for this run - Chromium or Edge may not be installed. The HTML report is always available above.
                     </p>
                 {% endmatch %}
             {% endmatch %}
@@ -28422,8 +28422,8 @@ struct ScanSetupTemplate {
         <div class="sx-3996551e" >
           <div class="sx-57b0349b" >Post to Confluence</div>
           <label class="sx-806c372e" >Page Title</label>
-          <input class="sx-1b68562b" id="confPageTitle" type="text" value="OxideSLOC — {{ report_title }}" >
-          <label class="sx-806c372e" >Report URL <span class="sx-1d258e26" >(optional — linked in page body)</span></label>
+          <input class="sx-1b68562b" id="confPageTitle" type="text" value="OxideSLOC - {{ report_title }}" >
+          <label class="sx-806c372e" >Report URL <span class="sx-1d258e26" >(optional - linked in page body)</span></label>
           <input class="sx-1b68562b" id="confReportUrl" type="url" placeholder="http://127.0.0.1:4317/runs/result/{{ run_id }}" >
           <div class="sx-ea0b282d" id="confStatus" ></div>
           <div class="sx-49fc5621" >
@@ -28435,7 +28435,7 @@ struct ScanSetupTemplate {
       {% endif %}
       <div class="sx-aff736e5" id="delete-run-modal" >
         <div class="sx-93c3c708" role="dialog" aria-modal="true" aria-labelledby="delete-run-title" >
-          <div class="sx-97551196" id="delete-run-title" >Delete run &mdash; irreversible</div>
+          <div class="sx-97551196" id="delete-run-title" >Delete run - irreversible</div>
           <p class="sx-aed4a64d" >This will permanently delete all artifacts for this run from disk (HTML, PDF, JSON, CSV, scan config). <strong>This cannot be undone</strong> and the run will no longer be accessible by anyone.</p>
           <div class="sx-1db0ab8d" id="delete-run-status" ></div>
           <div class="sx-f154314f" >
@@ -28449,7 +28449,7 @@ struct ScanSetupTemplate {
         <div class="toolbar-row">
           <div>
             <h2 class="sx-954b0139" >Submodule breakdown</h2>
-            <p class="muted sx-38965f9b" >Git submodules detected — each is shown as a separate project slice.</p>
+            <p class="muted sx-38965f9b" >Git submodules detected - each is shown as a separate project slice.</p>
           </div>
           <div class="pill-row"><span class="soft-chip">{{ submodule_rows.len() }} submodule{% if submodule_rows.len() != 1 %}s{% endif %}</span></div>
         </div>
@@ -28478,7 +28478,7 @@ struct ScanSetupTemplate {
               <td class="sx-a15ec64c" >{{ row.code_lines|commas }}</td>
               <td class="sx-a15ec64c" >{{ row.comment_lines|commas }}</td>
               <td class="sx-a15ec64c" >{{ row.blank_lines|commas }}</td>
-              <td class="sx-273aef9f" >{% if let Some(url) = row.html_url %}<a class="button sx-66f5341d" href="{{ url }}" target="_blank" rel="noopener" >View</a>{% else %}<span class="sx-3dc23ded" >—</span>{% endif %}</td>
+              <td class="sx-273aef9f" >{% if let Some(url) = row.html_url %}<a class="button sx-66f5341d" href="{{ url }}" target="_blank" rel="noopener" >View</a>{% else %}<span class="sx-3dc23ded" >-</span>{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -28515,21 +28515,21 @@ struct ScanSetupTemplate {
               </tr>
               <tr>
                 <td>Files modified</td>
-                <td class="mt-val-na">—</td>
-                <td class="mt-val-na">—</td>
-                <td>{% if let Some(v) = delta_files_modified %}<span class="mt-val-mod">{{ v|commas }} modified</span>{% else %}<span class="mt-val-na">—</span>{% endif %}</td>
+                <td class="mt-val-na">-</td>
+                <td class="mt-val-na">-</td>
+                <td>{% if let Some(v) = delta_files_modified %}<span class="mt-val-mod">{{ v|commas }} modified</span>{% else %}<span class="mt-val-na">-</span>{% endif %}</td>
               </tr>
               <tr>
                 <td>Files unchanged</td>
-                <td class="mt-val-na">—</td>
-                <td class="mt-val-na">—</td>
-                <td>{% if let Some(v) = delta_files_unchanged %}<span>{{ v|commas }}</span>{% else %}<span class="mt-val-na">—</span>{% endif %}</td>
+                <td class="mt-val-na">-</td>
+                <td class="mt-val-na">-</td>
+                <td>{% if let Some(v) = delta_files_unchanged %}<span>{{ v|commas }}</span>{% else %}<span class="mt-val-na">-</span>{% endif %}</td>
               </tr>
               <tr>
                 <td>Files total</td>
-                <td class="mt-val-na">—</td>
-                <td class="mt-val-na">—</td>
-                <td>{% if let Some(v) = delta_files_total %}<span>{{ v|commas }}</span>{% else %}<span class="mt-val-na">—</span>{% endif %}</td>
+                <td class="mt-val-na">-</td>
+                <td class="mt-val-na">-</td>
+                <td>{% if let Some(v) = delta_files_total %}<span>{{ v|commas }}</span>{% else %}<span class="mt-val-na">-</span>{% endif %}</td>
               </tr>
             </tbody>
           </table>
@@ -28574,8 +28574,8 @@ struct ScanSetupTemplate {
               <tr>
                 <td>Mixed (separate)</td>
                 <td>{{ mixed_lines|commas }}</td>
-                <td class="mt-val-na">—</td>
-                <td class="mt-val-na">—</td>
+                <td class="mt-val-na">-</td>
+                <td class="mt-val-na">-</td>
               </tr>
             </tbody>
           </table>
@@ -28656,7 +28656,7 @@ struct ScanSetupTemplate {
           <code>{{ branch }}{% if let Some(sha) = git_commit %} @ {{ sha }}{% endif %}</code>
           {% if let Some(author) = git_author %}<div class="path-meta">Last commit by {{ author }}</div>{% endif %}
           {% else %}
-          <code class="sx-eac76940" >—</code>
+          <code class="sx-eac76940" >-</code>
           {% endif %}
         </div>
         <div class="path-item">
@@ -28676,7 +28676,7 @@ struct ScanSetupTemplate {
     {% if has_cocomo %}
     <div class="cocomo-box sx-04bbec5e" >
       <div class="cocomo-box-head">
-        <span class="cocomo-box-title">Constructive Cost Model &mdash; COCOMO I</span>
+        <span class="cocomo-box-title">Constructive Cost Model - COCOMO I</span>
         <span class="cocomo-mode-pill-wrap sx-8a450d4e" >
           <span class="cocomo-mode-pill">{{ cocomo_mode_label }} mode</span>
           <span class="cocomo-mode-tip">{{ cocomo_mode_tooltip }}</span>
@@ -28701,10 +28701,10 @@ struct ScanSetupTemplate {
         <div class="stat-chip">
           <div class="stat-chip-label">Input KSLOC</div>
           <div class="stat-chip-val">{{ cocomo_ksloc_str|commas }}K</div>
-          <div class="stat-chip-tip">KSLOC = Kilo Source Lines of Code (1 KSLOC = 1,000 lines). This is the primary input to the COCOMO model. Only executable code lines are counted &mdash; blank lines and comments are excluded from this total.</div>
+          <div class="stat-chip-tip">KSLOC = Kilo Source Lines of Code (1 KSLOC = 1,000 lines). This is the primary input to the COCOMO model. Only executable code lines are counted - blank lines and comments are excluded from this total.</div>
         </div>
       </div>
-      <div class="cocomo-box-note sx-32fb29ef" >COCOMO I (Constructive Cost Model) is a 1981 algorithmic model by Barry Boehm that converts SLOC into effort, schedule, and team-size estimates.<br>These are ballpark figures &mdash; actual outcomes vary widely by team experience, toolchain maturity, and domain complexity.</div>
+      <div class="cocomo-box-note sx-32fb29ef" >COCOMO I (Constructive Cost Model) is a 1981 algorithmic model by Barry Boehm that converts SLOC into effort, schedule, and team-size estimates.<br>These are ballpark figures - actual outcomes vary widely by team experience, toolchain maturity, and domain complexity.</div>
     </div>
     {% endif %}
 
@@ -28728,7 +28728,7 @@ struct ScanSetupTemplate {
           {% if has_coverage_data %}
           <div class="stat-chip-val sx-ccd997a1" >{{ cov_line_pct }}%</div>
           {% else %}
-          <div class="stat-chip-val sx-911ada61" >&mdash;</div>
+          <div class="stat-chip-val sx-911ada61" >-</div>
           {% endif %}
           <div class="stat-chip-label">Line Coverage</div>
           <div class="stat-chip-tip">Overall line coverage from LCOV / Cobertura / JaCoCo data</div>
@@ -28737,19 +28737,19 @@ struct ScanSetupTemplate {
           {% if !cov_fn_pct.is_empty() %}
           <div class="stat-chip-val sx-ccd997a1" >{{ cov_fn_pct }}%</div>
           {% else %}
-          <div class="stat-chip-val sx-911ada61" >&mdash;</div>
+          <div class="stat-chip-val sx-911ada61" >-</div>
           {% endif %}
           <div class="stat-chip-label">Fn Coverage</div>
-          <div class="stat-chip-tip">Overall function coverage — requires function-level LCOV data</div>
+          <div class="stat-chip-tip">Overall function coverage - requires function-level LCOV data</div>
         </div>
         <div class="stat-chip">
           {% if !cov_branch_pct.is_empty() %}
           <div class="stat-chip-val sx-ccd997a1" >{{ cov_branch_pct }}%</div>
           {% else %}
-          <div class="stat-chip-val sx-911ada61" >&mdash;</div>
+          <div class="stat-chip-val sx-911ada61" >-</div>
           {% endif %}
           <div class="stat-chip-label">Branch Coverage</div>
-          <div class="stat-chip-tip">Overall branch coverage — requires branch-level LCOV data</div>
+          <div class="stat-chip-tip">Overall branch coverage - requires branch-level LCOV data</div>
         </div>
       </div>
       {% if has_coverage_data %}
@@ -28777,7 +28777,7 @@ struct ScanSetupTemplate {
       <div class="toolbar-row sx-7564ec60" >
         <div>
           <h2>Visualizations</h2>
-          <p class="muted">Interactive charts for this scan — use the controls to switch views.</p>
+          <p class="muted">Interactive charts for this scan - use the controls to switch views.</p>
         </div>
       </div>
 
@@ -29064,7 +29064,7 @@ struct ScanSetupTemplate {
         function fitFs(t,w){var fs=Math.min(10,(w-4)/((String(t).length||1)*0.58));return fs>=6.5?Math.round(fs*10)/10:0;}
         var tot=D.reduce(function(a,d){return a+d.code;},0)||1;
 
-        // Donut chart — height matches the stacked-bar chart so both panels align
+        // Donut chart - height matches the stacked-bar chart so both panels align
         var rHb_d=28;
         var DH=Math.max(220,D.length*rHb_d+32);
         var cx=100,cy=Math.round(DH/2),Ro=88,Ri=48;
@@ -29129,7 +29129,7 @@ struct ScanSetupTemplate {
         });
         ds+='</svg>';
 
-        // Horizontal stacked-bar chart — fills container width
+        // Horizontal stacked-bar chart - fills container width
         var maxT=Math.max.apply(null,D.map(function(d){return d.physical||d.code+d.comments+d.blanks;}))||1;
         var LW=108,BW=260,svgW=LW+BW+68;
         var barRhb=Math.min(48,Math.max(28,Math.floor((DH-32)/D.length)));
@@ -29147,7 +29147,7 @@ struct ScanSetupTemplate {
           var ttv='Code: '+fmt(d.code)+'\nComments: '+fmt(d.comments)+'\nBlank: '+fmt(d.blanks)+'\nTotal: '+fmt(phys);
           bs+='<g class="lang-bar-row">';
           // Hit area ends just past the total label so empty space to the right of the
-          // bar does not trigger the tooltip — only the name, bar and total are hot.
+          // bar does not trigger the tooltip - only the name, bar and total are hot.
           var hitW=px(LW+phys/maxT*BW+8+(String(fmt(phys)).length*6.8)+6);
           bs+='<rect class="sx-83ac1cee"'+tt(d.lang,ttv)+' x="0" y="'+y+'" width="'+hitW+'" height="'+barBH+'" fill="transparent" />';
           bs+='<text class="sx-83ac1cee"'+tt(d.lang,ttv)+' x="'+(LW-6)+'" y="'+lmid+'" text-anchor="end" font-family="'+FONT+'" font-size="11" fill="#43342d" >'+esc(d.lang)+'</text>';
@@ -29239,7 +29239,7 @@ struct ScanSetupTemplate {
           if(!src)return;
           var overlay=document.createElement('div');
           overlay.className='r-chart-modal-overlay';
-          overlay.innerHTML='<div class="r-chart-modal sx-eb9a8e19" ><button class="r-chart-modal-close" aria-label="Close">&times;</button><div class="r-modal-header"><span class="r-chart-modal-title">Language Breakdown \u2014 Full View</span></div><div class="sx-9ccc4ca9" id="result-lang-overview-modal-wrap" ></div></div>';
+          overlay.innerHTML='<div class="r-chart-modal sx-eb9a8e19" ><button class="r-chart-modal-close" aria-label="Close">&times;</button><div class="r-modal-header"><span class="r-chart-modal-title">Language Breakdown - Full View</span></div><div class="sx-9ccc4ca9" id="result-lang-overview-modal-wrap" ></div></div>';
           document.body.appendChild(overlay);
           overlay.querySelector('.r-chart-modal-close').addEventListener('click',function(){document.body.removeChild(overlay);});
           overlay.addEventListener('click',function(e){if(e.target===overlay)document.body.removeChild(overlay);});
@@ -29429,7 +29429,7 @@ struct ScanSetupTemplate {
             s+='<line x1="'+PL+'" y1="'+px(y)+'" x2="'+(PL+cW)+'" y2="'+px(y)+'" stroke="rgba(128,128,128,0.18)" stroke-width="1"/>';
             if(t>0)s+='<text x="'+(PL-4)+'" y="'+(px(y)+4)+'" text-anchor="end" font-family="'+FONT+'" font-size="11" fill="currentColor" opacity="0.72">'+fmt(Math.round(maxC*t))+'</text>';
           });
-          // X grid lines (log1p scale — tick labels show actual file counts at those positions)
+          // X grid lines (log1p scale - tick labels show actual file counts at those positions)
           [0,0.25,0.5,0.75,1].forEach(function(t){
             var x=PL+cW*t;
             var xVal=t>0?Math.round(Math.expm1(t*logMaxF)):0;
@@ -29459,7 +29459,7 @@ struct ScanSetupTemplate {
           });
           s+='<text x="'+(PL+cW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-family="'+FONT+'" font-size="11" fill="currentColor" opacity="0.75">Files Analyzed</text>';
           s+='<text x="10" y="'+(PT+cH/2)+'" text-anchor="middle" font-family="'+FONT+'" font-size="11" fill="currentColor" opacity="0.75" transform="rotate(-90,10,'+(PT+cH/2)+')">Code Lines</text>';
-          // Legend (right side — top languages, max 2 columns, fills height)
+          // Legend (right side - top languages, max 2 columns, fills height)
           var legX=PL+cW+LG;
           var legBlockH=legPerCol*legRowH;
           var legY0=Math.max(8,Math.floor((H-legBlockH)/2));
@@ -29530,7 +29530,7 @@ struct ScanSetupTemplate {
               +'<option value="variables"'+(key==='variables'?' selected':'')+'>Variables</option>'
               +'<option value="imports"'+(key==='imports'?' selected':'')+'>Imports</option>'
               +'<option value="tests"'+(key==='tests'?' selected':'')+'>Tests</option>';
-            overlay.innerHTML='<div class="r-chart-modal sx-f4f5192a" ><button class="r-chart-modal-close" aria-label="Close">&times;</button><div class="r-modal-header"><span class="r-chart-modal-title">Semantic Metrics \u2014 Full View</span><select class="r-chart-select" id="r-sem-modal-metric">'+optHtml+'</select></div><div id="r-sem-modal-chart" class="r-expand-modal-chart" data-sx-style="height:'+modalH+'px;width:100%;overflow:hidden;"></div></div>';
+            overlay.innerHTML='<div class="r-chart-modal sx-f4f5192a" ><button class="r-chart-modal-close" aria-label="Close">&times;</button><div class="r-modal-header"><span class="r-chart-modal-title">Semantic Metrics - Full View</span><select class="r-chart-select" id="r-sem-modal-metric">'+optHtml+'</select></div><div id="r-sem-modal-chart" class="r-expand-modal-chart" data-sx-style="height:'+modalH+'px;width:100%;overflow:hidden;"></div></div>';
             document.body.appendChild(overlay);
             overlay.querySelector('.r-chart-modal-close').addEventListener('click',function(){document.body.removeChild(overlay);});
             overlay.addEventListener('click',function(e){if(e.target===overlay)document.body.removeChild(overlay);});
@@ -29547,7 +29547,7 @@ struct ScanSetupTemplate {
             var overlay=document.createElement('div');
             overlay.className='r-chart-modal-overlay';
             var subHtml=subtitle?'<span class="r-chart-modal-subtitle">'+subtitle+'</span>':'';
-            var hdr='<div class="r-modal-header"><span class="r-chart-modal-title">'+title+' \u2014 Full View</span>'+(ctrlHtml||'')+'</div>';
+            var hdr='<div class="r-modal-header"><span class="r-chart-modal-title">'+title+' - Full View</span>'+(ctrlHtml||'')+'</div>';
             overlay.innerHTML='<div class="r-chart-modal sx-f4f5192a" ><button class="r-chart-modal-close" aria-label="Close">&times;</button>'+hdr+subHtml+'<div class="r-expand-modal-chart" data-sx-style="width:100%;height:'+mH+'px;overflow:hidden;"></div></div>';
             document.body.appendChild(overlay);
             overlay.querySelector('.r-chart-modal-close').addEventListener('click',function(){document.body.removeChild(overlay);});
@@ -29898,7 +29898,7 @@ struct ScanSetupTemplate {
   </script>
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -29960,7 +29960,7 @@ struct ScanSetupTemplate {
           copyBtn.textContent = 'Copied!';
           setTimeout(function() { copyBtn.textContent = orig; }, 2000);
         } catch(e) {
-          alert('Clipboard write failed \u2014 check browser permissions.');
+          alert('Clipboard write failed - check browser permissions.');
         }
       });
     }
@@ -30080,18 +30080,18 @@ struct ScanSetupTemplate {
       if(dot){dot.style.background='#8a8a8a';dot.style.boxShadow='none';}
       if(pingEl)pingEl.textContent='';
       if(lbl)lbl.textContent='Offline';
-      if(tip){var tn=tip.firstChild;if(tn&&tn.nodeType===3){tn.nodeValue='Saved offline report \u2014 not connected to a server. ';}}
-      if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved offline report';
+      if(tip){var tn=tip.firstChild;if(tn&&tn.nodeType===3){tn.nodeValue='Saved offline report - not connected to a server. ';}}
+      if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved offline report';
       return;
     }
     doPing();
     setInterval(doPing,5000);
-    if(fm){var isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';fm.textContent='oxide-sloc v{{ version }} \u2014 Mode: '+(isServer?'Network Server':'Local');}
+    if(fm){var isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');}
   })();</script>
   <script nonce="{{ csp_nonce }}">(function(){
     if(!(document.body.classList.contains('offline-view')||location.protocol==='file:'))return;
     document.body.classList.add('offline-view');
-    var msg='Unavailable in a saved offline report \u2014 open this run in a running oxide-sloc server to use this.';
+    var msg='Unavailable in a saved offline report - open this run in a running oxide-sloc server to use this.';
     // Server-only action buttons (they call the running server via fetch/XHR): disable outright.
     Array.prototype.forEach.call(document.querySelectorAll('#download-bundle-btn,#delete-run-btn,.open-folder-button,.open-path-btn,#postConfluenceBtn'),function(b){
       b.disabled=true;b.classList.add('offline-na');b.title=msg;
@@ -30141,7 +30141,7 @@ struct ResultTemplate {
     prev_run_id: Option<String>,
     prev_run_timestamp: Option<String>,
     prev_run_code_lines: Option<u64>,
-    // Previous scan summary columns (pre-formatted; "—" when no prior scan)
+    // Previous scan summary columns (pre-formatted; "-" when no prior scan)
     prev_fa_str: String,
     prev_fs_str: String,
     prev_pl_str: String,
@@ -30207,7 +30207,7 @@ struct ResultTemplate {
     has_semantic_data: bool,
     pdf_generating: bool,
     csp_nonce: String,
-    /// Whether Confluence integration is configured — shows Post button when true.
+    /// Whether Confluence integration is configured - shows Post button when true.
     confluence_configured: bool,
     server_mode: bool,
     /// Header/footer identification banner, mirrored from the HTML/PDF report.
@@ -30215,7 +30215,7 @@ struct ResultTemplate {
     run_id_short: String,
     /// True when rendering the static offline `index.html`. Adds `offline-view` to
     /// `<body>` so server-only actions (nav routes, downloads, delete, PDF generation)
-    /// are greyed out and footer server-links are disabled — see the offline CSS/JS below.
+    /// are greyed out and footer server-links are disabled - see the offline CSS/JS below.
     is_offline: bool,
     /// Total cyclomatic complexity score across all analyzed files.
     cyclomatic_complexity: u64,
@@ -30245,13 +30245,13 @@ struct ResultTemplate {
     complexity_alert: u32,
     /// Whether any file has coverage data attached.
     has_coverage_data: bool,
-    /// Overall line coverage percentage string, e.g. "87.3" — empty if no data.
+    /// Overall line coverage percentage string, e.g. "87.3" - empty if no data.
     cov_line_pct: String,
-    /// Overall function coverage percentage string — empty if no data.
+    /// Overall function coverage percentage string - empty if no data.
     cov_fn_pct: String,
-    /// Overall branch coverage percentage string — empty if no branch data.
+    /// Overall branch coverage percentage string - empty if no branch data.
     cov_branch_pct: String,
-    /// Lines hit / lines found summary, e.g. "1 247 / 1 432" — empty if no data.
+    /// Lines hit / lines found summary, e.g. "1 247 / 1 432" - empty if no data.
     cov_lines_summary: String,
     /// Pre-rendered Code Ownership panel (contributor table + Combine-contributors merge UI).
     /// Empty when the run has no blame attribution or on the static offline mirror.
@@ -30380,7 +30380,7 @@ struct ResultTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -30398,7 +30398,7 @@ struct ResultTemplate {
     <div class="wait-panel">
       <div class="wait-badge"><span class="pulse-dot"></span>Analysis running</div>
       <h2 class="wait-title">Analyzing your project…</h2>
-      <p class="wait-sub">Scanning files, detecting languages, and counting lines — stay for a live view of the results.</p>
+      <p class="wait-sub">Scanning files, detecting languages, and counting lines - stay for a live view of the results.</p>
       <div class="path-block">{{ project_path }}</div>
       <div class="metrics-row">
         <div class="metric-card">
@@ -30420,7 +30420,7 @@ struct ResultTemplate {
       </div>
       <div class="progress-bar-wrap"><div class="progress-bar"></div></div>
       <div class="warn-slow hidden" id="warn-slow">
-        This is taking longer than usual. Large repositories with many files can take several minutes. Hang tight — the analysis is still running in the background.
+        This is taking longer than usual. Large repositories with many files can take several minutes. Hang tight - the analysis is still running in the background.
       </div>
       <div class="err-panel hidden" id="err-panel">
         <strong>Analysis failed</strong>
@@ -30531,7 +30531,7 @@ struct ResultTemplate {
                 warnShown = true;
                 var ws = document.getElementById('warn-slow');
                 if (ws) {
-                  ws.textContent = 'Attributing authorship: running git blame on every source file across the repo and all submodules. This is the slowest stage and scales with file count — the counter above shows live progress.';
+                  ws.textContent = 'Attributing authorship: running git blame on every source file across the repo and all submodules. This is the slowest stage and scales with file count - the counter above shows live progress.';
                   ws.classList.remove('hidden');
                 }
               }
@@ -30564,7 +30564,7 @@ struct ResultTemplate {
   </script>
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -30628,8 +30628,8 @@ struct ResultTemplate {
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -30783,7 +30783,7 @@ struct ScanWaitTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -30839,13 +30839,13 @@ struct ScanWaitTemplate {
             </button>
           </div>
           <p class="bug-report-hint sx-d0466aa3" id="br-hint-online" >Paste the report into a new GitHub issue, or click <strong>Open GitHub Issue</strong> to open a pre-filled draft. Remove any file paths you prefer not to share before posting.</p>
-          <p class="bug-report-hint sx-d0466aa3" id="br-hint-offline" ><strong>Air-gapped system detected</strong> &mdash; GitHub is not reachable from this machine. Copy or save the report above, then open a <a href="https://github.com/oxide-sloc/oxide-sloc/issues/new" target="_blank" rel="noopener noreferrer">GitHub issue</a> from a connected machine and paste it there.</p>
+          <p class="bug-report-hint sx-d0466aa3" id="br-hint-offline" ><strong>Air-gapped system detected</strong> - GitHub is not reachable from this machine. Copy or save the report above, then open a <a href="https://github.com/oxide-sloc/oxide-sloc/issues/new" target="_blank" rel="noopener noreferrer">GitHub issue</a> from a connected machine and paste it there.</p>
         </div>
       </div>
     </div>
   </div>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} &mdash; local code metrics workbench &nbsp;&middot;&nbsp;
+    oxide-sloc v{{ version }} - local code metrics workbench &nbsp;&middot;&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -31023,8 +31023,8 @@ struct ScanWaitTemplate {
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -31196,7 +31196,7 @@ struct ErrorTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running &mdash; accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -31215,7 +31215,7 @@ struct ErrorTemplate {
     <div id="locate-meta" hidden data-expected="{{ expected_filename }}" data-run-id="{{ run_id }}" data-redirect="/runs/{{ artifact_type }}/{{ run_id }}"></div>
     <div class="panel">
       <h1>Report File Not Found</h1>
-      <p class="panel-subtitle">The report file could not be found &mdash; the output folder may have been moved or renamed. Select the <strong>top-level scan output folder</strong> to restore it.</p>
+      <p class="panel-subtitle">The report file could not be found - the output folder may have been moved or renamed. Select the <strong>top-level scan output folder</strong> to restore it.</p>
       <div class="field-label">Missing file</div>
       <div class="filename-chip">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
@@ -31243,7 +31243,7 @@ struct ErrorTemplate {
         </div>
         <div class="success-inline" id="locate-success">
           <svg class="sx-5becf0bb" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Scan restored &mdash; loading report&hellip;</span>
+          <span>Scan restored - loading report&hellip;</span>
         </div>
         <div class="btn-row">
           <button type="button" id="locate-submit-btn" class="btn-primary" disabled>Restore Report</button>
@@ -31252,7 +31252,7 @@ struct ErrorTemplate {
         <div class="folder-hint-shell">
           <div class="folder-hint-hdr">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            Expected Folder Structure &mdash; Select the Top-Level Folder
+            Expected Folder Structure - Select the Top-Level Folder
           </div>
           <div class="folder-hint-body">
             <div class="fh-row">
@@ -31298,7 +31298,7 @@ struct ErrorTemplate {
     </div>
   </div>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} &mdash; local code metrics workbench &nbsp;&middot;&nbsp;
+    oxide-sloc v{{ version }} - local code metrics workbench &nbsp;&middot;&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -31560,7 +31560,7 @@ struct LocateFileTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -31580,10 +31580,10 @@ struct LocateFileTemplate {
       <h1>Scan Files Moved</h1>
       <p class="panel-subtitle">The scan output folder was moved, renamed, or deleted. Browse to its new location to restore the comparison.</p>
       <div class="error-box" id="relocate-error-box">{{ message }}</div>
-      <div class="success-box" id="relocate-success-box">Scan restored — redirecting&hellip;</div>
+      <div class="success-box" id="relocate-success-box">Scan restored - redirecting&hellip;</div>
       <div class="relocate-section">
         <h2>Locate Scan Output</h2>
-        <p>Select the <strong>top-level</strong> scan output folder (the one named <code>project_YYYYMMDD-HHMM-&hellip;</code>). Result files will be found inside it automatically &mdash; do not navigate into a subfolder.</p>
+        <p>Select the <strong>top-level</strong> scan output folder (the one named <code>project_YYYYMMDD-HHMM-&hellip;</code>). Result files will be found inside it automatically - do not navigate into a subfolder.</p>
         <div class="relocate-row">
           <input type="text" id="relocate-folder" name="folder_path"
                  value="{{ folder_hint }}"
@@ -31604,7 +31604,7 @@ struct LocateFileTemplate {
     </div>
   </div>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} — local code metrics workbench &nbsp;&middot;&nbsp;
+    oxide-sloc v{{ version }} - local code metrics workbench &nbsp;&middot;&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -31685,8 +31685,8 @@ struct LocateFileTemplate {
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -31915,7 +31915,7 @@ struct RelocateScanTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -31940,7 +31940,7 @@ struct RelocateScanTemplate {
     {% if linked_count > 0 %}
     <div class="toast-success">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      {% if linked_count == 1 %}Report linked — it now appears{% else %}{{ linked_count }} reports linked — they now appear{% endif %} in the list below.
+      {% if linked_count == 1 %}Report linked - it now appears{% else %}{{ linked_count }} reports linked - they now appear{% endif %} in the list below.
     </div>
     {% endif %}
     <div class="watched-bar">
@@ -31949,7 +31949,7 @@ struct RelocateScanTemplate {
         <span class="watched-label">Watched Folders</span>
         <div class="watched-chips">
           {% if server_mode %}
-          <span class="watched-none">Network Server mode — watched folder settings can only be modified by the host administrator.</span>
+          <span class="watched-none">Network Server mode - watched folder settings can only be modified by the host administrator.</span>
           {% else %}
           {% for dir in watched_dirs %}
           <span class="watched-chip">
@@ -31962,7 +31962,7 @@ struct RelocateScanTemplate {
           </span>
           {% endfor %}
           {% if watched_dirs.is_empty() %}
-          <span class="watched-none">No folders watched — click Choose to add one</span>
+          <span class="watched-none">No folders watched - click Choose to add one</span>
           {% endif %}
           {% endif %}
         </div>
@@ -31984,7 +31984,7 @@ struct RelocateScanTemplate {
       <div class="scan-overlay-card">
         <div class="scan-spinner"></div>
         <div class="scan-overlay-text">Scanning folder…</div>
-        <div class="scan-overlay-sub">Reading reports and building metrics — this can take a moment for large folders.</div>
+        <div class="scan-overlay-sub">Reading reports and building metrics - this can take a moment for large folders.</div>
       </div>
     </div>
     <style nonce="{{ csp_nonce }}">
@@ -31999,9 +31999,9 @@ struct RelocateScanTemplate {
     {% if total_scans > 0 %}
     <div class="summary-strip">
       <div class="stat-chip"><div class="stat-chip-tip">Total scan runs recorded in this workspace</div><div class="stat-chip-val">{{ total_scans }}</div><div class="stat-chip-label">Total scans</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Source lines of code in the most recent scan — excludes comments and blank lines</div><div class="stat-chip-val" id="agg-code">—</div><div class="stat-chip-label">Latest code lines</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Number of source files analyzed in the most recent scan</div><div class="stat-chip-val" id="agg-files">—</div><div class="stat-chip-label">Latest files</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Number of distinct projects tracked across all scans in this workspace</div><div class="stat-chip-val" id="agg-projects">—</div><div class="stat-chip-label">Projects tracked</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Source lines of code in the most recent scan - excludes comments and blank lines</div><div class="stat-chip-val" id="agg-code">-</div><div class="stat-chip-label">Latest code lines</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Number of source files analyzed in the most recent scan</div><div class="stat-chip-val" id="agg-files">-</div><div class="stat-chip-label">Latest files</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Number of distinct projects tracked across all scans in this workspace</div><div class="stat-chip-val" id="agg-projects">-</div><div class="stat-chip-label">Projects tracked</div></div>
     </div>
     {% endif %}
 
@@ -32010,7 +32010,7 @@ struct RelocateScanTemplate {
         <div>
           <h1>View Reports</h1>
           <p class="panel-meta">{{ total_scans }} report(s) available. Use the View or PDF button to open a report.</p>
-          {% if server_mode %}<p class="panel-meta sx-4db908e4" >Showing all scans from all users on this server — scan history is shared across authenticated sessions.</p>{% endif %}
+          {% if server_mode %}<p class="panel-meta sx-4db908e4" >Showing all scans from all users on this server - scan history is shared across authenticated sessions.</p>{% endif %}
         </div>
         <div class="flex-row">
           <button type="button" class="export-btn" id="export-csv-btn">
@@ -32082,9 +32082,9 @@ struct RelocateScanTemplate {
               <td><span class="metric-num">{{ entry.code_lines }}</span></td>
               <td><span class="metric-num">{{ entry.comment_lines }}</span></td>
               <td><span class="metric-num">{{ entry.blank_lines }}</span></td>
-              <td>{% if !entry.git_branch.is_empty() %}<span class="git-chip">{{ entry.git_branch }}</span>{% else %}<span class="metric-secondary">&#8212;</span>{% endif %}{% if !entry.work_category.is_empty() %} <span class="work-badge" style="background:{{ entry.work_category_color }};" title="Dominant kind of work merged over the activity window">{{ entry.work_category }}</span>{% endif %}</td>
-              <td>{% if !entry.git_commit.is_empty() %}<span class="git-chip git-commit-chip" data-full-commit="{{ entry.git_commit_long }}">{{ entry.git_commit }}</span>{% else %}<span class="metric-secondary">&#8212;</span>{% endif %}</td>
-              <td>{% if !entry.performed_by.is_empty() %}<span class="git-chip"{% if !entry.scan_os.is_empty() %} title="OS: {{ entry.scan_os }}"{% endif %}>{{ entry.performed_by }}</span>{% else %}<span class="metric-secondary">&#8212;</span>{% endif %}</td>
+              <td>{% if !entry.git_branch.is_empty() %}<span class="git-chip">{{ entry.git_branch }}</span>{% else %}<span class="metric-secondary">-</span>{% endif %}{% if !entry.work_category.is_empty() %} <span class="work-badge" style="background:{{ entry.work_category_color }};" title="Dominant kind of work merged over the activity window">{{ entry.work_category }}</span>{% endif %}</td>
+              <td>{% if !entry.git_commit.is_empty() %}<span class="git-chip git-commit-chip" data-full-commit="{{ entry.git_commit_long }}">{{ entry.git_commit }}</span>{% else %}<span class="metric-secondary">-</span>{% endif %}</td>
+              <td>{% if !entry.performed_by.is_empty() %}<span class="git-chip"{% if !entry.scan_os.is_empty() %} title="OS: {{ entry.scan_os }}"{% endif %}>{{ entry.performed_by }}</span>{% else %}<span class="metric-secondary">-</span>{% endif %}</td>
               <td class="report-cell">
                 <div class="actions-cell">
                   {% if entry.has_json %}<a class="btn primary rpt-btn" href="/runs/result/{{ entry.run_id }}" target="_blank" rel="noopener" title="Open full interactive result report">View</a>{% else %}<a class="btn primary rpt-btn" href="/runs/html/{{ entry.run_id }}" target="_blank" rel="noopener" title="View HTML report">View</a>{% endif %}
@@ -32126,7 +32126,7 @@ struct RelocateScanTemplate {
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -32198,7 +32198,7 @@ struct RelocateScanTemplate {
           r.style.display = shown[r.dataset.run] ? '' : 'none';
         });
         var rl = document.getElementById('page-range-label');
-        if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '\u2013' + end + ' of ' + total : 'No results';
+        if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '-' + end + ' of ' + total : 'No results';
         var info = document.getElementById('pagination-info');
         if (info) info.textContent = 'Page ' + currentPage + ' of ' + totalPages;
         var btns = document.getElementById('pagination-btns');
@@ -32755,7 +32755,7 @@ struct RelocateScanTemplate {
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   }());
   </script>
-  <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl&&lbl.textContent==='Server')lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';if(lbl&&lbl.textContent==='Server')lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -32996,7 +32996,7 @@ struct HistoryTemplate {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -33018,7 +33018,7 @@ struct HistoryTemplate {
         <span class="watched-label">Watched Folders</span>
         <div class="watched-chips">
           {% if server_mode %}
-          <span class="watched-none">Network Server mode — watched folder settings can only be modified by the host administrator.</span>
+          <span class="watched-none">Network Server mode - watched folder settings can only be modified by the host administrator.</span>
           {% else %}
           {% for dir in watched_dirs %}
           <span class="watched-chip">
@@ -33031,7 +33031,7 @@ struct HistoryTemplate {
           </span>
           {% endfor %}
           {% if watched_dirs.is_empty() %}
-          <span class="watched-none">No folders watched — click Choose to add one</span>
+          <span class="watched-none">No folders watched - click Choose to add one</span>
           {% endif %}
           {% endif %}
         </div>
@@ -33053,7 +33053,7 @@ struct HistoryTemplate {
       <div class="scan-overlay-card">
         <div class="scan-spinner"></div>
         <div class="scan-overlay-text">Scanning folder…</div>
-        <div class="scan-overlay-sub">Reading reports and building metrics — this can take a moment for large folders.</div>
+        <div class="scan-overlay-sub">Reading reports and building metrics - this can take a moment for large folders.</div>
       </div>
     </div>
     <style nonce="{{ csp_nonce }}">
@@ -33068,9 +33068,9 @@ struct HistoryTemplate {
     {% if total_scans > 0 %}
     <div class="summary-strip">
       <div class="stat-chip"><div class="stat-chip-tip">Total scan runs available for comparison</div><div class="stat-chip-val">{{ total_scans }}</div><div class="stat-chip-label">Total scans</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Source lines of code in the most recent scan — excludes comments and blank lines</div><div class="stat-chip-val" id="agg-code">—</div><div class="stat-chip-label">Latest code lines</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Number of source files analyzed in the most recent scan</div><div class="stat-chip-val" id="agg-files">—</div><div class="stat-chip-label">Latest files</div></div>
-      <div class="stat-chip"><div class="stat-chip-tip">Number of distinct projects tracked across all scans in this workspace</div><div class="stat-chip-val" id="agg-projects">—</div><div class="stat-chip-label">Projects tracked</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Source lines of code in the most recent scan - excludes comments and blank lines</div><div class="stat-chip-val" id="agg-code">-</div><div class="stat-chip-label">Latest code lines</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Number of source files analyzed in the most recent scan</div><div class="stat-chip-val" id="agg-files">-</div><div class="stat-chip-label">Latest files</div></div>
+      <div class="stat-chip"><div class="stat-chip-tip">Number of distinct projects tracked across all scans in this workspace</div><div class="stat-chip-val" id="agg-projects">-</div><div class="stat-chip-label">Projects tracked</div></div>
     </div>
     {% endif %}
     <section class="panel">
@@ -33103,7 +33103,7 @@ struct HistoryTemplate {
       <div class="scope-panel hidden" id="scope-panel">
         <div class="scope-panel-label">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"></path></svg>
-          Compare scope — choose what to include
+          Compare scope - choose what to include
         </div>
         <div class="scope-options" id="scope-options"></div>
       </div>
@@ -33111,7 +33111,7 @@ struct HistoryTemplate {
       <div class="hint-right-wrap sx-f9538e2a" >
         <div class="instruction-bar sx-2f0d883e" >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          Select rows from the <strong>same project</strong>, then press <strong>Compare</strong> — or use <strong>Compare All</strong> for a full project history.
+          Select rows from the <strong>same project</strong>, then press <strong>Compare</strong> - or use <strong>Compare All</strong> for a full project history.
         </div>
       </div>
       {% endif %}
@@ -33159,9 +33159,9 @@ struct HistoryTemplate {
               <td><span class="metric-num">{{ entry.code_lines }}</span></td>
               <td><span class="metric-num">{{ entry.comment_lines }}</span></td>
               <td><span class="metric-num">{{ entry.blank_lines }}</span></td>
-              <td>{% if !entry.git_branch.is_empty() %}<span class="git-chip">{{ entry.git_branch }}</span>{% else %}<span class="sx-eac76940" >&#8212;</span>{% endif %}{% if !entry.work_category.is_empty() %} <span class="work-badge" style="background:{{ entry.work_category_color }};" title="Dominant kind of work merged over the activity window">{{ entry.work_category }}</span>{% endif %}</td>
-              <td>{% if !entry.git_commit.is_empty() %}<span class="git-chip git-commit-chip sx-53f53688"  data-full-commit="{{ entry.git_commit_long }}">{{ entry.git_commit }}</span>{% else %}<span class="sx-eac76940" >&#8212;</span>{% endif %}</td>
-              <td class="sx-bf562f19" >{% if !entry.submodule_links.is_empty() %}<div class="submod-chips-cell">{% for sub in entry.submodule_links %}<span class="submod-chip">{{ sub.name }}</span>{% endfor %}</div>{% else %}<span class="sx-eac76940" >&#8212;</span>{% endif %}</td>
+              <td>{% if !entry.git_branch.is_empty() %}<span class="git-chip">{{ entry.git_branch }}</span>{% else %}<span class="sx-eac76940" >-</span>{% endif %}{% if !entry.work_category.is_empty() %} <span class="work-badge" style="background:{{ entry.work_category_color }};" title="Dominant kind of work merged over the activity window">{{ entry.work_category }}</span>{% endif %}</td>
+              <td>{% if !entry.git_commit.is_empty() %}<span class="git-chip git-commit-chip sx-53f53688"  data-full-commit="{{ entry.git_commit_long }}">{{ entry.git_commit }}</span>{% else %}<span class="sx-eac76940" >-</span>{% endif %}</td>
+              <td class="sx-bf562f19" >{% if !entry.submodule_links.is_empty() %}<div class="submod-chips-cell">{% for sub in entry.submodule_links %}<span class="submod-chip">{{ sub.name }}</span>{% endfor %}</div>{% else %}<span class="sx-eac76940" >-</span>{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -33187,7 +33187,7 @@ struct HistoryTemplate {
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -33266,7 +33266,7 @@ struct HistoryTemplate {
           r.style.display = shown[r.dataset.run] ? '' : 'none';
         });
         var rl = document.getElementById('page-range-label');
-        if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '\u2013' + end + ' of ' + total : 'No results';
+        if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '-' + end + ' of ' + total : 'No results';
         var info = document.getElementById('pagination-info');
         if (info) info.textContent = 'Page ' + currentPage + ' of ' + totalPages;
         var btns = document.getElementById('pagination-btns');
@@ -33401,7 +33401,7 @@ struct HistoryTemplate {
       buildCompareAllBar();
 
       // ── Row selection state ───────────────────────────────────────────────
-      // Any scan can be compared against any other — across different Watched Folders and
+      // Any scan can be compared against any other - across different Watched Folders and
       // regardless of project label or scan type. No row is ever locked out of a selection.
       var selected = [];
 
@@ -33525,7 +33525,7 @@ struct HistoryTemplate {
           return div;
         }
 
-        opts.appendChild(makeOption('all', 'Full scan', 'All files \u2014 super-repo and submodules combined'));
+        opts.appendChild(makeOption('all', 'Full scan', 'All files - super-repo and submodules combined'));
         var sep = document.createElement('span');
         sep.className = 'scope-option-sep';
         opts.appendChild(sep);
@@ -33544,7 +33544,7 @@ struct HistoryTemplate {
           else if (selectedScope.indexOf('sub:') === 0) url += '&sub=' + encodeURIComponent(selectedScope.slice(4));
           window.location.href = url;
         } else {
-          // Multi-scan timeline (N >= 3) — pass scope params too.
+          // Multi-scan timeline (N >= 3) - pass scope params too.
           var url = '/multi-compare?runs=' + selected.map(encodeURIComponent).join(',');
           if (selectedScope === 'super') url += '&scope=super';
           else if (selectedScope.indexOf('sub:') === 0) url += '&sub=' + encodeURIComponent(selectedScope.slice(4));
@@ -33668,8 +33668,8 @@ struct HistoryTemplate {
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -34041,7 +34041,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -34061,14 +34061,14 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       <div class="hero-header">
         <div>
           <h1 class="delta-title">Scan Delta</h1>
-          <p class="delta-desc">Side-by-side metric comparison between two scans — code line deltas, file changes, and language breakdown.</p>
+          <p class="delta-desc">Side-by-side metric comparison between two scans - code line deltas, file changes, and language breakdown.</p>
           <div class="sx-3d0e741f" >
             {% if let Some(sub) = active_submodule %}
-            <span class="muted sx-43e9c079" >Submodule <strong>{{ sub }}</strong> — two scans of</span>
+            <span class="muted sx-43e9c079" >Submodule <strong>{{ sub }}</strong> - two scans of</span>
             {% else if super_scope_active %}
-            <span class="muted sx-43e9c079" >Super-repo only (submodules excluded) — two scans of</span>
+            <span class="muted sx-43e9c079" >Super-repo only (submodules excluded) - two scans of</span>
             {% else %}
-            <span class="muted sx-43e9c079" >Full scan — two scans of</span>
+            <span class="muted sx-43e9c079" >Full scan - two scans of</span>
             {% endif %}
             <a class="path-link sx-eac12633" id="project-path-link" data-folder="{{ project_path }}" href="#" >{{ project_path }}</a>
           </div>
@@ -34093,7 +34093,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         <div class="submod-scope-divider"></div>
         <a class="submod-scope-btn{% if active_submodule.is_none() && !super_scope_active %} active{% endif %}"
            href="/compare?a={{ baseline_run_id }}&amp;b={{ current_run_id }}"
-           title="All files — super-repo and all submodules combined">Full scan</a>
+           title="All files - super-repo and all submodules combined">Full scan</a>
         <a class="submod-scope-btn{% if super_scope_active %} active{% endif %}"
            href="/compare?a={{ baseline_run_id }}&amp;b={{ current_run_id }}&amp;scope=super"
            title="Only files that are not part of any submodule">Super-repo only</a>
@@ -34124,11 +34124,11 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           <a class="meta-card-commit" href="/runs/html/{{ baseline_run_id }}" target="_blank">{{ baseline_run_id_short }}</a>
           {% endif %}
           <div class="meta-card-rows">
-            <div class="meta-card-row"><span class="meta-label">Branch:</span>{% if !baseline_git_branch.is_empty() %}<span class="git-chip">{{ baseline_git_branch }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
-            <div class="meta-card-row"><span class="meta-label">Last commit on:</span>{% if let Some(date) = baseline_git_commit_date %}<span class="meta-value">{{ date }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
-            <div class="meta-card-row"><span class="meta-label">Last commit by:</span>{% if let Some(author) = baseline_git_author %}<span class="meta-value"><span class="cmp-author-val">{{ author }}</span><span class="cmp-author-handle"></span></span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Branch:</span>{% if !baseline_git_branch.is_empty() %}<span class="git-chip">{{ baseline_git_branch }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Last commit on:</span>{% if let Some(date) = baseline_git_commit_date %}<span class="meta-value">{{ date }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Last commit by:</span>{% if let Some(author) = baseline_git_author %}<span class="meta-value"><span class="cmp-author-val">{{ author }}</span><span class="cmp-author-handle"></span></span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
             <div class="meta-card-row"><span class="meta-label">Scanned on:</span><span class="meta-value ts-local" data-utc-ms="{{ baseline_timestamp_utc_ms }}">{{ baseline_timestamp }}</span></div>
-            <div class="meta-card-row"><span class="meta-label">Scanned by:</span>{% if !baseline_performed_by.is_empty() %}<span class="git-chip">{{ baseline_performed_by }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Scanned by:</span>{% if !baseline_performed_by.is_empty() %}<span class="git-chip">{{ baseline_performed_by }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
             {% if let Some(tags) = baseline_git_tags %}
             <div class="meta-card-row"><span class="meta-label">Tags:</span><span class="meta-value">{{ tags }}</span></div>
             {% endif %}
@@ -34156,11 +34156,11 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           <a class="meta-card-commit" href="/runs/html/{{ current_run_id }}" target="_blank">{{ current_run_id_short }}</a>
           {% endif %}
           <div class="meta-card-rows">
-            <div class="meta-card-row"><span class="meta-label">Branch:</span>{% if !current_git_branch.is_empty() %}<span class="git-chip">{{ current_git_branch }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
-            <div class="meta-card-row"><span class="meta-label">Last commit on:</span>{% if let Some(date) = current_git_commit_date %}<span class="meta-value">{{ date }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
-            <div class="meta-card-row"><span class="meta-label">Last commit by:</span>{% if let Some(author) = current_git_author %}<span class="meta-value"><span class="cmp-author-val">{{ author }}</span><span class="cmp-author-handle"></span></span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Branch:</span>{% if !current_git_branch.is_empty() %}<span class="git-chip">{{ current_git_branch }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Last commit on:</span>{% if let Some(date) = current_git_commit_date %}<span class="meta-value">{{ date }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Last commit by:</span>{% if let Some(author) = current_git_author %}<span class="meta-value"><span class="cmp-author-val">{{ author }}</span><span class="cmp-author-handle"></span></span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
             <div class="meta-card-row"><span class="meta-label">Scanned on:</span><span class="meta-value ts-local" data-utc-ms="{{ current_timestamp_utc_ms }}">{{ current_timestamp }}</span></div>
-            <div class="meta-card-row"><span class="meta-label">Scanned by:</span>{% if !current_performed_by.is_empty() %}<span class="git-chip">{{ current_performed_by }}</span>{% else %}<span class="meta-value">—</span>{% endif %}</div>
+            <div class="meta-card-row"><span class="meta-label">Scanned by:</span>{% if !current_performed_by.is_empty() %}<span class="git-chip">{{ current_performed_by }}</span>{% else %}<span class="meta-value">-</span>{% endif %}</div>
             {% if let Some(tags) = current_git_tags %}
             <div class="meta-card-row"><span class="meta-label">Tags:</span><span class="meta-value">{{ tags }}</span></div>
             {% endif %}
@@ -34225,13 +34225,13 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       </div>
       <div class="insights-panel">
         <div class="insight-card">
-          <div class="dc-tip up">Sum of code lines added or grown across all files between the two scans.<br>Only counts files where the current scan has more code than the baseline — shrunk files do not contribute here.</div>
+          <div class="dc-tip up">Sum of code lines added or grown across all files between the two scans.<br>Only counts files where the current scan has more code than the baseline - shrunk files do not contribute here.</div>
           <div class="insight-label">Lines Added</div>
           <div class="insight-val pos">+{{ code_lines_added|commas }}</div>
           <div class="insight-sub">New or grown source lines</div>
         </div>
         <div class="insight-card">
-          <div class="dc-tip up">Sum of code lines removed or shrunk across all files between the two scans.<br>Only counts files where the current scan has fewer code lines than the baseline — grown files do not contribute here.</div>
+          <div class="dc-tip up">Sum of code lines removed or shrunk across all files between the two scans.<br>Only counts files where the current scan has fewer code lines than the baseline - grown files do not contribute here.</div>
           <div class="insight-label">Lines Removed</div>
           <div class="insight-val neg">&minus;{{ code_lines_removed|commas }}</div>
           <div class="insight-sub">Deleted or shrunk source lines</div>
@@ -34255,17 +34255,17 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           <div class="insight-sub">Added + removed + modified + unmodified</div>
         </div>
         <div class="insight-card">
-          <div class="dc-tip up">Measures total editing activity relative to codebase size.<br>Formula: (lines added + lines removed) &divide; baseline code lines &times; 100%.<br>Above 20% = high activity<br>5&ndash;20% = normal velocity<br>Below 5% = stable baseline.</div>
+          <div class="dc-tip up">Measures total editing activity relative to codebase size.<br>Formula: (lines added + lines removed) &divide; baseline code lines &times; 100%.<br>Above 20% = high activity<br>5-20% = normal velocity<br>Below 5% = stable baseline.</div>
           <div class="insight-label">Churn Rate</div>
           <div class="insight-val {{ churn_rate_class }}">{{ churn_rate_str }}</div>
-          <div class="insight-sub">{% if new_scope %}No prior baseline for this scope{% else if churn_rate_class == "high" %}High activity — verify scope{% else if churn_rate_class == "med" %}Normal development velocity{% else %}Stable baseline{% endif %} · (added + removed) ÷ baseline</div>
+          <div class="insight-sub">{% if new_scope %}No prior baseline for this scope{% else if churn_rate_class == "high" %}High activity - verify scope{% else if churn_rate_class == "med" %}Normal development velocity{% else %}Stable baseline{% endif %} · (added + removed) ÷ baseline</div>
         </div>
         {% if scope_flag %}
         <div class="insight-card insight-flag">
-          <div class="dc-tip up">{% if new_scope %}This scope had no files in the baseline scan — all content is new.<br>Switch to Full scan to compare against the parent repository.{% else %}Triggered when net code growth exceeds 20% of the baseline.<br>This often signals a large feature branch, a bulk import, or a generated-file inclusion.<br>Review the file-level delta below to confirm scope.{% endif %}</div>
+          <div class="dc-tip up">{% if new_scope %}This scope had no files in the baseline scan - all content is new.<br>Switch to Full scan to compare against the parent repository.{% else %}Triggered when net code growth exceeds 20% of the baseline.<br>This often signals a large feature branch, a bulk import, or a generated-file inclusion.<br>Review the file-level delta below to confirm scope.{% endif %}</div>
           <div class="insight-label flag">Scope Signal</div>
           <div class="insight-val high">{% if new_scope %}New{% else %}{{ code_lines_pct_str }}{% endif %}</div>
-          <div class="insight-sub">{% if new_scope %}New scope — no prior baseline for this selection{% else %}Added &gt; 20% of baseline — large feature addition detected{% endif %}</div>
+          <div class="insight-sub">{% if new_scope %}New scope - no prior baseline for this selection{% else %}Added &gt; 20% of baseline - large feature addition detected{% endif %}</div>
         </div>
         {% endif %}
       </div>
@@ -34293,7 +34293,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           </thead>
           <tbody>
             {% for s in submodule_rows %}
-            <tr class="submod-row{% if s.active %} active{% endif %}{% if s.changed %} changed{% endif %}" data-href="{{ s.scope_href }}" title="{% if s.active %}Scoped to {{ s.name }} — click to return to the full scan{% else %}Click to scope the comparison to {{ s.name }}{% endif %}">
+            <tr class="submod-row{% if s.active %} active{% endif %}{% if s.changed %} changed{% endif %}" data-href="{{ s.scope_href }}" title="{% if s.active %}Scoped to {{ s.name }} - click to return to the full scan{% else %}Click to scope the comparison to {{ s.name }}{% endif %}">
               <td><span class="submod-name-cell">{% if s.code_changed %}<span class="submod-flag" title="Submodule code changed between the two scans (real content change)">!</span>{% else if s.commit_changed %}<span class="submod-flag pointer" title="Submodule pinned commit changed (pointer move)">&bull;</span>{% endif %}<a href="{{ s.scope_href }}" class="submod-name-link">{{ s.name }}</a></span></td>
               <td class="submod-fromto">{{ s.baseline_code_fmt }}<span class="ft-sep">&rarr;</span>{{ s.current_code_fmt }}</td>
               <td class="submod-churn"><span class="pos">+{{ s.lines_added|commas }}</span> <span class="neg">&minus;{{ s.lines_removed|commas }}</span></td>
@@ -34329,7 +34329,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           <div class="chart-wrap"><svg id="cmp-tl-svg" width="100%" height="280"></svg></div>
         </div>
         <div class="ic-card">
-          <div class="ic-card-h2-row"><span class="ic-card-h2">Code Metrics &mdash; Baseline vs Current</span><button class="ic-expand-btn" data-expand-src="ic-c1" data-expand-title="Code Metrics — Baseline vs Current">&#x2922; Full View</button></div>
+          <div class="ic-card-h2-row"><span class="ic-card-h2">Code Metrics - Baseline vs Current</span><button class="ic-expand-btn" data-expand-src="ic-c1" data-expand-title="Code Metrics - Baseline vs Current">&#x2922; Full View</button></div>
           <div class="ic-leg"><span class="ic-leg-item" data-highlight="Code Lines"><span class="ic-dot sx-ec93ae6b" ></span><span class="sx-d50d9131" >Code Lines</span></span><span class="ic-leg-item" data-highlight="Files Analyzed"><span class="ic-dot sx-bbb79db3" ></span><span class="sx-f6800712" >Files</span></span><span class="ic-leg-item" data-highlight="Comments"><span class="ic-dot sx-6353c5b0" ></span><span class="sx-45650046" >Comments</span></span></div>
           <div id="ic-c1"></div>
         </div>
@@ -34420,7 +34420,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
             <td class="hide-sm">{{ row.language }}</td>
             <td><span class="status-badge {{ row.status }}">{{ row.status }}</span></td>
             <td><span class="from-to" data-baseline="{{ row.baseline_code }}" data-current="{{ row.current_code }}"><strong>{{ row.baseline_code_display }}</strong><span class="ft-sep">→</span><strong>{{ row.current_code_display }}</strong></span></td>
-            <td><span class="delta-val {{ row.code_delta_class }}">{{ row.code_delta_str }}</span>{% if row.churn_str != "" %} <span class="churn-note" title="Lines changed in place — the file content changed even though the net Code &Delta; can be 0 (e.g. 4 lines swapped for 4 others)">{{ row.churn_str }}</span>{% endif %}</td>
+            <td><span class="delta-val {{ row.code_delta_class }}">{{ row.code_delta_str }}</span>{% if row.churn_str != "" %} <span class="churn-note" title="Lines changed in place - the file content changed even though the net Code &Delta; can be 0 (e.g. 4 lines swapped for 4 others)">{{ row.churn_str }}</span>{% endif %}</td>
             <td class="hide-sm"><span class="delta-val {{ row.comment_delta_class }}">{{ row.comment_delta_str }}</span></td>
             <td><span class="delta-val {{ row.total_delta_class }}">{{ row.total_delta_str }}</span></td>
           </tr>
@@ -34448,7 +34448,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -34537,7 +34537,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
     var DELTA = [], _deltaView = [], sortCol = null, sortOrder = 'asc';
 
     function parseDeltaNum(str) {
-      if (!str || str === '\u2014') return 0;
+      if (!str || str === '-') return 0;
       return parseFloat(str.replace(/[^0-9.\-]/g, '')) * (str.trim().charAt(0) === '-' ? -1 : 1);
     }
 
@@ -34606,7 +34606,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         tbody.innerHTML = html;
       }
       var rl = document.getElementById('pg-range-label');
-      if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '\u2013' + end + ' of ' + total + ' files' : 'No results';
+      if (rl) rl.textContent = total ? 'Showing ' + (start + 1) + '-' + end + ' of ' + total + ' files' : 'No results';
       var btns = document.getElementById('pg-btns');
       if (!btns) return;
       btns.innerHTML = '';
@@ -34726,13 +34726,13 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         if (status === 'added' && bv === 0) {
           var bs = ft.querySelector('strong:first-of-type');
           if (bs && bs.textContent === '0') {
-            bs.outerHTML = '<span class="ft-absent">\u2014</span>';
+            bs.outerHTML = '<span class="ft-absent">-</span>';
           }
         }
         if (status === 'removed' && cv === 0) {
           var cs = ft.querySelector('strong:last-of-type');
           if (cs && cs.textContent === '0') {
-            cs.outerHTML = '<span class="ft-absent">\u2014</span>';
+            cs.outerHTML = '<span class="ft-absent">-</span>';
           }
         }
       });
@@ -34797,7 +34797,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           btn.disabled=false;btn.innerHTML=orig;
         });
       });
-      // PDF export — clean document-style report, not a web page screenshot
+      // PDF export - clean document-style report, not a web page screenshot
       function buildDeltaPdfHtml() {
         var sd=_sd, dr=getDeltaExportRows();
         var dchg=dr.filter(function(r){return (r[2]||'')!=='unchanged';});
@@ -34809,15 +34809,15 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         var now=(window.fmtTz?window.fmtTz(Date.now(),tz):new Date().toISOString().replace('T',' ').slice(0,16)+' UTC');
         function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
         function fmtN(n){return Number(n).toLocaleString();}
-        function fullN(n){var v=Number(n);return isNaN(v)?'\u2014':v.toLocaleString();}
-        function delt(v){var s=String(v==null?'\u2014':v);if(!s||s==='0'||s==='\u2014')return'<span>'+esc(s)+'</span>';return s.charAt(0)==='-'?'<span class="sx-4e307fd5" >'+esc(s)+'</span>':'<span class="sx-e46b3d3d" >'+esc(s)+'</span>';}
+        function fullN(n){var v=Number(n);return isNaN(v)?'-':v.toLocaleString();}
+        function delt(v){var s=String(v==null?'-':v);if(!s||s==='0'||s==='-')return'<span>'+esc(s)+'</span>';return s.charAt(0)==='-'?'<span class="sx-4e307fd5" >'+esc(s)+'</span>':'<span class="sx-e46b3d3d" >'+esc(s)+'</span>';}
         var lm={};
         dr.forEach(function(r){var l=r[1]||'Unknown',d=parseInt(r[5])||0,c=parseInt(r[4])||0;if(!lm[l])lm[l]={f:0,d:0,c:0};lm[l].f++;lm[l].d+=d;lm[l].c+=c;});
         var langs=Object.keys(lm).sort(function(a,b){return lm[b].c-lm[a].c;}).slice(0,15);
         var tfTotal=sd.fm+sd.fa+sd.fr+sd.fu;
         // The header/footer flow in normal document order (NOT position:fixed).
         // A fixed header repeats on every printed page in Chromium and overlaps
-        // the content beneath it — silently swallowing the first few table rows of
+        // the content beneath it - silently swallowing the first few table rows of
         // pages 2+ and clipping the summary cards on page 1. Letting the header
         // flow once at the top and relying on the table's <thead> (which Chromium
         // repeats per page) keeps every row visible. `.body` keeps a small inset
@@ -34878,8 +34878,8 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         var langRows=langs.map(function(l){var e=lm[l],dv=e.d>=0?'+'+e.d:String(e.d);return'<tr><td>'+esc(l)+'</td><td class="sx-5f326564" >'+fmtN(e.f)+'</td><td class="sx-5f326564" >'+fmtN(e.c)+'</td><td class="sx-5f326564" >'+delt(dv)+'</td></tr>';}).join('');
         var extraCards='';
         if(Number(sd.btests||0)>0||Number(sd.ctests||0)>0){extraCards+='<div class="mcard"><div class="mc-l">Tests Detected</div><div class="mc-v">'+fullN(sd.ctests)+'</div><div class="mc-b">Before: '+fullN(sd.btests)+'</div><div class="mc-p '+pcls(sd.btests,sd.ctests)+'">'+pct(sd.btests,sd.ctests)+'</div></div>';}
-        if(sd.bcov!=null||sd.ccov!=null){var _cc=(sd.ccov!=null?Number(sd.ccov).toFixed(1)+'%':'—'),_cb=(sd.bcov!=null?Number(sd.bcov).toFixed(1)+'%':'—');extraCards+='<div class="mcard"><div class="mc-l">Coverage</div><div class="mc-v">'+_cc+'</div><div class="mc-b">Before: '+_cb+'</div></div>';}
-        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>OxideSLOC \u2014 Scan Delta</title><style>'+css+'</style></head><body>'+
+        if(sd.bcov!=null||sd.ccov!=null){var _cc=(sd.ccov!=null?Number(sd.ccov).toFixed(1)+'%':'-'),_cb=(sd.bcov!=null?Number(sd.bcov).toFixed(1)+'%':'-');extraCards+='<div class="mcard"><div class="mc-l">Coverage</div><div class="mc-v">'+_cc+'</div><div class="mc-b">Before: '+_cb+'</div></div>';}
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>OxideSLOC - Scan Delta</title><style>'+css+'</style></head><body>'+
           '<div class="pdf-header">'+
           '<div class="page-hdr"><div class="ph-brand"><em>oxide</em>-sloc</div><div class="ph-title">Scan Delta</div><div class="ph-date">'+esc(now)+'</div></div>'+
           '<div class="info-bar"><div><div class="ib-name">'+esc(projName)+'</div><div class="ib-path">'+esc(proj)+'</div></div>'+
@@ -34949,7 +34949,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       var ss=[],si={};
       function S(v){v=String(v==null?'':v);if(!(v in si)){si[v]=ss.length;ss.push(v);}return si[v];}
       function xe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-      // Worksheet builder — each WS() call gets its own row counter R
+      // Worksheet builder - each WS() call gets its own row counter R
       function WS(){
         var R=0,buf=[];
         function cl(c){return String.fromCharCode(65+c);}
@@ -34979,7 +34979,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       function _ps(p){if(!p)return 0;if(p==='0.0%')return 7;if(p==='new')return 5;return p.charAt(0)==='-'?6:5;}
       // Summary sheet
       var W1=WS(),s1=W1.sc,n1=W1.nc,r1=W1.row;
-      r1(s1(0,'OxideSLOC \u2014 Scan Delta Report',1));
+      r1(s1(0,'OxideSLOC - Scan Delta Report',1));
       r1(s1(0,proj,2));
       r1(s1(0,sd.bts+' \u2192 '+sd.cts,2));
       r1('');
@@ -35022,7 +35022,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+sns+'" xmlns:r="'+ons+'relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="16384" windowHeight="8192"/></bookViews><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/><sheet name="File Delta" sheetId="2" r:id="rId2"/></sheets></workbook>',
         'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+sns+'"><fonts count="8"><font><sz val="11"/><name val="Calibri"/></font><font><sz val="14"/><b/><color rgb="FFC45C10"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF888888"/><name val="Calibri"/></font><font><sz val="11"/><b/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><b/><color rgb="FF155724"/><name val="Calibri"/></font><font><sz val="11"/><b/><color rgb="FF721C24"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF888888"/><name val="Calibri"/></font><font><sz val="11"/><b/><color rgb="FFC45C10"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC45C10"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD4EDDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8D7DA"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="4" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="5" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
         'xl/sharedStrings.xml':ssXml,'xl/worksheets/sheet1.xml':sh1,'xl/worksheets/sheet2.xml':sh2};
-      // ZIP packer — STORED (no compression), compatible with all XLSX readers
+      // ZIP packer - STORED (no compression), compatible with all XLSX readers
       var zparts=[],zcds=[],zoff=0,znf=0;
       ['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels',
        'xl/styles.xml','xl/sharedStrings.xml','xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml'
@@ -35107,7 +35107,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         c1+='<text x="'+px(c1x0+c1bw/2)+'" y="'+(c1mt+c1ph+16)+'" text-anchor="middle" font-family="'+FONT_C+'" font-size="9" fill="#999">Before</text>';
         c1+='<text x="'+px(c1x1+c1bw/2)+'" y="'+(c1mt+c1ph+16)+'" text-anchor="middle" font-family="'+FONT_C+'" font-size="9" fill="'+m.cc+'">After</text>';
       });
-      c1+='<text x="'+px(C1W/2)+'" y="'+(C1H-8)+'" text-anchor="middle" font-family="'+FONT_C+'" font-size="9" fill="#999">Each metric uses its own scale — compare Before vs After within a metric</text>';
+      c1+='<text x="'+px(C1W/2)+'" y="'+(C1H-8)+'" text-anchor="middle" font-family="'+FONT_C+'" font-size="9" fill="#999">Each metric uses its own scale - compare Before vs After within a metric</text>';
       c1+='</svg>';
 
       // ── Chart 2: Delta by Metric ─────────────────────────────────────────
@@ -35158,7 +35158,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         c3+='</svg>';
       }
 
-      // ── Chart 4: File Change Donut — centered pie with legend below
+      // ── Chart 4: File Change Donut - centered pie with legend below
       var segs=[{l:'Modified',v:sd.fm,c:OX},{l:'Added',v:sd.fa,c:GN},{l:'Removed',v:sd.fr,c:RD},{l:'Unchanged',v:sd.fu,c:'#CCCCCC'}].filter(function(s){return s.v>0;});
       var tot=segs.reduce(function(a,s){return a+s.v;},0)||1;
       var C4W=240,Ro=75,Ri=48,cx4=120,cy4=88,legY=172,legRowH=18,C4H=legY+Math.ceil(segs.length/2)*legRowH+8;
@@ -35192,7 +35192,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         'function oxHT(){tt.style.display="none";}';
 
       // body max-width keeps charts from inflating beyond design dimensions on
-      // wide (≥1920 px) monitors — without it SVGs scale to ~950 px wide and
+      // wide (≥1920 px) monitors - without it SVGs scale to ~950 px wide and
       // each chart's height blows up proportionally, breaking the one-page layout.
       var css='*{box-sizing:border-box;}body{font-family:ui-sans-serif,Calibri,Arial,sans-serif;margin:0 auto;padding:20px 30px 24px;max-width:1460px;background:#F7F3EE;color:#333;}'+
         'h1{color:#C45C10;font-size:21px;margin:0 0 3px;font-weight:800;}p.sub{color:#888;font-size:12px;margin:0 0 18px;}'+
@@ -35205,12 +35205,12 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         '#ox-tt{display:none;position:fixed;background:rgba(15,10,6,.95);color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;line-height:1.5;pointer-events:none;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);max-width:240px;white-space:nowrap;}'+
         '.cb{cursor:pointer;transition:opacity .15s,filter .15s;}.cb:hover{opacity:.72;filter:brightness(1.1);}';
       var html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
-        '<title>OxideSLOC \u2014 Scan Delta Charts<\/title><style>'+css+'<\/style><\/head><body>'+
+        '<title>OxideSLOC - Scan Delta Charts<\/title><style>'+css+'<\/style><\/head><body>'+
         '<div id="ox-tt"><\/div>'+
-        '<h1>OxideSLOC &mdash; Scan Delta Charts<\/h1>'+
+        '<h1>OxideSLOC - Scan Delta Charts<\/h1>'+
         '<p class="sub">'+esc(proj)+'&nbsp;&middot;&nbsp;'+esc(sd.bts)+' &rarr; '+esc(sd.cts)+'<\/p>'+
         '<div class="two-col">'+
-        '<div class="card"><h2>Code Metrics &mdash; Baseline vs Current<\/h2>'+
+        '<div class="card"><h2>Code Metrics - Baseline vs Current<\/h2>'+
         '<div class="leg">'+
         '<span><span class="dot sx-618fd811" ><\/span><span class="sx-d50d9131" >Code Lines<\/span><\/span>'+
         '<span><span class="dot sx-d94e9768" ><\/span><span class="sx-f6800712" >Files<\/span><\/span>'+
@@ -35238,12 +35238,12 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
       var c4h=document.getElementById('ic-c4')?document.getElementById('ic-c4').innerHTML:'';
       var ttJs='var tt=document.getElementById("ox-tt");function oxTT(e,t,v){tt.innerHTML="<strong>"+t+"<\/strong><br>"+v;tt.style.display="block";oxMT(e);}function oxMT(e){var x=e.clientX+16,y=e.clientY-10,r=tt.getBoundingClientRect();if(x+r.width>window.innerWidth-8)x=e.clientX-r.width-8;if(y+r.height>window.innerHeight-8)y=e.clientY-r.height-8;tt.style.left=x+"px";tt.style.top=y+"px";}function oxHT(){tt.style.display="none";}';
       var css='*{box-sizing:border-box;}body{font-family:ui-sans-serif,Calibri,Arial,sans-serif;margin:0 auto;padding:20px 30px 24px;max-width:1460px;background:#F7F3EE;color:#333;}h1{color:#C45C10;font-size:21px;margin:0 0 3px;font-weight:800;}p.sub{color:#888;font-size:12px;margin:0 0 18px;}.card{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:0;box-shadow:0 1px 5px rgba(0,0,0,.08);}h2{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#AAA;margin:0 0 10px;}.leg{display:flex;gap:14px;margin-bottom:10px;font-size:11px;align-items:center;}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px;}svg{display:block;}.two-col{display:flex;gap:18px;margin-bottom:16px;}.two-col>.card{flex:1;min-width:0;}#ox-tt{display:none;position:fixed;background:rgba(15,10,6,.95);color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;line-height:1.5;pointer-events:none;z-index:9999;max-width:240px;white-space:nowrap;}.cb{cursor:pointer;transition:opacity .15s,filter .15s;}.cb:hover{opacity:.72;filter:brightness(1.1);}';
-      return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OxideSLOC \u2014 Scan Delta Charts<\/title><style>'+css+'<\/style><\/head><body>'+
+      return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OxideSLOC - Scan Delta Charts<\/title><style>'+css+'<\/style><\/head><body>'+
         '<div id="ox-tt"><\/div>'+
-        '<h1>OxideSLOC \u2014 Scan Delta Charts<\/h1>'+
+        '<h1>OxideSLOC - Scan Delta Charts<\/h1>'+
         '<p class="sub">'+esc(proj)+'&nbsp;&middot;&nbsp;'+esc(sd.bts||'')+' \u2192 '+esc(sd.cts||'')+'<\/p>'+
         '<div class="two-col">'+
-        '<div class="card"><h2>Code Metrics \u2014 Baseline vs Current<\/h2>'+
+        '<div class="card"><h2>Code Metrics - Baseline vs Current<\/h2>'+
         '<div class="leg"><span><span class="dot sx-618fd811" ><\/span><span class="sx-d50d9131" >Code Lines<\/span><\/span>'+
         '<span><span class="dot sx-d94e9768" ><\/span><span class="sx-f6800712" >Files<\/span><\/span>'+
         '<span><span class="dot sx-38f87134" ><\/span><span class="sx-c64494ae" >Comments<\/span><\/span><\/div>'+c1h+'<\/div>'+
@@ -35264,13 +35264,13 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
     window.addEventListener('blur',function(){window.icHT();});
     document.addEventListener('visibilitychange',function(){if(document.hidden)window.icHT();});
     (function(){
-      // Theme-aware palette — matches the canonical scheme used by /test-metrics
+      // Theme-aware palette - matches the canonical scheme used by /test-metrics
       // charts so every page renders bars/text/grid with the same colours and
       // adapts to dark mode (see Design section in CLAUDE.md).
       var cs=getComputedStyle(document.body),dark=document.body.classList.contains('dark-theme');
       function cv(n,fb){var v=cs.getPropertyValue(n);return(v&&v.trim())||fb;}
       var OX='#C45C10',GN='#2A6846',GD='#D4A017',RD='#B23030';
-      // Deeper shade of each metric hue for "before"/baseline bars — bold (not
+      // Deeper shade of each metric hue for "before"/baseline bars - bold (not
       // washed) so the chart reads with the same weight as /test-metrics.
       var OXD='#8a3f0a',GND='#1d4a30',GDD='#9c7610';
       var FADE=dark?'#524238':'#e6d0bf';
@@ -35304,7 +35304,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         c1mets.forEach(function(m,i){
           var cx=px(c1ml+i*c1gW+c1gW/2),c1x0=px(cx-c1gap/2-c1bw),c1x1=px(cx+c1gap/2);
           // Each metric scales to its OWN max so wildly different magnitudes (e.g. 4.5M
-          // code lines vs 28K files) are all readable — a shared scale buries the small ones.
+          // code lines vs 28K files) are all readable - a shared scale buries the small ones.
           var gMax=Math.max(m.b,m.c)*1.15||1;
           var bh0=Math.max(c1ph*m.b/gMax,2),bh1=Math.max(c1ph*m.c/gMax,2);
           c1+='<text x="'+cx+'" y="16" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="600" fill="'+textCol+'">'+esc(m.l)+'</text>';
@@ -35315,7 +35315,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           c1+='<text x="'+px(c1x0+c1bw/2)+'" y="'+px(c1mt+c1ph+16)+'" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="9" fill="'+mutedCol+'">Before</text>';
           c1+='<text x="'+px(c1x1+c1bw/2)+'" y="'+px(c1mt+c1ph+16)+'" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="9" fill="'+m.cc+'">After</text>';
         });
-        c1+='<text x="'+px(C1W/2)+'" y="'+px(C1H-6)+'" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="8.5" fill="'+mutedCol+'">Each metric uses its own scale — compare Before vs After within a metric</text>';
+        c1+='<text x="'+px(C1W/2)+'" y="'+px(C1H-6)+'" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="8.5" fill="'+mutedCol+'">Each metric uses its own scale - compare Before vs After within a metric</text>';
         c1+='</svg>';
         return c1;
       }
@@ -35351,7 +35351,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
         });
         c3+='</svg>';
       }
-      // Chart 4: File Change Donut — pie left, legend to the right (vertically centered)
+      // Chart 4: File Change Donut - pie left, legend to the right (vertically centered)
       var FONT4='ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
       var segs=[{l:'Modified',v:sd.fm,c:OX},{l:'Added',v:sd.fa,c:GN},{l:'Removed',v:sd.fr,c:RD},{l:'Unchanged',v:sd.fu,c:FADE}].filter(function(s){return s.v>0;});
       var tot=segs.reduce(function(a,s){return a+s.v;},0)||1;
@@ -35529,7 +35529,7 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
           if(ttl)ttl.textContent=title||'';
           // The Timeline is pixel-sized (viewBox locked to its render width), so a static
           // snapshot stretches and loses interactivity. Re-render it live into the modal at
-          // full size instead — keeps proportions, animation, crosshair, tooltip and the
+          // full size instead - keeps proportions, animation, crosshair, tooltip and the
           // metric tabs working exactly like the inline chart.
           if(srcId==='cmp-tl-svg'&&window.__sdRenderTL){
             var curM=window.__sdGetMetric?window.__sdGetMetric():'code';
@@ -35597,8 +35597,8 @@ body.dark-theme .churn-note{color:#e6965a;background:rgba(230,150,90,0.16);}
   }());
   </script>
   <script nonce="{{ csp_nonce }}">(function(){var dot=document.getElementById('status-dot'),pingEl=document.getElementById('server-ping-ms'),tipEl=document.getElementById('server-tip-ping'),lbl=document.getElementById('server-status-label'),fm=document.getElementById('footer-mode'),isServer=location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.hostname!=='[::1]';
-  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} \u2014 Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report \u2014 server not connected.';return;}
-  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} — Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
+  if(location.protocol==='file:'){if(lbl)lbl.textContent='Offline';if(dot){dot.style.background='#888';dot.style.boxShadow='none';}if(pingEl)pingEl.textContent='';if(fm)fm.textContent='oxide-sloc v{{ version }} - Saved Report';var td=document.querySelector('.server-status-tip');if(td)td.textContent='Saved HTML report - server not connected.';return;}
+  if(lbl)lbl.textContent=isServer?'Server':'Local';if(fm)fm.textContent='oxide-sloc v{{ version }} - Mode: '+(isServer?'Network Server':'Local');function setDot(ms){if(!dot)return;if(ms<100){dot.style.background='#26d768';dot.style.boxShadow='0 0 0 4px rgba(38,215,104,0.14)';}else if(ms<300){dot.style.background='#f5a623';dot.style.boxShadow='0 0 0 4px rgba(245,166,35,0.14)';}else{dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}}function doPing(){var t0=performance.now();fetch('/healthz',{cache:'no-store'}).then(function(){var ms=Math.round(performance.now()-t0);if(pingEl)pingEl.textContent=ms+'ms';if(tipEl)tipEl.textContent='Server latency: '+ms+' ms';setDot(ms);}).catch(function(){if(pingEl)pingEl.textContent='';if(tipEl)tipEl.textContent='';if(dot){dot.style.background='#e05c5c';dot.style.boxShadow='0 0 0 4px rgba(224,92,92,0.14)';}});}doPing();setInterval(doPing,5000);})();</script>
 </body>
 </html>
 "##,
@@ -35651,7 +35651,7 @@ struct CompareTemplate {
     code_lines_unmodified: i64,
     /// Sum of added + removed + modified + unmodified code-line metrics.
     code_lines_total: i64,
-    /// True when baseline had 0 code lines — the scope is entirely new in the current scan.
+    /// True when baseline had 0 code lines - the scope is entirely new in the current scan.
     new_scope: bool,
     churn_rate_str: String,
     churn_rate_class: String,
@@ -35675,11 +35675,11 @@ struct CompareTemplate {
     project_name: String,
     /// Per-submodule comparison rows for the interactive submodule table.
     submodule_rows: Vec<CompareSubmoduleRow>,
-    /// True when either run has submodule data — controls whether the scope bar is shown.
+    /// True when either run has submodule data - controls whether the scope bar is shown.
     has_any_submodule_data: bool,
     /// The submodule currently being compared, if the `sub` query param was provided.
     active_submodule: Option<String>,
-    /// True when `scope=super` is active — viewing super-repo only (no submodule files).
+    /// True when `scope=super` is active - viewing super-repo only (no submodule files).
     super_scope_active: bool,
     csp_nonce: String,
     /// Shared toast + PDF-export helper block (see `sloc_toast_assets`).
@@ -35790,7 +35790,7 @@ fn build_work_chips(cats: &[sloc_core::BranchCategoryCount]) -> Vec<WorkChip> {
     <h1>Sign In</h1>
     <p class="subtitle">Enter the API key printed when the server started.</p>
     {% if has_error %}
-    <div class="error">Incorrect API key — please try again.</div>
+    <div class="error">Incorrect API key - please try again.</div>
     {% endif %}
     <form method="POST" action="/auth/login">
       <input type="hidden" name="next" value="{{ next_url|e }}">
@@ -35883,7 +35883,7 @@ pub(crate) struct LoginTemplate {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — REST API Reference</title>
+  <title>OxideSLOC - REST API Reference</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -36408,10 +36408,10 @@ ok</div>
             <tr><td class="pt-name">run_id</td><td class="pt-type">string (UUID)</td><td><span class="pt-req">required</span></td><td>Run UUID from <code>/api/metrics/history</code></td></tr>
           </table>
           <details class="schema"><summary>Response</summary>
-<div class="schema-block">200 OK — Content-Type: application/zip
+<div class="schema-block">200 OK - Content-Type: application/zip
 Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
 
-404 Not Found — { "error": string }  (run not found or no artifacts)</div></details>
+404 Not Found - { "error": string }  (run not found or no artifacts)</div></details>
           <p class="curl-heading">Example</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-run-bundle">curl -H "Authorization: Bearer $SLOC_API_KEY" \
@@ -36438,9 +36438,9 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
             <tr><td class="pt-name">run_id</td><td class="pt-type">string (UUID)</td><td><span class="pt-req">required</span></td><td>Run UUID to delete</td></tr>
           </table>
           <details class="schema"><summary>Response</summary>
-<div class="schema-block">204 No Content — run successfully deleted
+<div class="schema-block">204 No Content - run successfully deleted
 
-500 Internal Server Error — { "error": string }  (filesystem deletion failed)</div></details>
+500 Internal Server Error - { "error": string }  (filesystem deletion failed)</div></details>
           <p class="curl-heading">Example</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-run-delete">curl -X DELETE \
@@ -36468,7 +36468,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
           </table>
           <details class="schema"><summary>Response schema</summary>
 <div class="schema-block">{ "deleted": number }  // count of runs removed</div></details>
-          <p class="curl-heading">Example — delete runs older than 60 days</p>
+          <p class="curl-heading">Example - delete runs older than 60 days</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-runs-cleanup">curl -X POST \
   -H "Authorization: Bearer $SLOC_API_KEY" \
@@ -36524,7 +36524,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
           <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="ep-body">
-          <p class="ep-desc-full">Persists a new retention policy to <code>cleanup_policy.json</code>. If <code>enabled</code> is <code>true</code>, the existing background task is stopped and a new one is started at the given interval. Both rules apply when set — a run is deleted if it exceeds the age limit <em>or</em> falls outside the count limit.</p>
+          <p class="ep-desc-full">Persists a new retention policy to <code>cleanup_policy.json</code>. If <code>enabled</code> is <code>true</code>, the existing background task is stopped and a new one is started at the given interval. Both rules apply when set - a run is deleted if it exceeds the age limit <em>or</em> falls outside the count limit.</p>
           <p class="params-heading">Request Body (application/json)</p>
           <table class="params">
             <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
@@ -36534,10 +36534,10 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
             <tr><td class="pt-name">interval_hours</td><td class="pt-type">integer</td><td><span class="pt-req">required</span></td><td>Hours between background cleanup passes. Minimum: <code>1</code>.</td></tr>
           </table>
           <details class="schema"><summary>Response</summary>
-<div class="schema-block">204 No Content — policy saved and task (re)started
+<div class="schema-block">204 No Content - policy saved and task (re)started
 
-500 Internal Server Error — { "error": string }</div></details>
-          <p class="curl-heading">Example — keep 30 days, max 100 runs, check daily</p>
+500 Internal Server Error - { "error": string }</div></details>
+          <p class="curl-heading">Example - keep 30 days, max 100 runs, check daily</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-policy-post">curl -X POST \
   -H "Authorization: Bearer $SLOC_API_KEY" \
@@ -36582,7 +36582,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
         <div class="ep-body">
           <p class="ep-desc-full">Clears the saved retention policy and stops the background cleanup task if it is running. Does not delete any existing scan runs.</p>
           <details class="schema"><summary>Response</summary>
-<div class="schema-block">204 No Content — policy removed and task stopped</div></details>
+<div class="schema-block">204 No Content - policy removed and task stopped</div></details>
           <p class="curl-heading">Example</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-policy-delete">curl -X DELETE \
@@ -37047,7 +37047,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
             <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
             <tr><td class="pt-name">download</td><td class="pt-type">string</td><td><span class="pt-opt">optional</span></td><td>Pass <code>1</code> to force a <code>Content-Disposition: attachment</code> download header</td></tr>
           </table>
-          <p class="curl-heading">Example — download JSON result</p>
+          <p class="curl-heading">Example - download JSON result</p>
           <div class="curl-wrap">
             <pre class="curl-block" data-curl-id="c-artifact-json">curl -H "Authorization: Bearer $SLOC_API_KEY" \
   -o result.json \
@@ -37101,7 +37101,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
           <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="ep-body">
-          <p class="ep-desc-full">Returns the active Confluence integration settings. The API token / password is never returned — only whether one is set.</p>
+          <p class="ep-desc-full">Returns the active Confluence integration settings. The API token / password is never returned - only whether one is set.</p>
           <details class="schema"><summary>Response schema</summary>
 <div class="schema-block">{
   "configured":     boolean,
@@ -37329,7 +37329,7 @@ Content-Disposition: attachment; filename="sloc-run-&lt;run_id&gt;.zip"
 
   <footer class="site-footer">
     local code analysis - metrics, history and reports
-    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} — Mode: Local</em>
+    &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >oxide-sloc v{{ version }} - Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
@@ -37526,7 +37526,7 @@ mod form_config_tests {
         assert!(!path_within_allowed_roots(&inside_canon, &[]));
     }
 
-    // ── attribution (per-author code ownership — on by default) ──
+    // ── attribution (per-author code ownership - on by default) ──
 
     #[test]
     fn attribution_on_by_default_and_toggle_disables() {
@@ -37560,7 +37560,7 @@ mod form_config_tests {
         assert!(r.estimated_label.is_empty());
     }
 
-    // ── activity_window (git hotspots — on by default) ──
+    // ── activity_window (git hotspots - on by default) ──
 
     #[test]
     fn extract_long_commit_picks_super_repo_by_short_prefix() {
@@ -37634,7 +37634,7 @@ mod form_config_tests {
 
     #[test]
     fn python_docstrings_true_for_any_non_none_value() {
-        // The handler uses .is_some() — any non-None value means "checked".
+        // The handler uses .is_some() - any non-None value means "checked".
         let mut form = blank_form();
         form.python_docstrings_as_comments = Some("true".to_string());
         assert!(apply(&form).analysis.python_docstrings_as_comments);
@@ -37928,7 +37928,7 @@ mod form_config_tests {
 
     #[test]
     fn style_threshold_invalid_value_leaves_default() {
-        // 42 is not in the allowed set {80, 100, 120} — must be ignored.
+        // 42 is not in the allowed set {80, 100, 120} - must be ignored.
         let mut cfg = sloc_config::AppConfig::default();
         let mut form = blank_form();
         form.style_col_threshold = Some("42".to_string());
@@ -38074,10 +38074,10 @@ mod form_config_tests {
     #[test]
     fn header_footer_set_and_trimmed() {
         let mut form = blank_form();
-        form.report_header_footer = Some("  Confidential — Internal Use  ".to_string());
+        form.report_header_footer = Some("  Confidential - Internal Use  ".to_string());
         assert_eq!(
             apply(&form).reporting.report_header_footer,
-            Some("Confidential — Internal Use".to_string())
+            Some("Confidential - Internal Use".to_string())
         );
     }
 
@@ -38246,7 +38246,7 @@ mod utility_tests {
 
     #[test]
     fn sanitize_mixed_slashes_uses_filename() {
-        // The Windows path separator — on all platforms Path::file_name still works
+        // The Windows path separator - on all platforms Path::file_name still works
         assert_eq!(sanitize_project_label("project-name"), "project-name");
     }
 
@@ -38590,7 +38590,7 @@ mod utility_tests {
 
     #[test]
     fn fmt_pct_zero_baseline_returns_em_dash() {
-        assert_eq!(fmt_pct(100, 0), "\u{2014}");
+        assert_eq!(fmt_pct(100, 0), "-");
     }
 
     #[test]
@@ -38616,7 +38616,7 @@ mod utility_tests {
     #[test]
     fn summary_delta_no_prev_returns_dash_na() {
         let (display, class) = summary_delta(10, None);
-        assert_eq!(display, "\u{2014}");
+        assert_eq!(display, "-");
         assert_eq!(class, "na");
     }
 
@@ -39638,7 +39638,7 @@ mod coverage_boost_unit_tests {
 
     // Both scenarios live in one test (sequential, under a Tokio runtime) because
     // load_runtime_security_config spawns a pruning task and mutates process-global
-    // env vars — parallel sub-tests would race on both.
+    // env vars - parallel sub-tests would race on both.
     #[tokio::test]
     async fn runtime_security_config_scenarios() {
         // FIXME: Audit that the environment access only happens in single-threaded code.
@@ -39795,7 +39795,7 @@ mod tests_private {
     use std::io::Read;
 
     /// A fresh per-call CSP nonce, generated the same way production does. Tests must not
-    /// embed a literal nonce string — a hard-coded value flowing into a `nonce` parameter
+    /// embed a literal nonce string - a hard-coded value flowing into a `nonce` parameter
     /// trips CodeQL's `rust/hard-coded-cryptographic-value` query.
     fn test_nonce() -> String {
         uuid::Uuid::new_v4().to_string().replace('-', "")
@@ -40568,7 +40568,7 @@ mod tests_private {
     #[test]
     fn output_folder_hint_other_subdir_name_not_stripped() {
         use std::path::Path;
-        // "data" is not one of the named artifact subdirs — parent is kept as-is
+        // "data" is not one of the named artifact subdirs - parent is kept as-is
         let path = Path::new("/output/scan1/data/result.json");
         let hint = output_folder_hint(path);
         assert!(

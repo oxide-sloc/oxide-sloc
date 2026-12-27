@@ -74,23 +74,23 @@ pub struct ProgressCounters {
     pub files_total: Arc<AtomicUsize>,
     /// Current high-level phase label, shared with the web poll endpoint so the UI can show which
     /// stage the scan is in. Set by `analyze()` when it enters the long per-file `git blame`
-    /// attribution pass — otherwise the caller looks frozen after file counting finishes. Optional
+    /// attribution pass - otherwise the caller looks frozen after file counting finishes. Optional
     /// so non-web callers can leave it out.
     pub phase: Option<Arc<std::sync::Mutex<String>>>,
     /// Files blamed so far during the authorship-attribution pass. Tracked separately from
     /// `files_done` (the discovery/analysis pass) because the two passes overlap the same files but
     /// run at very different speeds.
     pub attrib_done: Arc<AtomicUsize>,
-    /// Total files to blame during attribution — 0 until the pass starts, and it stays 0 when
+    /// Total files to blame during attribution - 0 until the pass starts, and it stays 0 when
     /// attribution is disabled or the scanned path is not a git repository.
     pub attrib_total: Arc<AtomicUsize>,
 }
 
 /// Three-way outcome for metadata-level policy checks.
 enum MetadataPolicyOutcome {
-    /// Skip this file — include the record in output.
+    /// Skip this file - include the record in output.
     Skip(Box<FileRecord>),
-    /// Exclude this file entirely — no record in output (include-glob miss).
+    /// Exclude this file entirely - no record in output (include-glob miss).
     Exclude,
     /// Continue to content checks.
     Continue,
@@ -108,7 +108,7 @@ pub enum FileStatus {
     ErrorInternal,
 }
 
-/// COCOMO I (Basic) project mode — determines the a/b/c/d exponent coefficients.
+/// COCOMO I (Basic) project mode - determines the a/b/c/d exponent coefficients.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum CocomoMode {
@@ -312,7 +312,7 @@ pub struct FileRecord {
     /// `author_id` indexes into `AnalysisRun::authors`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ownership: Option<Vec<FileOwnership>>,
-    /// Hash of raw file bytes — used for duplicate detection and scan-to-scan change detection.
+    /// Hash of raw file bytes - used for duplicate detection and scan-to-scan change detection.
     /// Persisted so a comparison loaded from two saved run JSONs can tell a genuine content change
     /// apart from an unchanged file even when the line counts are identical. `0` = not computed.
     #[serde(default)]
@@ -660,7 +660,7 @@ struct GitInfo {
     remote_url: Option<String>,
 }
 
-/// Return `true` if `dir` is itself the top level of a git repository — i.e. it
+/// Return `true` if `dir` is itself the top level of a git repository - i.e. it
 /// contains a `.git` directory, or a `.git` *file* (worktree/submodule pointer)
 /// that resolves to a real gitdir. Tests `dir` only; does not walk up.
 fn is_git_root(dir: &Path) -> bool {
@@ -712,7 +712,7 @@ fn resolve_git_file_pointer(file: &Path, base_dir: &Path) -> Option<PathBuf> {
         Ok(p) => p,
         Err(_) => {
             // When the path can't be canonicalized we cannot normalize `..`
-            // components, so refuse any pointer that contains them — an
+            // components, so refuse any pointer that contains them - an
             // untrusted `.git` file (e.g. delivered inside an uploaded tarball)
             // must not redirect metadata reads out of the tree via traversal.
             if resolved
@@ -795,7 +795,7 @@ fn parse_url_line(line: &str) -> Option<&str> {
 fn redact_url_credentials(url: &str) -> String {
     // Only the authority (between `://` and the first `/`) can carry userinfo.
     let Some(scheme_end) = url.find("://") else {
-        // scp-like syntax `user@host:path` — strip a leading `user@`.
+        // scp-like syntax `user@host:path` - strip a leading `user@`.
         return match url.split_once('@') {
             Some((_, rest)) if !rest.is_empty() => rest.to_owned(),
             _ => url.to_owned(),
@@ -826,7 +826,7 @@ fn read_git_remote_url(git_dir: &Path) -> Option<String> {
     None
 }
 
-/// Detect git metadata by reading `.git/` files directly — no `git` executable
+/// Detect git metadata by reading `.git/` files directly - no `git` executable
 /// needed. Falls back gracefully for detached HEADs, shallow clones, and missing
 /// reflogs.
 fn detect_git_for_run(project_path: &Path) -> GitInfo {
@@ -855,7 +855,7 @@ fn detect_git_for_run(project_path: &Path) -> GitInfo {
     let (branch_from_head, commit_long) = head_raw.strip_prefix("ref: ").map_or_else(
         || {
             if head_raw.len() >= 40 && head_raw.chars().all(|c| c.is_ascii_hexdigit()) {
-                // Detached HEAD — HEAD file is the commit SHA (common in CI checkouts).
+                // Detached HEAD - HEAD file is the commit SHA (common in CI checkouts).
                 (None, Some(head_raw[..40].to_string()))
             } else {
                 (None, None)
@@ -881,7 +881,7 @@ fn detect_git_for_run(project_path: &Path) -> GitInfo {
     let commit_date = run_git_cmd(project_path, &["log", "-1", "--format=%aI", "HEAD"]);
     let remote_url = read_git_remote_url(&git_dir);
 
-    // Tags and nearest-tag still require git CLI — try it as a best-effort bonus
+    // Tags and nearest-tag still require git CLI - try it as a best-effort bonus
     // but don't block on it. If git isn't available these will simply be None.
     let tags = run_git_cmd(project_path, &["tag", "--points-at", "HEAD"]).map(|t| {
         t.lines()
@@ -955,7 +955,7 @@ fn run_git_cmd(dir: &Path, args: &[&str]) -> Option<String> {
 /// Per-file git activity (commit-count + last-change date) over `window_days`, computed
 /// with a single `git log --name-status` pass. Keys are paths relative to `project_path`
 /// (via `--relative`), matching `FileRecord::relative_path`. Best-effort: returns an empty
-/// map when git is unavailable or the path is not a repository — a scan never fails on this.
+/// map when git is unavailable or the path is not a repository - a scan never fails on this.
 fn detect_file_activity(
     project_path: &Path,
     window_days: u32,
@@ -1064,7 +1064,7 @@ pub fn branch_category_display(category: &str) -> (&'static str, &'static str) {
 /// Branch-prefix "work category" summary over `window_days`, computed with a single
 /// `git log --merges` pass. Each merge commit's subject preserves the merged branch name even
 /// after the branch is deleted. Best-effort: returns `None` when git is unavailable, the path is
-/// not a repository, or no merge commits fall within the window — a scan never fails on this.
+/// not a repository, or no merge commits fall within the window - a scan never fails on this.
 fn detect_branch_activity(project_path: &Path, window_days: u32) -> Option<BranchActivity> {
     let since = format!("--since={window_days} days ago");
     // %x1f (unit separator) delimits short-sha / author-date / subject on one line per merge.
@@ -1258,13 +1258,13 @@ fn attribute_ownership(
 /// blame attribution uses, then summed over each author's folded aliases, so the counts line up
 /// exactly with the merged contributors already shown. Best-effort: a non-git path or any git
 /// failure leaves every `commit_count` at its `0` default. Cheap relative to the per-file blame
-/// pass that already ran — a single subprocess whose cost scales with commit count, not tree size.
+/// pass that already ran - a single subprocess whose cost scales with commit count, not tree size.
 fn attach_commit_counts(root: &Path, authors: &mut [Author]) {
     if authors.is_empty() {
         return;
     }
-    // `%an`/`%ae` are the raw (non-mailmap) author name/email — matching the raw identities blame
-    // produced — separated by a unit-separator byte that cannot appear in either field.
+    // `%an`/`%ae` are the raw (non-mailmap) author name/email - matching the raw identities blame
+    // produced - separated by a unit-separator byte that cannot appear in either field.
     let Some(out) = run_git_cmd(root, &["log", "--pretty=format:%an%x1f%ae"]) else {
         return;
     };
@@ -1322,7 +1322,7 @@ pub fn scope_authors_to_records(
                 canonical_email: pa.canonical_email.clone(),
                 aliases: pa.aliases.clone(),
                 counts,
-                // Repo-wide authored-commit total (not re-scoped to this subset — best effort).
+                // Repo-wide authored-commit total (not re-scoped to this subset - best effort).
                 commit_count: pa.commit_count,
             }),
             None => scoped.push(Author {
@@ -1375,7 +1375,7 @@ fn rewrite_ownership_author_ids(records: &mut [FileRecord], remap: &HashMap<u32,
 /// Blame a single record: read the working-tree bytes, classify each physical line, and pair it
 /// with the git identity that last touched it. `None` when the file has no language, can't be
 /// read, or `git blame` produced nothing (non-git path, shallow clone). The category/identity
-/// lists are zipped by the shorter of the two — trailing-newline / CRLF quirks can differ by one.
+/// lists are zipped by the shorter of the two - trailing-newline / CRLF quirks can differ by one.
 fn blame_one(root: &Path, rec: &FileRecord) -> Option<BlamePairs> {
     let language = rec.language?;
     let bytes = std::fs::read(&rec.path).ok()?;
@@ -1465,19 +1465,19 @@ fn blame_worker(
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AttributionSeverity {
-    /// Small repo — attribution finishes in seconds. Recommended on.
+    /// Small repo - attribution finishes in seconds. Recommended on.
     Light,
-    /// Mid-size repo — attribution adds up to a couple of minutes. On, but flagged.
+    /// Mid-size repo - attribution adds up to a couple of minutes. On, but flagged.
     Moderate,
-    /// Very large repo (e.g. a monorepo with many submodules) — attribution can take many
+    /// Very large repo (e.g. a monorepo with many submodules) - attribution can take many
     /// minutes. Recommended off by default; the user can still opt in.
     Heavy,
 }
 
 /// A cheap up-front estimate of the attribution (git blame) cost for a repository, computed from
 /// git metadata alone (no filesystem walk, no file reads) so it can run while the user is still
-/// configuring the scan. [`Self::blameable_files`] counts tracked files — including submodule
-/// working trees via `--recurse-submodules` — whose name maps to a supported language, which is
+/// configuring the scan. [`Self::blameable_files`] counts tracked files - including submodule
+/// working trees via `--recurse-submodules` - whose name maps to a supported language, which is
 /// exactly the set the blame pass would process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AttributionEstimate {
@@ -1485,7 +1485,7 @@ pub struct AttributionEstimate {
     pub is_git: bool,
     /// Number of tracked, language-detected files that would be blamed (submodules included).
     pub blameable_files: u64,
-    /// Total commit depth of `HEAD` — a rough proxy for how much history each blame walks.
+    /// Total commit depth of `HEAD` - a rough proxy for how much history each blame walks.
     pub commit_count: u64,
     /// Bucketed severity used to drive the UI warning and the auto-default.
     pub severity: AttributionSeverity,
@@ -1497,7 +1497,7 @@ pub struct AttributionEstimate {
     pub estimated_seconds: u64,
     /// Number of git submodules declared in the super-repo's `.gitmodules` (0 when none).
     pub submodule_count: u64,
-    /// Total commit depth across the super-repo **and** every submodule combined — i.e.
+    /// Total commit depth across the super-repo **and** every submodule combined - i.e.
     /// [`Self::commit_count`] plus the sum of each submodule's own `HEAD` depth.
     pub combined_commit_count: u64,
     /// Currently checked-out branch (`refs/heads/<branch>` that `HEAD` points at), or the CI
@@ -1542,7 +1542,7 @@ pub fn estimate_attribution_cost(root: &Path) -> AttributionEstimate {
     }
 
     // One fast git call lists every tracked file, descending into submodule working trees. Count
-    // only those whose name maps to a supported language — the exact set the blame pass touches.
+    // only those whose name maps to a supported language - the exact set the blame pass touches.
     let overrides = std::collections::BTreeMap::new();
     let blameable_files = run_git_cmd(root, &["ls-files", "--recurse-submodules"])
         .map(|out| {
@@ -1558,7 +1558,7 @@ pub fn estimate_attribution_cost(root: &Path) -> AttributionEstimate {
     let commit_count = count_head_commits(root);
 
     // Sum each submodule's own commit depth so the UI can show "super-repo" vs. "everything
-    // combined" commit totals. Best-effort and parallel — a submodule that isn't checked out
+    // combined" commit totals. Best-effort and parallel - a submodule that isn't checked out
     // simply contributes 0.
     let submodules = detect_submodules(root);
     let submodule_commits = count_submodule_commits(root, &submodules);
@@ -1580,7 +1580,7 @@ pub fn estimate_attribution_cost(root: &Path) -> AttributionEstimate {
 
 /// Best-effort name of the currently checked-out branch for `root`: the `refs/heads/<branch>` that
 /// `HEAD` points at, falling back to the CI branch env var. `None` for a detached `HEAD` (where
-/// `HEAD` is a bare SHA) or a non-git path. Cheap — one small file read, no `git` subprocess.
+/// `HEAD` is a bare SHA) or a non-git path. Cheap - one small file read, no `git` subprocess.
 #[must_use]
 pub fn current_branch(root: &Path) -> Option<String> {
     if let Some(git_dir) = find_git_dir(root)
@@ -1640,7 +1640,7 @@ fn count_submodule_commits(root: &Path, submodules: &[(String, PathBuf)]) -> u64
 
 /// Bucket a repo into an [`AttributionSeverity`] from its blameable-file count and commit depth.
 /// Severity is driven primarily by file count (one blame subprocess per file dominates the cost),
-/// then promoted one band when the history is very deep — a merely-moderate file count over a huge
+/// then promoted one band when the history is very deep - a merely-moderate file count over a huge
 /// history still adds up. Pure, so it is unit-tested directly without needing a git fixture.
 #[must_use]
 fn classify_attribution_severity(blameable_files: u64, commit_count: u64) -> AttributionSeverity {
@@ -1760,7 +1760,7 @@ fn normalize_email_key(ident: &RawIdentity) -> String {
 /// empty vec on any failure (non-git path, shallow clone, unreadable file).
 ///
 /// `-C` (cross-file copy detection) is deliberately *not* passed: it forces git to re-scan every
-/// other file touched in each commit and is by far the most expensive blame flag — on a large repo
+/// other file touched in each commit and is by far the most expensive blame flag - on a large repo
 /// with submodules it turns a minutes-long pass into a tens-of-minutes one, while rarely changing
 /// the dominant author. `-M` alone keeps intra-file move tracking, which is what matters for
 /// "who last owns this line".
@@ -1801,7 +1801,7 @@ fn parse_blame_porcelain(out: &str) -> Vec<RawIdentity> {
 // The attribution pass auto-merges only the high-confidence same-email case. Real repos also
 // accumulate the *same person under different emails* (corporate login, personal address, a
 // bare "First Last <first@laptop>"). `IdentityMap` lets an operator combine those identities
-// after a scan — without re-running blame — by grouping their emails under one canonical name.
+// after a scan - without re-running blame - by grouping their emails under one canonical name.
 
 /// One operator-defined merge: several email identities that are actually one person.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -1905,7 +1905,7 @@ impl IdentityMap {
     #[must_use]
     pub fn to_mailmap(&self) -> String {
         let mut out = String::from(
-            "# Generated by oxide-sloc — maps alternate author emails to a canonical identity.\n",
+            "# Generated by oxide-sloc - maps alternate author emails to a canonical identity.\n",
         );
         for g in &self.groups {
             for member in &g.members {
@@ -1938,7 +1938,7 @@ pub fn apply_identity_map(run: &mut AnalysisRun, map: &IdentityMap) {
 
 /// Resolve each existing author to a `(merge_key, canonical_name, canonical_email)` triple.
 /// The key is the group's canonical email (lower-cased) when the author belongs to a merge group,
-/// otherwise the author's own lower-cased email — so authors sharing a key collapse together.
+/// otherwise the author's own lower-cased email - so authors sharing a key collapse together.
 fn resolve_merge_keys(authors: &[Author], map: &IdentityMap) -> Vec<(String, String, String)> {
     authors
         .iter()
@@ -2063,7 +2063,7 @@ fn is_github_noreply(email: &str) -> bool {
 /// across two rows; this collapses them so the ownership view shows a single identity. Matching is
 /// by normalized display name, so distinct bots/people (e.g. `copilot-swe-agent[bot]`) never
 /// collapse into an unrelated author. Runs automatically at scan time and is a no-op when nothing
-/// matches — the operator-driven [`apply_identity_map`] still handles arbitrary cross-account
+/// matches - the operator-driven [`apply_identity_map`] still handles arbitrary cross-account
 /// merges on top.
 ///
 /// Public so surfaces that load a previously-serialized run (scanned before this pass existed) can
@@ -2074,7 +2074,7 @@ pub fn auto_merge_noreply_identities(run: &mut AnalysisRun) {
         return;
     }
     // Real-email identity per normalized name. Authors arrive sorted by code lines owned, so the
-    // first match is the dominant identity — the right merge target and canonical email/name.
+    // first match is the dominant identity - the right merge target and canonical email/name.
     let mut real_by_name: HashMap<String, (String, String)> = HashMap::new();
     for a in &run.authors {
         if !is_github_noreply(&a.canonical_email) {
@@ -2412,7 +2412,7 @@ fn run_parallel_analysis(
         n.get().min(MAX_ANALYSIS_THREADS)
     });
     // Shared work-queue index: each thread atomically claims the next path to process.
-    // This eliminates static-chunk load imbalance — threads that finish early immediately
+    // This eliminates static-chunk load imbalance - threads that finish early immediately
     // pick up more work instead of sitting idle while one overloaded chunk finishes.
     let next_index = AtomicUsize::new(0);
     let files_done: Option<&AtomicUsize> = progress.map(|p| p.files_done.as_ref());
@@ -2609,7 +2609,7 @@ fn assemble_run(
         branch_activity = detect_branch_activity(root, activity_window);
     }
 
-    // Per-author code-ownership attribution (opt-in: one `git blame` per file). Best-effort —
+    // Per-author code-ownership attribution (opt-in: one `git blame` per file). Best-effort -
     // a non-git path or blame failure yields an empty author list and leaves records untouched.
     let authors = if config.analysis.attribution {
         first_root
@@ -2688,7 +2688,7 @@ fn assemble_run(
 }
 
 /// Attach per-file git activity (commit count + last-change date) for the hotspots view, in place.
-/// A single `git log` pass over `root`; best-effort — an empty result (non-git path, or no history
+/// A single `git log` pass over `root`; best-effort - an empty result (non-git path, or no history
 /// within `window_days`) leaves every record untouched.
 fn apply_file_activity(root: &Path, window_days: u32, analyzed: &mut [FileRecord]) {
     let activity = detect_file_activity(root, window_days);
@@ -2808,7 +2808,7 @@ pub fn analyze(
 ///
 /// Returns `None` when no coverage file was supplied at all, and `Some(CoverageDiagnostics)`
 /// describing the outcome (read error / parsed-no-entries / no-match / matched) when a file was
-/// resolved — so downstream surfaces can tell an ingestion problem from a missing-coverage build.
+/// resolved - so downstream surfaces can tell an ingestion problem from a missing-coverage build.
 fn attach_coverage(
     config: &AppConfig,
     analyzed: &mut [FileRecord],
@@ -2842,20 +2842,20 @@ fn attach_coverage(
             let (outcome, detail) = if entries_parsed == 0 {
                 (
                     CoverageOutcome::ParsedNoEntries,
-                    "coverage file parsed to zero entries — check the file format (LCOV, \
+                    "coverage file parsed to zero entries - check the file format (LCOV, \
                      Cobertura XML, or JaCoCo XML are supported)"
                         .to_string(),
                 )
             } else if matched == 0 {
                 tracing::warn!(
                     path = %resolved_path,
-                    "coverage file loaded but no source files could be matched — check that paths in the coverage report match the scanned directory"
+                    "coverage file loaded but no source files could be matched - check that paths in the coverage report match the scanned directory"
                 );
                 (
                     CoverageOutcome::NoMatch,
                     format!(
                         "parsed {entries_parsed} coverage entries but none matched the scanned \
-                         source paths — check that the coverage report's file paths line up with \
+                         source paths - check that the coverage report's file paths line up with \
                          the scanned directory"
                     ),
                 )
@@ -3586,7 +3586,7 @@ const REPO_SCAN_MAX_DIRS: usize = 4000;
 /// Performs a bounded, prune-on-first-`.git` walk: once a directory is found to
 /// be a repository (or a declared submodule) the scan does not descend into it,
 /// so a repo's own submodules never register as independent repos. Best-effort
-/// and infallible — IO errors are swallowed and simply yield a smaller result.
+/// and infallible - IO errors are swallowed and simply yield a smaller result.
 #[must_use]
 pub fn detect_repository_layout(root: &Path) -> RepositoryLayout {
     let mut layout = RepositoryLayout {
@@ -3640,11 +3640,11 @@ pub fn detect_repository_layout(root: &Path) -> RepositoryLayout {
 
 /// What the nested-repo walk should do with one candidate child directory.
 enum ChildAction {
-    /// Prune without recording (a declared submodule — not an independent repo).
+    /// Prune without recording (a declared submodule - not an independent repo).
     Skip,
     /// A nested independent repository at this root-relative path; record it and do not recurse.
     RecordRepo(PathBuf),
-    /// Not a repo boundary — descend into it (subject to the depth bound).
+    /// Not a repo boundary - descend into it (subject to the depth bound).
     Recurse,
 }
 
@@ -3694,7 +3694,7 @@ fn format_multi_repo_warning(layout: &RepositoryLayout) -> String {
     } else {
         format!(
             "The selected folder contains {total} independent git repositories ({joined}). \
-             oxide-sloc analyzes one repository at a time — git metrics and totals are only \
+             oxide-sloc analyzes one repository at a time - git metrics and totals are only \
              meaningful when the root is a single repository. Select one repository as the root \
              (submodules are fine).",
         )
@@ -3744,7 +3744,7 @@ fn build_submodule_summaries(
     root: &Path,
 ) -> Vec<SubmoduleSummary> {
     // Detect each submodule's git metadata concurrently: every call spawns several git
-    // subprocesses (author, date, tags, describe), and on Windows process spawn is slow — running
+    // subprocesses (author, date, tags, describe), and on Windows process spawn is slow - running
     // a dozen-plus submodules sequentially added seconds of dead time to the "Summarizing
     // submodules" stage. The file aggregation below is cheap and stays sequential.
     let git_infos = parallel_submodule_git(submodules, root);
@@ -3800,7 +3800,7 @@ fn build_submodule_summaries(
 /// Run [`detect_git_for_run`] for every submodule concurrently, returning the results index-aligned
 /// with `submodules`. Bounded work-stealing over a small thread pool: each item does several git
 /// subprocess calls, so fanning them out cuts the sequential spawn latency. A panicked worker
-/// yields `GitInfo::default()` for its items (best-effort — a missing submodule SHA is non-fatal).
+/// yields `GitInfo::default()` for its items (best-effort - a missing submodule SHA is non-fatal).
 fn parallel_submodule_git(submodules: &[(String, PathBuf)], root: &Path) -> Vec<GitInfo> {
     let n = submodules.len();
     if n == 0 {
@@ -3858,7 +3858,7 @@ fn dominant_indent_label(files: &[&StyleAnalysis]) -> String {
         };
         votes[idx] += 1;
     }
-    let labels = ["Tabs", "2-Space", "4-Space", "8-Space", "Mixed", "\u{2014}"];
+    let labels = ["Tabs", "2-Space", "4-Space", "8-Space", "Mixed", "-"];
     labels[votes
         .iter()
         .enumerate()
@@ -4364,7 +4364,7 @@ mod tests {
     fn decode_bytes_utf8_bom_stripped() {
         let bytes = b"\xef\xbb\xbffn main() {}";
         let (text, encoding, _) = decode_bytes(bytes).unwrap();
-        // BOM is detected — encoding label includes "bom" indicator
+        // BOM is detected - encoding label includes "bom" indicator
         assert!(
             encoding.contains("utf-8"),
             "should be utf-8 variant, got {encoding}"
@@ -4409,7 +4409,7 @@ mod tests {
 
     #[test]
     fn is_binary_utf16le_bom_not_binary() {
-        // UTF-16 LE BOM followed by null bytes — should NOT be binary
+        // UTF-16 LE BOM followed by null bytes - should NOT be binary
         let bytes = &[0xFF, 0xFE, 0x68, 0x00];
         assert!(!is_binary(bytes));
     }
@@ -4478,7 +4478,7 @@ mod tests {
     fn effective_counts_directives_not_subtracted_below_zero() {
         let raw = RawLineCounts {
             code_only_lines: 2,
-            compiler_directive_lines: 5, // more than code — saturating_sub
+            compiler_directive_lines: 5, // more than code - saturating_sub
             ..RawLineCounts::default()
         };
         let counts = compute_effective_counts(&raw, MixedLinePolicy::CodeOnly, true, false);
@@ -4613,7 +4613,7 @@ mod tests {
         assert_eq!(feature.count, 2);
         let hotfix = cats.iter().find(|c| c.category == "hotfix").unwrap();
         assert_eq!(hotfix.count, 1);
-        // Ordered by count descending — feature (2) precedes hotfix (1).
+        // Ordered by count descending - feature (2) precedes hotfix (1).
         assert_eq!(cats.first().unwrap().category, "feature");
     }
 
@@ -5391,7 +5391,7 @@ author-mail <other@example.com>
             ownership: None,
             content_hash: hash,
         };
-        // hash=0 means "not computed" — must be excluded from duplicate detection
+        // hash=0 means "not computed" - must be excluded from duplicate detection
         let analyzed = vec![make_rec(0, "a.rs"), make_rec(0, "b.rs")];
         let groups = find_duplicate_groups(&analyzed);
         assert!(
@@ -5591,7 +5591,7 @@ author-mail <other@example.com>
         fs::create_dir_all(&real_git).unwrap();
         fs::write(real_git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
         let git_file = dir.path().join(".git");
-        // Relative path — should be resolved relative to base_dir
+        // Relative path - should be resolved relative to base_dir
         fs::write(&git_file, "gitdir: real_git_dir\n").unwrap();
         let result = resolve_git_file_pointer(&git_file, dir.path());
         assert!(result.is_some());
@@ -5600,7 +5600,7 @@ author-mail <other@example.com>
     #[test]
     fn resolve_git_file_pointer_rejects_non_git_directory() {
         // A pointer that resolves to a real directory without a HEAD must not be
-        // followed — otherwise a crafted .git file could aim metadata reads at
+        // followed - otherwise a crafted .git file could aim metadata reads at
         // an arbitrary host directory.
         let dir = tempfile::tempdir().unwrap();
         let plain = dir.path().join("not_a_git_dir");
@@ -5734,7 +5734,7 @@ author-mail <other@example.com>
         assert!(url.is_none());
     }
 
-    // ── detect_git_for_run — HEAD edge cases ──────────────────────────────────
+    // ── detect_git_for_run - HEAD edge cases ──────────────────────────────────
 
     #[test]
     fn detect_git_for_run_no_git_dir_returns_default() {
@@ -5759,11 +5759,11 @@ author-mail <other@example.com>
         let dir = tempfile::tempdir().unwrap();
         let git_dir = dir.path().join(".git");
         fs::create_dir_all(&git_dir).unwrap();
-        // Exactly 40 hex chars — the code checks len >= 40 and takes [..40]
+        // Exactly 40 hex chars - the code checks len >= 40 and takes [..40]
         let sha = "abc1234567890abcdef1234567890abcdef12345";
         fs::write(git_dir.join("HEAD"), sha).unwrap();
         let info = detect_git_for_run(dir.path());
-        // Detached HEAD — commit_long should be the first 40 chars of HEAD
+        // Detached HEAD - commit_long should be the first 40 chars of HEAD
         assert_eq!(info.commit_long.as_deref(), Some(sha));
         assert_eq!(info.commit_short.as_deref(), Some("abc1234"));
     }

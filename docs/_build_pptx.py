@@ -146,7 +146,7 @@ slides_data = [
          "Widely used in industry for project sizing, estimation, and tracking",
          "Standardised by IEEE 1045-1992 for consistent, reproducible measurement",
      ],
-     "note": "SLOC is not a measure of productivity — it is a measure of codebase size and growth."},
+     "note": "SLOC is not a measure of productivity - it is a measure of codebase size and growth."},
     # 2 - Why Measure SLOC?
     {"type": "two_col",
      "title": "Why Measure SLOC?",
@@ -172,10 +172,10 @@ slides_data = [
      "tagline": "A fast, air-gapped-capable SLOC workbench built for enterprise teams",
      "points": [
          ("60 Languages", "Rust, Python, Java, C/C++, TypeScript, SQL, and 54 more"),
-         ("Zero Dependencies", "Runs entirely offline — no internet, no pre-installed Rust required"),
+         ("Zero Dependencies", "Runs entirely offline - no internet, no pre-installed Rust required"),
          ("Multiple Surfaces", "CLI for scripts · Web UI for ad-hoc use · REST API for automation"),
-         ("Rich Reports", "HTML, PDF, CSV, Excel — beautiful charts included"),
-         ("CI-Native", "GitHub Actions, Jenkins, GitLab CI — drop-in integration"),
+         ("Rich Reports", "HTML, PDF, CSV, Excel - beautiful charts included"),
+         ("CI-Native", "GitHub Actions, Jenkins, GitLab CI - drop-in integration"),
      ]},
     # 4 - Key Features Overview
     {"type": "feature_grid",
@@ -183,7 +183,7 @@ slides_data = [
     # 5 - The Web UI
     {"type": "content",
      "title": "Localhost Web Interface",
-     "subtitle": "No installation required — open your browser and start scanning",
+     "subtitle": "No installation required - open your browser and start scanning",
      "bullets": [
          "Launch with a single command: bash scripts/run.sh",
          "Browse and select any directory using a native folder picker",
@@ -193,7 +193,7 @@ slides_data = [
          "Test Metrics page tracks unit test files and test-to-code ratio",
          "Dark mode, 5 colour themes, and light/dark toggle built in",
      ],
-     "note": "The web UI binds to 127.0.0.1 by default — only your machine can reach it."},
+     "note": "The web UI binds to 127.0.0.1 by default - only your machine can reach it."},
     # 6 - Who Benefits?
     {"type": "who_benefits"},
     # 7 - How Often Should You Run It?
@@ -217,7 +217,7 @@ slides_data = [
      "subtitle": "Full functionality with no internet access and no pre-installed tools",
      "bullets": [
          "All ~328 Rust dependencies are committed to the repository",
-         "Bundled Rust toolchain (Windows, Linux x64, Linux arm64) — no rustup needed",
+         "Bundled Rust toolchain (Windows, Linux x64, Linux arm64) - no rustup needed",
          "git clone → bash scripts/run.sh is the only step required",
          "Supports RHEL 8/9, Windows 10/11 (Git Bash), Ubuntu, Debian",
          "Optional native TLS and API-key authentication for server deployments",
@@ -375,12 +375,12 @@ def build_feature_grid(prs, n, _data):
              font_size=Pt(30), bold=True, color=OX_DARK)
 
     features = [
-        ("Scan",       "Point at any folder — results in seconds, no config required"),
+        ("Scan",       "Point at any folder - results in seconds, no config required"),
         ("Compare",    "Side-by-side diff of any two past scans with per-file deltas"),
         ("Trend",      "SLOC growth charts over time for watched directories"),
         ("Test Metrics","Test file detection, test/code ratio, and LCOV coverage attach"),
         ("CI Gates",   "--fail-below, --fail-on-budget, --fail-above-baseline for pipelines"),
-        ("Export",     "HTML · PDF · CSV · Excel · JSON — all from a single command"),
+        ("Export",     "HTML · PDF · CSV · Excel · JSON - all from a single command"),
     ]
 
     cols = 3

@@ -5,15 +5,15 @@
 # checksum-verify-then-extract-into-.tools pattern, same tolerance for the
 # Windows symlink-ENOENT noise that Git Bash tar emits.
 #
-# Python is OPTIONAL — the pipeline treats a missing bundle as non-fatal and
+# Python is OPTIONAL - the pipeline treats a missing bundle as non-fatal and
 # continues without a bundled interpreter. This script therefore fails fast with
 # a clear message (non-zero exit) when no bundle is present for the platform,
 # rather than reaching out to the network.
 #
 # Tiers, in order of preference (first that succeeds wins):
-#   1. Already-extracted bundle    — .tools/python/ has the platform interpreter
+#   1. Already-extracted bundle    - .tools/python/ has the platform interpreter
 #                                    (fast path; no re-extract).
-#   2. Committed air-gap bundle    — the python/ archive that ships in the repo
+#   2. Committed air-gap bundle    - the python/ archive that ships in the repo
 #                                    for a plain `git clone` offline build.
 #
 # On success the ABSOLUTE-ish POSIX path to the interpreter is printed on the
@@ -89,7 +89,7 @@ extract_python_bundle() {
         if [ -n "${_expected}" ]; then
             _actual="$(sha256sum "${archive}" | awk '{print $1}')"
             if [ "${_expected}" != "${_actual}" ]; then
-                echo "ERROR: Python bundle checksum mismatch for ${_name} — bundle may be corrupt." >&2
+                echo "ERROR: Python bundle checksum mismatch for ${_name} - bundle may be corrupt." >&2
                 echo "       Expected: ${_expected}" >&2
                 echo "       Actual:   ${_actual}" >&2
                 exit 1
@@ -129,9 +129,9 @@ extract_python_bundle() {
 PLATFORM="$(detect_platform)"
 INTERP="$(interpreter_path "${PLATFORM}")"
 
-# Tier 1: already extracted — fast path, no re-extract.
+# Tier 1: already extracted - fast path, no re-extract.
 if [ -f "${INTERP}" ]; then
-    echo "Portable Python already extracted at ${INTERP} — skipping extract." >&2
+    echo "Portable Python already extracted at ${INTERP} - skipping extract." >&2
     printf '%s\n' "${INTERP}"
     exit 0
 fi
@@ -142,13 +142,13 @@ if extract_python_bundle "${PLATFORM}"; then
     exit 0
 fi
 
-# No bundle present for this platform — Python is optional, so fail fast with a
+# No bundle present for this platform - Python is optional, so fail fast with a
 # clear message and let the caller continue without a bundled interpreter.
 echo "============================================================" >&2
 echo "No committed portable Python bundle found for platform: ${PLATFORM}" >&2
 echo "  Expected archive: $(archive_path "${PLATFORM}")" >&2
 echo "" >&2
-echo "  Python is optional — the pipeline will continue without a" >&2
+echo "  Python is optional - the pipeline will continue without a" >&2
 echo "  bundled interpreter. To ship one for offline agents, run:" >&2
 echo "    bash ci/jenkins/bundle-python.sh" >&2
 echo "  then commit the python/ directory." >&2

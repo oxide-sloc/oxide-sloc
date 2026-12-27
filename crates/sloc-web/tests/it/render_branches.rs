@@ -2,15 +2,15 @@
 //
 // Each test hits a specific conditional branch in lib.rs that was not covered by
 // the existing integration / coverage_boost / api_functions suites.  Focus areas:
-//   * render_result_page — COCOMO modes, style_summary, duplicate_groups, per-file
+//   * render_result_page - COCOMO modes, style_summary, duplicate_groups, per-file
 //     flags (vendor / generated / minified), coverage summary, warnings, lsloc, uloc
-//   * compare_handler — missing run IDs, canonical-URL redirect
+//   * compare_handler - missing run IDs, canonical-URL redirect
 //   * rate-limit path (make_test_router_tight_rate_limit)
 //   * API-key auth paths (make_test_router_with_key)
 //   * exhausted-semaphore path (make_test_router_exhausted_semaphore)
 //   * trend_report_handler with rich multi-run data + git metadata
 //   * test_metrics_handler with real test / assertion / coverage data
-//   * badge handler — all metric variants including coverage
+//   * badge handler - all metric variants including coverage
 //   * embed handler with various run states
 //   * delete-run handler
 //   * pdf-status handler
@@ -313,7 +313,7 @@ async fn result_page_renders_with_style_summary_low_scores() {
     run.style_summary = Some(StyleSummary {
         files_analyzed: 5,
         common_indent_style: "spaces".into(),
-        line80_compliant_pct: 30, // low — triggers warning branch
+        line80_compliant_pct: 30, // low - triggers warning branch
         line_col_compliant_pct: 25,
         col_threshold: 100,
         by_language: vec![LanguageStyleGroup {
@@ -390,7 +390,7 @@ async fn result_page_renders_with_style_summary_high_scores() {
 async fn result_page_renders_with_many_duplicate_groups() {
     let app = make_test_router();
     let mut run = base_run("dups-001");
-    // 5 duplicate groups — exercises duplicate_group_count > 0 branch
+    // 5 duplicate groups - exercises duplicate_group_count > 0 branch
     run.duplicate_groups = vec![
         vec!["src/a.rs".into(), "src/b.rs".into()],
         vec!["src/c.rs".into(), "src/d.rs".into()],
@@ -869,7 +869,7 @@ async fn tight_rate_limit_returns_429_after_limit() {
         }
     }
     // At least one of the requests must have been rate-limited or all succeeded
-    // (the test router's semaphore may reset between requests — just ensure no 5xx)
+    // (the test router's semaphore may reset between requests - just ensure no 5xx)
     assert!(
         last_status.as_u16() < 500,
         "rate limited requests must not 5xx, got {last_status}"
@@ -1469,7 +1469,7 @@ async fn compare_both_with_coverage_positive_delta() {
     let mut newer = base_run("cov-pos-new");
     newer.tool.timestamp_utc = Utc::now();
     newer.summary_totals.coverage_lines_found = 1000;
-    newer.summary_totals.coverage_lines_hit = 850; // 85% — positive delta
+    newer.summary_totals.coverage_lines_hit = 850; // 85% - positive delta
 
     let _ = ingest_run(app.clone(), &older).await;
     let _ = ingest_run(app.clone(), &newer).await;
@@ -1492,7 +1492,7 @@ async fn compare_both_with_coverage_negative_delta() {
     let mut newer = base_run("cov-neg-new");
     newer.tool.timestamp_utc = Utc::now();
     newer.summary_totals.coverage_lines_found = 1000;
-    newer.summary_totals.coverage_lines_hit = 700; // 70% — negative delta
+    newer.summary_totals.coverage_lines_hit = 700; // 70% - negative delta
 
     let _ = ingest_run(app.clone(), &older).await;
     let _ = ingest_run(app.clone(), &newer).await;

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
 #
-# trigger-oxide-sloc.ps1 — portable downstream trigger for oxide-sloc (Windows).
+# trigger-oxide-sloc.ps1 - portable downstream trigger for oxide-sloc (Windows).
 #
 # The PowerShell twin of trigger-oxide-sloc.sh, for upstream builds running on
 # Windows agents. Compatible with Windows PowerShell 5.1 (the version shipped
@@ -90,7 +90,7 @@ function Invoke-WithRetry([string]$Uri, [hashtable]$Headers, $Body, [string]$Con
             if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
                 $code = [int]$_.Exception.Response.StatusCode
             }
-            # 4xx (except 429) is a caller error — do not retry.
+            # 4xx (except 429) is a caller error - do not retry.
             if ($code -ge 400 -and $code -lt 500 -and $code -ne 429) {
                 Log "downstream rejected the trigger (HTTP $code): $($_.Exception.Message)"
                 exit 3

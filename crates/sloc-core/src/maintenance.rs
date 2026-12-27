@@ -9,7 +9,7 @@
 //! can drive the operator's `oxide-sloc prune` CLI command, the web UI's
 //! auto-cleanup policy, and the audit-log rotation. The trust boundary is the
 //! host: whoever can run the binary or reach these files already owns them, so
-//! no separate "admin" credential is required — the shell (for the CLI) and the
+//! no separate "admin" credential is required - the shell (for the CLI) and the
 //! existing API-key gate (for the web surface) are the authority.
 //!
 //! Nothing here deletes source code, configuration, or anything outside the
@@ -133,7 +133,7 @@ pub fn copy_tree(src: &Path, dest: &Path) -> std::io::Result<(usize, u64)> {
 /// Derive the on-disk output directory that holds a run's artifacts from its registry entry.
 ///
 /// Handles both the current layout (files nested in `html/` `json/` `pdf/` `excel/`
-/// subfolders — go up two levels) and the older flat layout (go up one level).
+/// subfolders - go up two levels) and the older flat layout (go up one level).
 /// Returns `None` when the entry stored no paths.
 #[must_use]
 pub fn run_output_dir(entry: &RegistryEntry) -> Option<PathBuf> {
@@ -181,11 +181,11 @@ impl PrunePlan {
 
 /// Compute which runs to delete under the given retention rules, newest-kept.
 ///
-/// * `older_than_days` — delete runs whose timestamp is older than N days.
-/// * `keep_last` — keep only the N most-recent runs, delete the rest.
+/// * `older_than_days` - delete runs whose timestamp is older than N days.
+/// * `keep_last` - keep only the N most-recent runs, delete the rest.
 ///
 /// A run is selected if it matches *either* rule (union). With neither rule set
-/// the plan is empty — pruning is always opt-in about what "old" means. Registry
+/// the plan is empty - pruning is always opt-in about what "old" means. Registry
 /// entries are assumed newest-first (as maintained by [`ScanRegistry::add_entry`]).
 #[must_use]
 pub fn plan_run_prune(
@@ -270,7 +270,7 @@ pub fn execute_run_prune(
     for run in &plan.runs {
         if let Some(dir) = &run.output_dir {
             // Resolve the real target (following symlinks / `..`) and require it
-            // to be strictly inside the output root — never the root itself.
+            // to be strictly inside the output root - never the root itself.
             let contained = canonical_root.as_ref().is_some_and(|root| {
                 dir.canonicalize()
                     .ok()

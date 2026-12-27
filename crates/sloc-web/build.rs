@@ -11,8 +11,8 @@ fn main() {
     let git_sha = git_short_sha().unwrap_or_else(|| "unknown".to_string());
     println!("cargo:rustc-env=OXIDE_SLOC_GIT_SHA={git_sha}");
 
-    // Capture the `origin` remote URL so a built binary — including an air-gapped fork built
-    // from an internal `git clone` — knows which repository it came from. The web UI
+    // Capture the `origin` remote URL so a built binary - including an air-gapped fork built
+    // from an internal `git clone` - knows which repository it came from. The web UI
     // "Report a Bug" page uses it to direct reports back to the correct upstream. Best-effort:
     // absent git / no remote simply omits the var and the runtime falls back to config/default.
     if let Some(url) = git_origin_url() {

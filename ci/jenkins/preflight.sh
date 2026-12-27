@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# preflight.sh — verify Jenkins environment before running the createItem bootstrap.
+# preflight.sh - verify Jenkins environment before running the createItem bootstrap.
 #
 # Usage:
 #   cp ci/jenkins/.env.example ci/jenkins/.env
@@ -13,10 +13,10 @@
 #                   running Jenkins container (detected via `docker ps`).
 #
 # Required environment variables (set in ci/jenkins/.env):
-#   JENKINS_URL   — e.g. http://10.0.0.8:8080  (no trailing slash)
-#   JENKINS_USER  — Jenkins username (usually "admin")
-#   JENKINS_TOKEN — API token from Manage Jenkins → Users → admin → Configure → API Token
-#   JOB_NAME      — job name you intend to create (default: oxide-sloc)
+#   JENKINS_URL   - e.g. http://10.0.0.8:8080  (no trailing slash)
+#   JENKINS_USER  - Jenkins username (usually "admin")
+#   JENKINS_TOKEN - API token from Manage Jenkins → Users → admin → Configure → API Token
+#   JOB_NAME      - job name you intend to create (default: oxide-sloc)
 #
 # Exit codes:
 #   0  all checks passed
@@ -57,7 +57,7 @@ for var in JENKINS_URL JENKINS_USER JENKINS_TOKEN JOB_NAME; do
     fi
 done
 
-# Fail immediately if variables are missing — nothing below can work without them.
+# Fail immediately if variables are missing - nothing below can work without them.
 if [ "$ANY_FAIL" -ne 0 ]; then
     echo ""
     echo "One or more required variables are missing. Cannot continue."
@@ -74,9 +74,9 @@ HTTP_STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "${JENKINS_U
 if [[ "$HTTP_STATUS" == "200" ]]; then
     ok "Jenkins is reachable at ${JENKINS_URL}/ (HTTP 200)"
 elif [[ "$HTTP_STATUS" == "403" ]]; then
-    ok "Jenkins is reachable at ${JENKINS_URL}/ (HTTP 403 — anonymous access denied, expected)"
+    ok "Jenkins is reachable at ${JENKINS_URL}/ (HTTP 403 - anonymous access denied, expected)"
 else
-    fail "Jenkins not reachable at ${JENKINS_URL}/ — got HTTP ${HTTP_STATUS} (expected 200 or 403). Check JENKINS_URL and that Jenkins is running."
+    fail "Jenkins not reachable at ${JENKINS_URL}/ - got HTTP ${HTTP_STATUS} (expected 200 or 403). Check JENKINS_URL and that Jenkins is running."
 fi
 
 # ── Check b: Credentials authenticate ────────────────────────────────────────
@@ -85,9 +85,9 @@ AUTH_STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 \
     -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
     "${JENKINS_URL}/api/json" 2>&1) || true
 if [ "$AUTH_STATUS" == "200" ]; then
-    ok "Credentials valid — /api/json returned HTTP 200"
+    ok "Credentials valid - /api/json returned HTTP 200"
 elif [ "$AUTH_STATUS" == "403" ]; then
-    fail "Authentication failed — /api/json returned HTTP 403. Check JENKINS_USER and JENKINS_TOKEN."
+    fail "Authentication failed - /api/json returned HTTP 403. Check JENKINS_USER and JENKINS_TOKEN."
 else
     fail "Unexpected HTTP ${AUTH_STATUS} from /api/json. Check JENKINS_URL."
 fi
@@ -96,7 +96,7 @@ fi
 
 PLUGINS_FILE="$(cd "$(dirname "$0")" && pwd)/plugins.txt"
 if [ ! -f "$PLUGINS_FILE" ]; then
-    fail "Cannot find ${PLUGINS_FILE} — run this script from within the repository."
+    fail "Cannot find ${PLUGINS_FILE} - run this script from within the repository."
 else
     # Fetch the list of installed plugins once.
     INSTALLED_JSON=$(curl -sS --max-time 15 \
@@ -138,13 +138,13 @@ print('missing')
                 ok "Plugin ${plugin_id} is installed and enabled"
             elif [ "$is_active" == "disabled" ]; then
                 if [ "$is_optional" -eq 1 ]; then
-                    warn "Plugin ${plugin_id} installed but disabled (optional — enable for Bitbucket integration)"
+                    warn "Plugin ${plugin_id} installed but disabled (optional - enable for Bitbucket integration)"
                 else
-                    fail "Plugin ${plugin_id} is installed but disabled — enable it in Manage Jenkins → Plugins."
+                    fail "Plugin ${plugin_id} is installed but disabled - enable it in Manage Jenkins → Plugins."
                 fi
             else
                 if [ "$is_optional" -eq 1 ]; then
-                    warn "Plugin ${plugin_id} NOT installed (optional — needed only for Bitbucket integration)"
+                    warn "Plugin ${plugin_id} NOT installed (optional - needed only for Bitbucket integration)"
                 else
                     fail "Plugin ${plugin_id} is NOT installed. Install it before running the bootstrap."
                 fi
@@ -159,7 +159,7 @@ JOB_STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 \
     -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
     "${JENKINS_URL}/job/${JOB_NAME}/api/json" 2>&1) || true
 if [ "$JOB_STATUS" == "404" ]; then
-    ok "No existing job named '${JOB_NAME}' — safe to create"
+    ok "No existing job named '${JOB_NAME}' - safe to create"
 elif [ "$JOB_STATUS" == "200" ]; then
     fail "A job named '${JOB_NAME}' already exists (HTTP 200). Choose a different JOB_NAME or delete the existing job first."
 else
@@ -175,8 +175,8 @@ CRUMB_STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 \
 if [ "$CRUMB_STATUS" == "200" ]; then
     ok "CSRF crumb endpoint is reachable (HTTP 200)"
 elif [ "$CRUMB_STATUS" == "404" ]; then
-    # CSRF Protection may be disabled in some Jenkins configurations — this is a warning, not fatal.
-    ok "CSRF crumb endpoint returned 404 — CSRF protection may be disabled (acceptable for local/dev Jenkins)"
+    # CSRF Protection may be disabled in some Jenkins configurations - this is a warning, not fatal.
+    ok "CSRF crumb endpoint returned 404 - CSRF protection may be disabled (acceptable for local/dev Jenkins)"
 else
     fail "CSRF crumb endpoint /crumbIssuer/api/xml returned HTTP ${CRUMB_STATUS}. Check Jenkins configuration."
 fi
@@ -186,7 +186,7 @@ fi
 CSP=$(curl -sS -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
     "${JENKINS_URL}/scriptText" --data-urlencode 'script=println(System.getProperty("hudson.model.DirectoryBrowserSupport.CSP"))' 2>/dev/null || true)
 if [ -z "$CSP" ] || [ "$CSP" = "null" ]; then
-    warn "CSP at default — interactive JavaScript in the published HTML report will be blocked (default-src 'none' with no script-src). The CSS still loads, so the report appears styled but charts/sorting/expand modals are non-functional. Fix with --install-csp (requires Docker) or follow ci/jenkins/README.md § Setting the artifact-viewer CSP for native installs."
+    warn "CSP at default - interactive JavaScript in the published HTML report will be blocked (default-src 'none' with no script-src). The CSS still loads, so the report appears styled but charts/sorting/expand modals are non-functional. Fix with --install-csp (requires Docker) or follow ci/jenkins/README.md § Setting the artifact-viewer CSP for native installs."
 
     if [ "$INSTALL_CSP" -eq 1 ]; then
         CSP_GROOVY="$(cd "$(dirname "$0")" && pwd)/init.groovy.d/relax-csp.groovy"
@@ -206,7 +206,7 @@ if [ -z "$CSP" ] || [ "$CSP" = "null" ]; then
                     fail "--install-csp: cannot reach the Docker socket as the current user. Either:
    (a) add your user to the 'docker' group and re-login,
    (b) re-run with DOCKER='sudo docker' bash ci/jenkins/preflight.sh --install-csp, or
-   (c) apply the CSP manually — see ci/jenkins/README.md § Setting the artifact-viewer CSP."
+   (c) apply the CSP manually - see ci/jenkins/README.md § Setting the artifact-viewer CSP."
                 else
                     fail "--install-csp: 'docker ps' failed: ${DOCKER_PS_OUT}"
                 fi
@@ -218,7 +218,7 @@ if [ -z "$CSP" ] || [ "$CSP" = "null" ]; then
                         --format '{{.Names}}' 2>/dev/null | head -1 || true)
                 fi
                 if [ -z "$JENKINS_CONTAINER" ]; then
-                    fail "--install-csp can only run on the Jenkins host — no Jenkins container was found in 'docker ps'. Run this script on the machine where the Jenkins container is running, or deploy relax-csp.groovy manually (see docs/jenkins-manual-setup.md Step 6)."
+                    fail "--install-csp can only run on the Jenkins host - no Jenkins container was found in 'docker ps'. Run this script on the machine where the Jenkins container is running, or deploy relax-csp.groovy manually (see docs/jenkins-manual-setup.md Step 6)."
                 else
                     $DOCKER_CMD exec "$JENKINS_CONTAINER" mkdir -p /var/jenkins_home/init.groovy.d
                     $DOCKER_CMD cp "$CSP_GROOVY" "${JENKINS_CONTAINER}:/var/jenkins_home/init.groovy.d/relax-csp.groovy"
@@ -237,12 +237,12 @@ fi
 # --all-features pulls in the optional `rfd` crate, which transitively requires
 # libwayland-dev, libgtk-3-dev, libxdo-dev at build time, and building the
 # scanner needs a C toolchain (cc, make), pkg-config, python3, and openssl.
-# These are baked into ci/jenkins/Dockerfile.agent — but a stale running
+# These are baked into ci/jenkins/Dockerfile.agent - but a stale running
 # container recreated from the stock image can lack them. Detect that here so
 # the build doesn't fail seconds into Setup/Lint with an error that disguises
 # itself as a code problem (the very first drift was `xz: Cannot exec`).
 #
-# NOTE: libxdo is intentionally NOT probed via pkg-config — Debian's
+# NOTE: libxdo is intentionally NOT probed via pkg-config - Debian's
 # libxdo-dev ships no .pc file, so `pkg-config --exists libxdo` is a false
 # negative; the `xdo` crate links against it directly.
 #
@@ -269,13 +269,13 @@ if [ -n "$crumb" ]; then
         fail "Agent is missing build deps (${SYSLIB_OUT#MISSING:}). Rebuild the Jenkins agent image or run ci/jenkins/install-system-deps.sh in the container: see docs/ci-integrations.md \"Rebuilding the agent image\"."
     else
         # Script console is sandbox/permission-gated or unreachable, so this probe
-        # cannot run. This is not a failure — mark it explicitly skipped and tell the
+        # cannot run. This is not a failure - mark it explicitly skipped and tell the
         # operator how to confirm manually (a passing Setup/Lint stage proves the libs
         # are present), rather than leaving an ambiguous [info].
-        skip "Agent system-library probe (script console gated) — verify manually: if the Setup/Lint stage builds, the libs are present. If clippy fails with \"Package wayland-client was not found\", rebuild the agent image (ci/jenkins/install-system-deps.sh)."
+        skip "Agent system-library probe (script console gated) - verify manually: if the Setup/Lint stage builds, the libs are present. If clippy fails with \"Package wayland-client was not found\", rebuild the agent image (ci/jenkins/install-system-deps.sh)."
     fi
 else
-    skip "Agent system-library probe (could not obtain a crumb for the script console) — verify manually via a passing Setup/Lint stage."
+    skip "Agent system-library probe (could not obtain a crumb for the script console) - verify manually via a passing Setup/Lint stage."
 fi
 rm -f "$cookies"
 
@@ -283,9 +283,9 @@ rm -f "$cookies"
 
 echo ""
 if [ "$ANY_FAIL" -ne 0 ]; then
-    echo "Pre-flight FAILED — fix the issues above before running the createItem bootstrap."
+    echo "Pre-flight FAILED - fix the issues above before running the createItem bootstrap."
     exit 1
 else
-    echo "Pre-flight PASSED — proceed with the createItem bootstrap."
+    echo "Pre-flight PASSED - proceed with the createItem bootstrap."
     exit 0
 fi

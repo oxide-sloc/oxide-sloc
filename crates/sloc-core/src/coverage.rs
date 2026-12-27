@@ -134,7 +134,7 @@ impl LcovRecord {
         } else if let Some(val) = line.strip_prefix("DA:") {
             self.record_da(val);
         } else if line.starts_with("FN:") {
-            // FN:<line>,<name> — one function definition.
+            // FN:<line>,<name> - one function definition.
             self.fn_found += 1;
         } else if let Some(val) = line.strip_prefix("FNDA:") {
             self.record_fnda(val);
@@ -143,7 +143,7 @@ impl LcovRecord {
         }
     }
 
-    /// `DA:<line>,<hits>[,checksum]` — one instrumented line and whether it was executed.
+    /// `DA:<line>,<hits>[,checksum]` - one instrumented line and whether it was executed.
     fn record_da(&mut self, val: &str) {
         self.da_found += 1;
         if val.split(',').nth(1).is_some_and(lcov_count_nonzero) {
@@ -151,14 +151,14 @@ impl LcovRecord {
         }
     }
 
-    /// `FNDA:<hits>,<name>` — execution count for a function.
+    /// `FNDA:<hits>,<name>` - execution count for a function.
     fn record_fnda(&mut self, val: &str) {
         if val.split(',').next().is_some_and(lcov_count_nonzero) {
             self.fnda_hit += 1;
         }
     }
 
-    /// `BRDA:<line>,<block>,<branch>,<taken>` — `taken` is `-` when the branch was not reached.
+    /// `BRDA:<line>,<block>,<branch>,<taken>` - `taken` is `-` when the branch was not reached.
     fn record_brda(&mut self, val: &str) {
         self.brda_found += 1;
         if val.split(',').nth(3).is_some_and(lcov_count_nonzero) {
@@ -175,7 +175,7 @@ fn lcov_count_nonzero(field: &str) -> bool {
 /// Parse an LCOV `.info` file and return a map from source file path to coverage metrics.
 ///
 /// Paths in the map are normalised to forward-slash separators and stored as-is from the
-/// `SF:` record — callers are responsible for matching against `FileRecord.relative_path`.
+/// `SF:` record - callers are responsible for matching against `FileRecord.relative_path`.
 ///
 /// Both the summary records (`LF/LH/FNF/FNH/BRF/BRH`) and the raw per-line records
 /// (`DA:`/`FN:`/`FNDA:`/`BRDA:`) are understood. When a summary record is absent, the

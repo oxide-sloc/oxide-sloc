@@ -1,7 +1,7 @@
 // Coverage for git_error_message's truncation branch (crates/sloc-web/src/git_browser.rs):
 // when a git-operation error exceeds the 600-char cap, the API body is truncated
 // with an ellipsis so the payload stays bounded. Driven through the real
-// /api/git/refs handler; no network — an invalid-scheme URL is rejected by the
+// /api/git/refs handler; no network - an invalid-scheme URL is rejected by the
 // clone-URL validator (with the URL echoed in the message) before any git op runs.
 
 use axum::{

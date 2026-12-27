@@ -9,17 +9,17 @@
 // deployment, whether the UI should present itself in "offline" mode so the shared front-end
 // script (`app.js`) can repoint or plain-text those links.
 //
-// Detection deliberately makes NO outbound network connection — an active probe would generate
+// Detection deliberately makes NO outbound network connection - an active probe would generate
 // traffic that is undesirable (and often alarm-worthy) on a locked-down / air-gapped network.
 // The posture is resolved, highest priority first, from:
 //
-//   1. Explicit override — the `SLOC_AIRGAP` env var, or the `[reporting] offline_mode` config
+//   1. Explicit override - the `SLOC_AIRGAP` env var, or the `[reporting] offline_mode` config
 //      key. A truthy value forces offline, a falsy value forces online.
-//   2. Build-origin heuristic — the git origin remote captured at build time
+//   2. Build-origin heuristic - the git origin remote captured at build time
 //      (`SLOC_BUILD_ORIGIN_URL`, via the "Report a Bug" target resolver). A public host
 //      (github.com / gitlab.com / bitbucket.org) implies online; any other (internal) host
-//      implies offline — the build came from an internal fork/mirror.
-//   3. Default — online.
+//      implies offline - the build came from an internal fork/mirror.
+//   3. Default - online.
 
 use axum::{Json, extract::State, response::IntoResponse};
 use serde::Serialize;
@@ -40,8 +40,8 @@ pub(crate) struct Connectivity {
     /// Browsable repository URL this build came from (fork or upstream). Informational; the
     /// footer script only repoints links at it when `repo_reachable` is true.
     pub(crate) repo_url: String,
-    /// True when `repo_url` is a reachable, deployment-local repository — a real (non-default)
-    /// origin on a non-public host — so it is a usable repoint target for external footer links
+    /// True when `repo_url` is a reachable, deployment-local repository - a real (non-default)
+    /// origin on a non-public host - so it is a usable repoint target for external footer links
     /// on an air-gapped host. False for the upstream default and for public git hosts (whose
     /// URLs are exactly the ones that are dead on an air-gapped network).
     pub(crate) repo_reachable: bool,
@@ -80,7 +80,7 @@ fn is_public_host(host: &str) -> bool {
 /// from [`detect`] so the precedence is unit-testable without touching process env.
 ///
 /// `is_default` marks that the origin fell back to the upstream default (no real origin was
-/// detected), in which case the host heuristic is skipped — an ordinary online `cargo install`
+/// detected), in which case the host heuristic is skipped - an ordinary online `cargo install`
 /// user has no git origin and must not be misclassified as air-gapped.
 fn decide_offline(explicit: Option<bool>, origin_host: Option<&str>, is_default: bool) -> bool {
     if let Some(forced) = explicit {
@@ -105,7 +105,7 @@ pub(crate) fn detect(state: &AppState) -> Connectivity {
     let host = host_of(target.web_url());
     let offline = decide_offline(explicit, host.as_deref(), is_default);
     // A repoint target is only useful when it is a real origin on a non-public (internal)
-    // host — a public github.com/gitlab.com URL is exactly what's unreachable air-gapped.
+    // host - a public github.com/gitlab.com URL is exactly what's unreachable air-gapped.
     let repo_reachable = !is_default && host.as_deref().is_some_and(|h| !is_public_host(h));
 
     Connectivity {
@@ -115,7 +115,7 @@ pub(crate) fn detect(state: &AppState) -> Connectivity {
     }
 }
 
-/// `GET /api/connectivity` — reports whether the UI should render in offline (air-gapped) mode
+/// `GET /api/connectivity` - reports whether the UI should render in offline (air-gapped) mode
 /// and the repository URL to repoint external links at. Public (no API-key auth) so the shared
 /// footer script works on every page, including authenticated servers. The payload is
 /// non-sensitive (a boolean plus a repository URL already shown on the "Report a Bug" page).

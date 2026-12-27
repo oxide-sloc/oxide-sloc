@@ -1,7 +1,7 @@
 name: DAST (OWASP ZAP baseline)
 
 # Closes audit coverage gap F-09: dynamic scan of a running oxide-sloc instance.
-# Runs on demand and weekly (not on every PR — DAST is slow and noisy). Builds the
+# Runs on demand and weekly (not on every PR - DAST is slow and noisy). Builds the
 # binary, starts `serve` in desktop mode (no API key) so ZAP can crawl all routes,
 # then runs the OWASP ZAP baseline (passive) scan and uploads the report.
 
@@ -56,7 +56,7 @@ jobs:
           # (and curate the rules file) once the baseline is triaged.
           fail_action: false
           # Don't open a GitHub issue for findings. The default (true) needs
-          # `issues: write`, which this least-privilege token deliberately lacks —
+          # `issues: write`, which this least-privilege token deliberately lacks -
           # attempting it returns 403 and fails the step. Findings stay in the job
           # log and the uploaded ZAP report artifact.
           allow_issue_writing: false

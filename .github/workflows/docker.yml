@@ -60,7 +60,7 @@ jobs:
           # and the Docker build would fail with a cryptic manifest error.
           for crate in sloc-config sloc-languages sloc-core sloc-report sloc-web sloc-cli; do
             if [ ! -f "crates/${crate}/Cargo.toml" ]; then
-              echo "ERROR: crates/${crate}/Cargo.toml is missing — workspace is incomplete"
+              echo "ERROR: crates/${crate}/Cargo.toml is missing - workspace is incomplete"
               exit 1
             fi
           done
@@ -119,7 +119,7 @@ jobs:
           exit 1
 
       # Industry-standard container scan with Trivy (Aqua Security), by digest so it scans the
-      # exact image just pushed. Report-only — results surface in Security → Code scanning,
+      # exact image just pushed. Report-only - results surface in Security → Code scanning,
       # alongside the BuildKit SBOM/provenance attached to the image above.
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
@@ -128,7 +128,7 @@ jobs:
           image-ref: ghcr.io/${{ github.repository }}@${{ steps.build-push.outputs.digest }}
           format: sarif
           output: trivy-image.sarif
-          exit-code: '0'          # report-only — never gates the image publish
+          exit-code: '0'          # report-only - never gates the image publish
           ignore-unfixed: true
           severity: HIGH,CRITICAL
           # The `severity` input filters only the table/exit-code; by default the
@@ -149,7 +149,7 @@ jobs:
         continue-on-error: true
 
       # GitHub-signed SLSA build provenance, generated in GitHub's control plane (not by the
-      # build itself) and attached to the image by digest — the non-forgeable provenance that
+      # build itself) and attached to the image by digest - the non-forgeable provenance that
       # takes the release from SLSA Build L2 toward L3.
       - name: Generate SLSA build provenance attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
@@ -165,7 +165,7 @@ jobs:
           # defaults to OCI 1.1 referrers-based signature discovery. GHCR returns DENIED (not
           # 404) for a missing/inaccessible referrer tag, which trips `cosign verify` even
           # though `cosign sign` succeeded. cosign v2 uses tag-based signature storage for both
-          # sign and verify — the convention GHCR reliably supports — so keeping both steps on
+          # sign and verify - the convention GHCR reliably supports - so keeping both steps on
           # v2 keeps signing and verification on the same GHCR-compatible discovery path.
           cosign-release: 'v2.6.5'
 
@@ -176,7 +176,7 @@ jobs:
           IMAGE_REF="ghcr.io/${{ github.repository }}@${DIGEST}"
           cosign sign --yes "${IMAGE_REF}"
 
-      # Fail the release if the published image signature is not verifiable — proves the image
+      # Fail the release if the published image signature is not verifiable - proves the image
       # carries a valid cosign signature bound to this workflow's identity before it ships.
       - name: Verify image signature
         env:
@@ -192,7 +192,7 @@ jobs:
   # so the current release and its signature/attestation are safely in place before any
   # deletion. The action is cosign/referrer-aware: deleting an image also removes its paired
   # `sha256-<digest>.sig` and attestation manifests, and it preserves the multi-arch children
-  # + referrers of every KEPT image — a plain version-count or "delete untagged" prune would
+  # + referrers of every KEPT image - a plain version-count or "delete untagged" prune would
   # orphan signatures or break the index.
   cleanup-ghcr:
     name: Prune old GHCR image versions

@@ -17,7 +17,7 @@ Scenarios (mirrors the requested test matrix)
   2. Networked, project-admin rights
   3. Networked, no system (global) admin rights
   4. Networked, system (global) admin rights
-  5. Air-gapped — the same four, plus the offline-bundle edge cases
+  5. Air-gapped - the same four, plus the offline-bundle edge cases
 
 Run:  python3 ci/jenkins/tests/simulate-scenarios.py
 Exit code 0 = all scenarios behaved as expected.
@@ -183,7 +183,7 @@ def main() -> None:
         # Best-effort: older Python or a non-reconfigurable stream is fine as-is.
         pass
     print("=" * 96)
-    print("oxide-sloc Jenkins pipeline — permission / air-gap simulation")
+    print("oxide-sloc Jenkins pipeline - permission / air-gap simulation")
     print("=" * 96)
     header = (f"{'Scenario':<46}{'mode':<20}{'install':<9}"
               f"{'source':<16}{'banner':<8}{'result'}")
@@ -200,7 +200,7 @@ def main() -> None:
     print("Every helper exited 0 (build never fails); banner shows exactly when "
           "plugins are unavailable.")
     print("Air-gapped + system-admin + offline bundle (5d) still reaches FULL mode "
-          "— the offline .hpi bundle works with no network.")
+          "- the offline .hpi bundle works with no network.")
     print("=" * 96)
     print("OVERALL:", "ALL SCENARIOS PASSED" if all_ok else "SOME SCENARIOS FAILED")
     sys.exit(0 if all_ok else 1)

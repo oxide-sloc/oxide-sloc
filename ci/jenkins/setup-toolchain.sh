@@ -4,15 +4,15 @@
 # CARGO_HOME, RUSTUP_HOME, and PATH are set by initEnv() (pipeline-helpers.groovy).
 #
 # Tiers, in order of preference (first that succeeds wins):
-#   1. Persistent-cache HIT       — rustup already has the channel (fast path).
-#   2. Committed air-gap bundle    — the toolchain/ split archives that ship in the
+#   1. Persistent-cache HIT       - rustup already has the channel (fast path).
+#   2. Committed air-gap bundle    - the toolchain/ split archives that ship in the
 #                                    repo for a plain `git clone` offline build. This
 #                                    mirrors scripts/internal/install.sh so a fresh
 #                                    air-gapped Windows agent NEVER falls through to
 #                                    an internet rustup (which would hang offline).
-#   3. Agent-image seed            — /opt/rust-toolchain (Dockerfile.agent layout).
-#   4. Bundled rustup-init          — semi-offline pre-seeded installer.
-#   5. Internet rustup             — FAIL FAST on an air-gapped agent unless the
+#   3. Agent-image seed            - /opt/rust-toolchain (Dockerfile.agent layout).
+#   4. Bundled rustup-init          - semi-offline pre-seeded installer.
+#   5. Internet rustup             - FAIL FAST on an air-gapped agent unless the
 #                                    operator opts in with SLOC_ALLOW_ONLINE_RUSTUP=1.
 set -euo pipefail
 
@@ -84,7 +84,7 @@ extract_airgap_toolchain() {
             if [ -n "${_expected}" ]; then
                 _actual="$(sha256sum "${_vf}" | awk '{print $1}')"
                 if [ "${_expected}" != "${_actual}" ]; then
-                    echo "ERROR: toolchain checksum mismatch for ${_name} — bundle may be corrupt." >&2
+                    echo "ERROR: toolchain checksum mismatch for ${_name} - bundle may be corrupt." >&2
                     echo "       Expected: ${_expected}" >&2
                     echo "       Actual:   ${_actual}" >&2
                     exit 1
@@ -107,7 +107,7 @@ extract_airgap_toolchain() {
         # POSIX symlinks to rustup.exe. Symlink creation fails with ENOENT when the
         # target hasn't been extracted yet (cargo.exe sorts before rustup.exe).
         # Extract while tolerating those specific errors, then copy rustup.exe over
-        # any proxy tar couldn't create — same handling as install.sh.
+        # any proxy tar couldn't create - same handling as install.sh.
         local _tar_stderr
         _tar_stderr="$(mktemp)"
         if [ "${#parts[@]}" -gt 0 ]; then
@@ -207,7 +207,7 @@ pin_rustup_toolchain() {
 }
 
 if rustup toolchain list 2>/dev/null | grep -q "${TOOLCHAIN}"; then
-    echo "Rust ${TOOLCHAIN} already in persistent cache — skipping install."
+    echo "Rust ${TOOLCHAIN} already in persistent cache - skipping install."
 elif extract_airgap_toolchain; then
     : # handled inside extract_airgap_toolchain (env exported, cargo on PATH)
 elif [ -d /opt/rust-toolchain/rustup/toolchains ]; then
@@ -224,13 +224,13 @@ elif [ "${SLOC_ALLOW_ONLINE_RUSTUP:-0}" = "1" ]; then
     echo "WARNING: This build is NOT air-gapped."
     echo "  No committed toolchain bundle (toolchain/), no persistent"
     echo "  cache hit, no agent-image seed, and no bundled rustup-init"
-    echo "  were found — but SLOC_ALLOW_ONLINE_RUSTUP=1 was set, so"
+    echo "  were found - but SLOC_ALLOW_ONLINE_RUSTUP=1 was set, so"
     echo "  falling back to internet rustup. To make this air-gap-safe,"
     echo "  commit the toolchain bundle (bundle-rust-toolchain.sh) or"
     echo "  rebuild the agent image: see docs/ci-integrations.md."
     echo "============================================================"
     echo "Downloading rustup installer (requires internet access)..."
-    # Download rustup-init to a file before executing — avoids the curl|sh pattern
+    # Download rustup-init to a file before executing - avoids the curl|sh pattern
     # flagged by OpenSSF Scorecard Pinned-Dependencies.
     _RUSTUP_INIT="$(mktemp)"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "${_RUSTUP_INIT}"
@@ -240,7 +240,7 @@ else
     # FAIL FAST on an air-gapped agent rather than hanging on an unreachable
     # https://sh.rustup.rs. This is the tier that used to silently curl the net.
     echo "============================================================" >&2
-    echo "ERROR: air-gapped — no Rust toolchain available." >&2
+    echo "ERROR: air-gapped - no Rust toolchain available." >&2
     echo "  * No committed Windows/Linux toolchain bundle was found under toolchain/." >&2
     echo "  * No cached toolchain (rustup channel ${TOOLCHAIN}) is present." >&2
     echo "  * No agent-image seed (/opt/rust-toolchain) and no bundled rustup-init." >&2
@@ -258,7 +258,7 @@ fi
 
 # Pin to the exact installed toolchain BEFORE `rustup show`, or that very command
 # would try to resolve the "1.97" channel over the network on an air-gapped agent.
-pin_rustup_toolchain || echo "No installed toolchain matched channel ${TOOLCHAIN} — leaving rustup to resolve it."
+pin_rustup_toolchain || echo "No installed toolchain matched channel ${TOOLCHAIN} - leaving rustup to resolve it."
 
 rustup show
 cargo --version

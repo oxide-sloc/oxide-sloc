@@ -33,7 +33,7 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 if ($Version) {
     $ver = $Version.TrimStart('v')
     if ($ver -notmatch '^[0-9]+\.[0-9]+\.[0-9]+') {
-        throw "Invalid -Version '$Version' — expected MAJOR.MINOR.PATCH (optionally v-prefixed)"
+        throw "Invalid -Version '$Version' - expected MAJOR.MINOR.PATCH (optionally v-prefixed)"
     }
 } else {
     $cargo = Join-Path $PSScriptRoot '..\..\Cargo.toml'

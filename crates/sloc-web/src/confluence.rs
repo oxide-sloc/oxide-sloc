@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
 //
-// Atlassian Confluence integration — Cloud (API v2) and Server/DC (API v1).
+// Atlassian Confluence integration - Cloud (API v2) and Server/DC (API v1).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -33,7 +33,7 @@ fn validate_confluence_url(raw: &str) -> Result<(), String> {
     // validate here is exactly the host the HTTP client will connect to.
     // A hand-rolled splitter diverges from the connector on `@`-in-path,
     // backslash-as-slash, `?`/`#` authority termination, and octal/decimal
-    // IPv4 literals — every one of those is an SSRF bypass. Unparseable URLs
+    // IPv4 literals - every one of those is an SSRF bypass. Unparseable URLs
     // fail closed.
     let parsed = url::Url::parse(raw)
         .map_err(|e| format!("Confluence URL is not a valid URL ({e}): {raw:?}"))?;
@@ -90,7 +90,7 @@ fn is_blocked_confluence_host(host: &str) -> bool {
         }
         Ok(std::net::IpAddr::V6(v6)) => {
             // IPv4-mapped literals (e.g. ::ffff:127.0.0.1) are delivered to the
-            // embedded IPv4 target by a dual-stack socket — canonicalize and run
+            // embedded IPv4 target by a dual-stack socket - canonicalize and run
             // the V4 rules so they cannot bypass the blocklist.
             if let Some(mapped) = v6.to_ipv4_mapped() {
                 return mapped.is_loopback()
@@ -114,10 +114,10 @@ fn is_blocked_confluence_host(host: &str) -> bool {
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ConfluenceTier {
-    /// Atlassian Cloud — uses REST API v2 at /wiki/api/v2/
+    /// Atlassian Cloud - uses REST API v2 at /wiki/api/v2/
     #[default]
     Cloud,
-    /// Self-hosted Confluence Server or Data Center — uses REST API v1 at /rest/api/
+    /// Self-hosted Confluence Server or Data Center - uses REST API v1 at /rest/api/
     Server,
 }
 
@@ -205,7 +205,7 @@ struct PageSummary {
 impl ConfluenceClient {
     pub fn new(config: &ConfluenceConfig) -> Self {
         let auth_header = if config.username.is_empty() {
-            // Server PAT — Bearer token
+            // Server PAT - Bearer token
             format!("Bearer {}", config.credential)
         } else {
             let raw = format!("{}:{}", config.username, config.credential);
@@ -451,7 +451,7 @@ impl ConfluenceClient {
     }
 
     /// Upload a file as an attachment on an existing page. Uses the v1 REST
-    /// attachment endpoint (identical shape on Cloud — under `/wiki` — and
+    /// attachment endpoint (identical shape on Cloud - under `/wiki` - and
     /// Server/DC). Re-posting the same filename updates the attachment to a new
     /// version rather than erroring, so repeated publishes stay idempotent.
     ///
@@ -520,7 +520,7 @@ impl ConfluenceClient {
 }
 
 /// Best-effort: attach the finished HTML/PDF report files to a Confluence page.
-/// Failures are logged and swallowed — the summary page (table + report link) is
+/// Failures are logged and swallowed - the summary page (table + report link) is
 /// the primary artifact; the embedded attachments are a convenience so the full
 /// report is viewable inside Confluence without linking back to the server.
 pub async fn attach_reports(
@@ -670,7 +670,7 @@ pub async fn api_save_confluence_config(
     let mut store = state.confluence.lock().await;
     // Only reuse the stored credential on a blank submission when the base URL
     // is unchanged. A stored secret must stay bound to the destination it was
-    // entered for — otherwise an attacker could rebind base_url to a host they
+    // entered for - otherwise an attacker could rebind base_url to a host they
     // control and have the next /api/confluence/test send the token there
     // (one-request credential exfiltration). URL change + blank credential
     // clears the secret and forces re-entry (fail-closed).
@@ -956,7 +956,7 @@ pub async fn maybe_auto_post_confluence(
     }
     let client = ConfluenceClient::new(&config);
     let title = format!(
-        "OxideSLOC — {} ({})",
+        "OxideSLOC - {} ({})",
         run.effective_configuration.reporting.report_title,
         &run_id[..run_id.len().min(8)]
     );
@@ -1100,7 +1100,7 @@ mod tests {
 
     #[test]
     fn is_blocked_confluence_host_allows_ipv6_ula_literal() {
-        // IPv6 unique-local is the private-range equivalent — allowed.
+        // IPv6 unique-local is the private-range equivalent - allowed.
         assert!(!is_blocked_confluence_host("fd12:3456:789a::1"));
     }
 
@@ -1317,7 +1317,7 @@ mod tests {
         assert!(!cfg.is_cloud_url());
     }
 
-    // ── ConfluenceConfigStore::save / load — parent_page_id None ─────────────
+    // ── ConfluenceConfigStore::save / load - parent_page_id None ─────────────
 
     #[test]
     fn save_and_load_no_parent_page_id() {
@@ -1341,7 +1341,7 @@ mod tests {
         assert!(cfg.parent_page_id.is_none());
     }
 
-    // ── ConfluenceClient::new — empty username uses Bearer auth ──────────────
+    // ── ConfluenceClient::new - empty username uses Bearer auth ──────────────
 
     #[test]
     fn client_new_empty_username_uses_bearer() {
@@ -1362,7 +1362,7 @@ mod tests {
         let _client = ConfluenceClient::new(&cfg);
     }
 
-    // ── urlencoding_encode — additional special chars ─────────────────────────
+    // ── urlencoding_encode - additional special chars ─────────────────────────
 
     #[test]
     fn encode_question_mark_percent_encoded() {
@@ -1433,7 +1433,7 @@ mod tests {
 // ── HTTP-mocked tests for ConfluenceClient ────────────────────────────────────
 //
 // Uses a minimal Axum router on a random port (tokio TcpListener) as the mock
-// Confluence server. No extra deps — axum and tokio are already in [dependencies].
+// Confluence server. No extra deps - axum and tokio are already in [dependencies].
 
 #[cfg(test)]
 mod http_tests {
@@ -1867,7 +1867,7 @@ mod http_tests {
     // request (guarding against a config written directly to disk). Seeding a
     // loopback URL directly into the store drives each handler through all of its
     // request-processing logic (config load, artifact/registry lookup, JSON read)
-    // and out via the SSRF 422 branch — without weakening the guard or needing a
+    // and out via the SSRF 422 branch - without weakening the guard or needing a
     // live Confluence server.
 
     fn loopback_cfg(auto_post: HashMap<String, bool>) -> ConfluenceConfig {

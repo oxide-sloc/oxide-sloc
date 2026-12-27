@@ -2,35 +2,35 @@
 // integration / coverage_boost / render_branches / api_functions suites.
 //
 // Focus areas (high missed-line counts):
-//   * image_handler — all icon variants
+//   * image_handler - all icon variants
 //   * /llms.txt and /llms-full.txt handlers
 //   * /api/openapi.yaml handler
 //   * /static/chart-report.js handler
-//   * badge handler — code-lines / files / comment-lines / blank-lines with no
+//   * badge handler - code-lines / files / comment-lines / blank-lines with no
 //     registry data, and with registry data injected via POST /api/ingest
-//   * /api/metrics/latest — empty registry (404) and with data
-//   * /api/metrics/history — empty and with query params
-//   * /api/metrics/submodules — handler smoke test
-//   * /api/project-history — handler smoke test
-//   * /api/suggest-coverage — Cargo.toml, pom.xml, build.gradle, pyproject.toml,
+//   * /api/metrics/latest - empty registry (404) and with data
+//   * /api/metrics/history - empty and with query params
+//   * /api/metrics/submodules - handler smoke test
+//   * /api/project-history - handler smoke test
+//   * /api/suggest-coverage - Cargo.toml, pom.xml, build.gradle, pyproject.toml,
 //     setup.py branches, and unknown project
-//   * /open-path — headless / server_mode branches
-//   * /pick-directory — headless / server_mode branches
-//   * /pick-file — headless / server_mode branches
-//   * /preview — various server_mode / upload path branches
+//   * /open-path - headless / server_mode branches
+//   * /pick-directory - headless / server_mode branches
+//   * /pick-file - headless / server_mode branches
+//   * /preview - various server_mode / upload path branches
 //   * /scan (GET) with prefill query parameters
-//   * /compare (GET) — redirect when no ?a=&?b= given, missing run IDs
-//   * /multi-compare — <2 and >20 run IDs
-//   * /runs/{artifact}/{run_id} — unknown run_id → 404, reversed-segment URL hint
-//   * /api/runs/{wait_id}/status — invalid wait_id, not-found
-//   * /api/runs/{wait_id}/cancel — invalid wait_id, not-found
+//   * /compare (GET) - redirect when no ?a=&?b= given, missing run IDs
+//   * /multi-compare - <2 and >20 run IDs
+//   * /runs/{artifact}/{run_id} - unknown run_id → 404, reversed-segment URL hint
+//   * /api/runs/{wait_id}/status - invalid wait_id, not-found
+//   * /api/runs/{wait_id}/cancel - invalid wait_id, not-found
 //   * /api/scan-profiles CRUD (list, create, delete)
 //   * /export-config / /import-config (GET and POST)
-//   * /watched-dirs/add, /watched-dirs/remove, /watched-dirs/refresh — server_mode
-//   * /locate-report, /locate-reports-dir, /relocate-scan — server_mode
-//   * /api/ingest — bare POST to exercise the happy path render
-//   * Delete-run handler — missing run falls through gracefully
-//   * Rate-limit middleware — trust-proxy header path with XFF
+//   * /watched-dirs/add, /watched-dirs/remove, /watched-dirs/refresh - server_mode
+//   * /locate-report, /locate-reports-dir, /relocate-scan - server_mode
+//   * /api/ingest - bare POST to exercise the happy path render
+//   * Delete-run handler - missing run falls through gracefully
+//   * Rate-limit middleware - trust-proxy header path with XFF
 
 use axum::{
     Router,
@@ -101,7 +101,7 @@ async fn delete(app: Router, uri: &str) -> StatusCode {
 }
 
 /// GET with the server-mode API key included (needed since server mode now
-/// requires authentication even in tests — the router is configured with
+/// requires authentication even in tests - the router is configured with
 /// `TEST_SERVER_MODE_API_KEY`, so all requests to it must include it).
 async fn get_server(app: Router, uri: &str) -> (StatusCode, axum::http::HeaderMap, String) {
     let resp = app
@@ -530,7 +530,7 @@ async fn badge_code_lines_with_registry_data_returns_count() {
     let run = make_run("badge-data-run-001");
     let json = serde_json::to_string(&run).unwrap();
     let (ingest_status, _) = post_json(app.clone(), "/api/ingest", &json).await;
-    // ingest may fail if render is slow — but the badge test itself just must not 5xx
+    // ingest may fail if render is slow - but the badge test itself just must not 5xx
     if ingest_status == StatusCode::CREATED {
         let (status, _, body) = get(app.clone(), "/badge/code-lines").await;
         assert_eq!(status, StatusCode::OK);
@@ -538,12 +538,12 @@ async fn badge_code_lines_with_registry_data_returns_count() {
     }
 }
 
-// ── /api/metrics/latest — empty registry → 404 ───────────────────────────────
+// ── /api/metrics/latest - empty registry → 404 ───────────────────────────────
 
 #[tokio::test]
 async fn api_metrics_latest_empty_registry_returns_404() {
     let (status, _) = post_json(make_test_router(), "/api/metrics/latest", "").await;
-    // /api/metrics/latest is a GET endpoint — use helper
+    // /api/metrics/latest is a GET endpoint - use helper
     let (status2, _, _) = get(make_test_router(), "/api/metrics/latest").await;
     assert_eq!(
         status2,
@@ -564,7 +564,7 @@ async fn api_metrics_run_handler_unknown_id_returns_404() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-// ── /api/metrics/history — smoke test ────────────────────────────────────────
+// ── /api/metrics/history - smoke test ────────────────────────────────────────
 
 #[tokio::test]
 async fn api_metrics_history_empty_returns_json_array() {
@@ -594,7 +594,7 @@ async fn api_metrics_history_with_root_param() {
     assert!(v.is_array());
 }
 
-// ── /api/metrics/submodules — smoke test ─────────────────────────────────────
+// ── /api/metrics/submodules - smoke test ─────────────────────────────────────
 
 #[tokio::test]
 async fn api_metrics_submodules_empty_returns_json_array() {
@@ -604,7 +604,7 @@ async fn api_metrics_submodules_empty_returns_json_array() {
     assert!(v.is_array(), "submodules must return JSON array");
 }
 
-// ── /api/project-history — smoke test ────────────────────────────────────────
+// ── /api/project-history - smoke test ────────────────────────────────────────
 
 #[tokio::test]
 async fn project_history_empty_registry() {
@@ -626,7 +626,7 @@ async fn project_history_no_path_param_returns_zero() {
     assert!(v["scan_count"].is_number());
 }
 
-// ── /api/suggest-coverage — coverage tool detection branches ─────────────────
+// ── /api/suggest-coverage - coverage tool detection branches ─────────────────
 
 #[tokio::test]
 async fn suggest_coverage_unknown_project_no_tool() {
@@ -743,7 +743,7 @@ async fn suggest_coverage_with_build_gradle_kts_detects_jacoco() {
     }
 }
 
-// ── /open-path — headless and server_mode branches ───────────────────────────
+// ── /open-path - headless and server_mode branches ───────────────────────────
 
 #[tokio::test]
 async fn open_path_headless_returns_headless_json() {
@@ -778,7 +778,7 @@ async fn open_path_missing_path_param_returns_400() {
     assert!(status.as_u16() < 500, "must not 5xx, got {status}");
 }
 
-// ── /pick-directory — headless / server_mode ──────────────────────────────────
+// ── /pick-directory - headless / server_mode ──────────────────────────────────
 
 #[tokio::test]
 async fn pick_directory_headless_returns_cancelled() {
@@ -806,7 +806,7 @@ async fn pick_directory_server_mode_returns_cancelled_or_404() {
     );
 }
 
-// ── /pick-file — headless / server_mode ──────────────────────────────────────
+// ── /pick-file - headless / server_mode ──────────────────────────────────────
 
 #[tokio::test]
 async fn pick_file_headless_returns_cancelled() {
@@ -832,12 +832,12 @@ async fn pick_file_server_mode_returns_cancelled_or_404() {
     );
 }
 
-// ── /preview — various branches ───────────────────────────────────────────────
+// ── /preview - various branches ───────────────────────────────────────────────
 
 #[tokio::test]
 async fn preview_default_path_smoke_test() {
     let (status, _, _) = get(make_test_router(), "/preview").await;
-    // 200 (renders) or 404 (samples dir doesn't exist on this machine) — just must not 5xx
+    // 200 (renders) or 404 (samples dir doesn't exist on this machine) - just must not 5xx
     assert!(status.as_u16() < 500, "preview must not 5xx, got {status}");
 }
 
@@ -887,7 +887,7 @@ async fn scan_page_with_git_repo_and_ref() {
     );
 }
 
-// ── /compare — redirect when run IDs missing ─────────────────────────────────
+// ── /compare - redirect when run IDs missing ─────────────────────────────────
 
 #[tokio::test]
 async fn compare_without_params_redirects_to_compare_scans() {
@@ -927,7 +927,7 @@ async fn compare_with_unknown_run_ids_returns_error_html() {
         "/compare?a=00000000-0000-0000-0000-000000000001&b=00000000-0000-0000-0000-000000000002",
     )
     .await;
-    // Either 200 with error message or redirect — must not 5xx
+    // Either 200 with error message or redirect - must not 5xx
     assert!(status.as_u16() < 500, "must not 5xx, got {status}");
     // Should mention the error
     if status == StatusCode::OK {
@@ -938,7 +938,7 @@ async fn compare_with_unknown_run_ids_returns_error_html() {
     }
 }
 
-// ── /multi-compare — validation boundaries ────────────────────────────────────
+// ── /multi-compare - validation boundaries ────────────────────────────────────
 
 #[tokio::test]
 async fn multi_compare_with_zero_runs_shows_error() {
@@ -979,7 +979,7 @@ async fn multi_compare_with_twenty_one_runs_shows_limit_error() {
     );
 }
 
-// ── Artifact handler — unknown run_id / reversed URL ─────────────────────────
+// ── Artifact handler - unknown run_id / reversed URL ─────────────────────────
 
 #[tokio::test]
 async fn artifact_handler_unknown_run_id_returns_404() {
@@ -1037,12 +1037,12 @@ async fn artifact_handler_unknown_artifact_type_returns_404() {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-// ── Async run status / cancel — invalid wait_id ───────────────────────────────
+// ── Async run status / cancel - invalid wait_id ───────────────────────────────
 
 #[tokio::test]
 async fn async_run_status_invalid_wait_id_returns_bad_request() {
     let (status, _, _) = get(make_test_router(), "/api/runs/a/b/c/status").await;
-    // Path structure "/api/runs/{wait_id}/status" — "a/b/c" is three path segments
+    // Path structure "/api/runs/{wait_id}/status" - "a/b/c" is three path segments
     // so the router won't match this route; expect 404 or method-not-allowed
     assert!(status.as_u16() < 500, "must not 5xx, got {status}");
 }
@@ -1067,7 +1067,7 @@ async fn async_run_status_very_long_id_is_rejected() {
     let long_id = "a".repeat(200);
     let uri = format!("/api/runs/{long_id}/status");
     let (status, _, _) = get(make_test_router(), &uri).await;
-    // Either 400 (bad request) or 404 (router no match) — must not 5xx
+    // Either 400 (bad request) or 404 (router no match) - must not 5xx
     assert!(status.as_u16() < 500, "must not 5xx, got {status}");
 }
 
@@ -1198,7 +1198,7 @@ async fn import_config_invalid_toml_returns_error() {
     );
 }
 
-// ── /watched-dirs/* — server_mode returns 404 ────────────────────────────────
+// ── /watched-dirs/* - server_mode returns 404 ────────────────────────────────
 
 #[tokio::test]
 async fn add_watched_dir_server_mode_returns_404() {
@@ -1298,7 +1298,7 @@ async fn refresh_watched_dirs_local_mode_redirects() {
     );
 }
 
-// ── /locate-reports-dir — server_mode returns 404 ────────────────────────────
+// ── /locate-reports-dir - server_mode returns 404 ────────────────────────────
 
 #[tokio::test]
 async fn locate_reports_dir_server_mode_returns_404() {
@@ -1330,7 +1330,7 @@ async fn locate_reports_dir_nonexistent_redirects_with_error() {
     );
 }
 
-// ── /relocate-scan — server_mode returns 404 ─────────────────────────────────
+// ── /relocate-scan - server_mode returns 404 ─────────────────────────────────
 
 #[tokio::test]
 async fn relocate_scan_server_mode_returns_404() {
@@ -1358,7 +1358,7 @@ async fn relocate_scan_unknown_run_id_returns_error_html() {
     );
 }
 
-// ── /locate-report — various error branches ───────────────────────────────────
+// ── /locate-report - various error branches ───────────────────────────────────
 
 #[tokio::test]
 async fn locate_report_non_html_path_returns_error() {
@@ -1383,7 +1383,7 @@ async fn locate_report_nonexistent_html_returns_error() {
     assert!(status.as_u16() < 500, "must not 5xx");
 }
 
-// ── /api/ingest — POST with AnalysisRun JSON ─────────────────────────────────
+// ── /api/ingest - POST with AnalysisRun JSON ─────────────────────────────────
 
 #[tokio::test]
 async fn api_ingest_valid_run_returns_201() {
@@ -1416,11 +1416,11 @@ async fn api_ingest_with_label_param() {
 #[tokio::test]
 async fn api_ingest_invalid_body_returns_error() {
     let (status, _) = post_json(make_test_router(), "/api/ingest", r#"{"not": "a run"}"#).await;
-    // Should return 4xx or 5xx — must not panic
+    // Should return 4xx or 5xx - must not panic
     assert!(status.as_u16() >= 400, "invalid body must not succeed");
 }
 
-// ── Delete-run handler — unknown ID gracefully returns no-content ─────────────
+// ── Delete-run handler - unknown ID gracefully returns no-content ─────────────
 
 #[tokio::test]
 async fn delete_run_unknown_id_returns_no_content() {
@@ -1504,7 +1504,7 @@ async fn api_docs_page_with_key_configured_requires_auth() {
         .oneshot(Request::get("/api-docs").body(Body::empty()).unwrap())
         .await
         .unwrap();
-    // Either 401 (JSON client) or redirect to login (browser) — must not 5xx
+    // Either 401 (JSON client) or redirect to login (browser) - must not 5xx
     let status = resp.status();
     assert!(
         status == StatusCode::UNAUTHORIZED || status.is_redirection(),
@@ -1671,7 +1671,7 @@ async fn cleanup_policy_run_now_no_policy_smoke_test() {
     );
 }
 
-// ── /runs/result/{run_id} — 404 for unknown ID ───────────────────────────────
+// ── /runs/result/{run_id} - 404 for unknown ID ───────────────────────────────
 
 #[tokio::test]
 async fn run_result_unknown_id_returns_404() {
@@ -1705,7 +1705,7 @@ async fn security_headers_present_on_scan_page() {
     assert_eq!(cto, "nosniff", "X-Content-Type-Options must be nosniff");
 }
 
-// ── /api/runs/{run_id}/pdf-status — no PDF on disk ───────────────────────────
+// ── /api/runs/{run_id}/pdf-status - no PDF on disk ───────────────────────────
 
 #[tokio::test]
 async fn pdf_status_no_pdf_returns_not_ready() {
@@ -1719,7 +1719,7 @@ async fn pdf_status_no_pdf_returns_not_ready() {
     assert_eq!(v["ready"], false, "no-PDF run must return ready=false");
 }
 
-// ── download bundle — unknown run ─────────────────────────────────────────────
+// ── download bundle - unknown run ─────────────────────────────────────────────
 
 #[tokio::test]
 async fn download_bundle_unknown_run_returns_404() {
@@ -1741,7 +1741,7 @@ async fn api_confluence_post_no_config_returns_error() {
         r#"{"run_id":"some-run-id"}"#,
     )
     .await;
-    // With no Confluence config, should return 4xx — definitely not 5xx
+    // With no Confluence config, should return 4xx - definitely not 5xx
     assert!(
         status.as_u16() < 500,
         "confluence post without config must not 5xx, got {status}"
@@ -1765,7 +1765,7 @@ async fn api_confluence_test_no_config_returns_error() {
 // the far larger post-configuration path: after a valid config is saved, GET
 // reports `configured: true`, and POST /api/confluence/post with a well-formed but
 // unknown run_id proceeds past the config check into the artifact/registry lookup,
-// which misses and returns 404 — all without any outbound network call.
+// which misses and returns 404 - all without any outbound network call.
 
 #[tokio::test]
 async fn api_confluence_save_then_post_unknown_run_is_404() {

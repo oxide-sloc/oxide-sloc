@@ -15,7 +15,7 @@
 # Output:
 #   oxide-sloc-{VERSION}-1.{dist}.x86_64.rpm  (current directory)
 #
-# The RPM installs just /usr/local/bin/oxide-sloc — no toolchain extraction,
+# The RPM installs just /usr/local/bin/oxide-sloc - no toolchain extraction,
 # no compilation, safe for EDR-protected machines.
 set -euo pipefail
 

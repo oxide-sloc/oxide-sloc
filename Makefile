@@ -2,7 +2,7 @@
 
 help:
 	@echo ""
-	@echo "  oxide-sloc — available targets"
+	@echo "  oxide-sloc - available targets"
 	@echo ""
 	@echo "  Development"
 	@echo "    make check          fmt + lint + test (no serve)"
@@ -27,7 +27,7 @@ help:
 # Run the full dev cycle: format, lint, test, then serve
 dev: check serve
 
-# All CI gates — run this before pushing
+# All CI gates - run this before pushing
 check: fmt lint test
 
 fmt:
@@ -72,7 +72,7 @@ clean:
 ci-lint:
 	python3 -c "import xml.etree.ElementTree as ET; ET.parse('ci/jenkins/job-config.xml')"
 
-# Jenkins CI guard suites — mirrors the ci.yml "pipeline-sim" job. Pure Python/bash,
+# Jenkins CI guard suites - mirrors the ci.yml "pipeline-sim" job. Pure Python/bash,
 # no Rust build, runs in seconds. Includes the REPO_URL air-gap resilience guards.
 jenkins-tests:
 	python3 ci/jenkins/tests/simulate-scenarios.py

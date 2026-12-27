@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bundle-python.sh — download portable, offline CPython builds from
+# bundle-python.sh - download portable, offline CPython builds from
 # astral-sh/python-build-standalone and write them into python/ with the
 # canonical names, then regenerate python/checksums.sha256.
 #
@@ -9,8 +9,8 @@
 # air-gapped agents with no system Python.
 #
 # Both archives are the install_only_stripped variant (smallest self-contained
-# build) and stay under 45 MB, so — unlike the Rust toolchain / vendor archives
-# — they are NOT split into parts.
+# build) and stay under 45 MB, so - unlike the Rust toolchain / vendor archives
+# - they are NOT split into parts.
 #
 # Usage:
 #   bash ci/jenkins/bundle-python.sh                    # defaults below
@@ -24,7 +24,7 @@ RELEASE="${RELEASE:-20260807}"   # python-build-standalone release tag (date)
 PYVER="${PYVER:-3.14.7}"         # CPython version within that release
 VARIANT="install_only_stripped"  # smallest self-contained layout
 
-# MINOR is used for the committed archive name (e.g. 3.14) — matches the
+# MINOR is used for the committed archive name (e.g. 3.14) - matches the
 # toolchain/ convention of naming by feature version, not patch level.
 MINOR="$(printf '%s' "${PYVER}" | cut -d. -f1-2)"
 
@@ -56,7 +56,7 @@ download_one() {
         echo "[ERROR] ${output_name} is not a valid gzip archive." >&2
         return 1
     fi
-    # NOTE: no `grep -q` here — under `set -o pipefail`, grep -q matches the
+    # NOTE: no `grep -q` here - under `set -o pipefail`, grep -q matches the
     # first entry and closes the pipe, tar takes SIGPIPE, and pipefail would
     # make this check spuriously fail. Reading all of tar's output avoids it.
     if ! tar -tzf "${output}" | grep -E '^python/' >/dev/null; then
@@ -66,7 +66,7 @@ download_one() {
 
     local out_size_mb
     out_size_mb="$(du -sm "${output}" | awk '{print $1}')"
-    echo "  [OK] ${output_name} — ${out_size_mb} MB"
+    echo "  [OK] ${output_name} - ${out_size_mb} MB"
 }
 
 # ── Run ───────────────────────────────────────────────────────────────────────

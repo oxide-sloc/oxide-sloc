@@ -4,17 +4,17 @@
 # existing CircleCI config).
 #
 # Set the following in Project Settings → Environment Variables:
-#   SLOC_SERVER   — base URL of your oxide-sloc server (optional)
-#   SLOC_API_KEY  — bearer token for the server (optional)
+#   SLOC_SERVER   - base URL of your oxide-sloc server (optional)
+#   SLOC_API_KEY  - bearer token for the server (optional)
 #
 # Artifact repository push (optional):
 #   ARTIFACT_REPO_TYPE, ARTIFACT_REPO_URL, ARTIFACT_REPO_PATH, ARTIFACT_REPO_EXTRA,
-#   ARTIFACT_REPO_USER, ARTIFACT_REPO_PASS — see ci/artifact-push.sh and
+#   ARTIFACT_REPO_USER, ARTIFACT_REPO_PASS - see ci/artifact-push.sh and
 #   docs/ci-integrations.md. Backends: artifactory | nexus | nexus2 | s3 | minio |
 #   azure-blob | gcs | gitlab-packages | github-packages | generic-http.
 #
 # Pull-request comment (optional):
-#   GITHUB_TOKEN — a PAT with `repo` scope; when set, a PR build posts a SLOC
+#   GITHUB_TOKEN - a PAT with `repo` scope; when set, a PR build posts a SLOC
 #   summary comment via `oxide-sloc pr-comment --provider github`.
 
 version: 2.1
@@ -54,7 +54,7 @@ jobs:
           command: |
             mkdir -p sloc-out
             oxide-sloc analyze . \
-              --report-title "oxide-sloc — ${CIRCLE_PROJECT_REPONAME}" \
+              --report-title "oxide-sloc - ${CIRCLE_PROJECT_REPONAME}" \
               --json-out sloc-out/result.json \
               --html-out sloc-out/report.html \
               --csv-out sloc-out/report.csv \
@@ -85,7 +85,7 @@ jobs:
           command: |
             # CIRCLE_PULL_REQUEST is the PR URL; its last path segment is the number.
             if [ -z "${CIRCLE_PULL_REQUEST:-}" ] || [ -z "${GITHUB_TOKEN:-}" ]; then
-              echo "Not a PR build (or GITHUB_TOKEN unset) — skipping PR comment."
+              echo "Not a PR build (or GITHUB_TOKEN unset) - skipping PR comment."
               exit 0
             fi
             PR_NUMBER="${CIRCLE_PULL_REQUEST##*/}"

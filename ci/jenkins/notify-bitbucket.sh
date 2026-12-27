@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Post an oxide-sloc build status + report link to Bitbucket (Server/Data Center
 # or Cloud). Fully opt-in: if the base URL or credentials are absent it prints a
-# one-line note and exits 0 — it never fails the build.
+# one-line note and exits 0 - it never fails the build.
 #
 #   bash ci/jenkins/notify-bitbucket.sh <state>
 #     <state> = SUCCESSFUL | FAILED | INPROGRESS   (default: INPROGRESS)
@@ -10,7 +10,7 @@
 #   BITBUCKET_BASE_URL   e.g. https://bitbucket.example.com  (Server/DC)
 #                        or   https://api.bitbucket.org      (Cloud)
 #   BITBUCKET_TOKEN      credential (see auth-scheme matrix below)
-#   BITBUCKET_USER       Cloud username — when set, use Basic auth (user:token).
+#   BITBUCKET_USER       Cloud username - when set, use Basic auth (user:token).
 #                        Leave blank for Bearer auth (access token / Server PAT).
 #   BITBUCKET_WORKSPACE  Cloud only: workspace id
 #   BITBUCKET_REPO       Cloud only: repo slug
@@ -56,7 +56,7 @@ elif command -v py      >/dev/null 2>&1;      then PY=py
 else PY=python3; fi
 
 if [ -z "${BASE}" ] || [ -z "${TOKEN}" ] || [ -z "${SHA}" ]; then
-    echo "notify-bitbucket: not configured (need BITBUCKET_BASE_URL, BITBUCKET_TOKEN, GIT_COMMIT) — skipping."
+    echo "notify-bitbucket: not configured (need BITBUCKET_BASE_URL, BITBUCKET_TOKEN, GIT_COMMIT) - skipping."
     exit 0
 fi
 
@@ -73,7 +73,7 @@ if printf '%s' "${BASE}" | grep -qi 'api.bitbucket.org'; then
     # Bitbucket Cloud
     WS="${BITBUCKET_WORKSPACE:-}"; RP="${BITBUCKET_REPO:-}"
     if [ -z "${WS}" ] || [ -z "${RP}" ]; then
-        echo "notify-bitbucket: Cloud needs BITBUCKET_WORKSPACE + BITBUCKET_REPO — skipping."
+        echo "notify-bitbucket: Cloud needs BITBUCKET_WORKSPACE + BITBUCKET_REPO - skipping."
         exit 0
     fi
     endpoint="${BASE}/2.0/repositories/${WS}/${RP}/commit/${SHA}/statuses/build"
@@ -96,7 +96,7 @@ payload=$(
         "description": os.environ["SLOC_DESC"],
     }))'
 ) || {
-    echo "notify-bitbucket: could not build JSON payload (python3 missing?) — skipping."
+    echo "notify-bitbucket: could not build JSON payload (python3 missing?) - skipping."
     exit 0
 }
 
@@ -115,10 +115,10 @@ http=$(printf '%s\n' "${auth_conf}" | curl -sS -o /dev/null -w '%{http_code}' \
     -X POST --data "${payload}" "${endpoint}" 2>/dev/null) || code=$?
 
 if [ "${code}" -ne 0 ]; then
-    echo "notify-bitbucket: request failed (curl exit ${code}) — non-fatal, continuing."
+    echo "notify-bitbucket: request failed (curl exit ${code}) - non-fatal, continuing."
 elif [ "${http}" -ge 200 ] && [ "${http}" -lt 300 ]; then
     echo "notify-bitbucket: posted ${STATE} for ${SHA:0:8} → Bitbucket (${http})."
 else
-    echo "notify-bitbucket: Bitbucket returned HTTP ${http} — non-fatal, continuing."
+    echo "notify-bitbucket: Bitbucket returned HTTP ${http} - non-fatal, continuing."
 fi
 exit 0

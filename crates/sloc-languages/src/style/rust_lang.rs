@@ -57,7 +57,7 @@ pub fn analyze(text: &str) -> StyleAnalysis {
         StyleSignal {
             name: "Function Naming".into(),
             value: if snake_case_fn + camel_case_fn == 0 {
-                "\u{2014}".into()
+                "-".into()
             } else if snake_case_fn >= camel_case_fn {
                 "snake_case (idiomatic)".into()
             } else {

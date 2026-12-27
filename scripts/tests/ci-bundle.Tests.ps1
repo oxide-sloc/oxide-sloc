@@ -4,8 +4,8 @@
 
   Scenario mirrors a real adopter build: a C++ project carrying GoogleTest /
   CTest-style source tests, plus an imported LCOV coverage file. The test then
-  asserts that the full standalone artifact set is produced — HTML, PDF, XLSX,
-  JSON, the machine-readable CI summary, and the CI dashboard — and that the
+  asserts that the full standalone artifact set is produced - HTML, PDF, XLSX,
+  JSON, the machine-readable CI summary, and the CI dashboard - and that the
   run clearly separates lexical test detections from imported coverage.
 
   PDF export here uses oxide-sloc's pure-Rust PDF writer (write_pdf_from_run),

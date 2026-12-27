@@ -80,7 +80,7 @@ pub fn analyze(language: Language, text: &str) -> StyleAnalysis {
         StyleSignal {
             name: "Type Inference".into(),
             value: if var_count + explicit_type == 0 {
-                "\u{2014}".into()
+                "-".into()
             } else if prefers_var {
                 format!("var preferred ({var_count} uses)")
             } else {

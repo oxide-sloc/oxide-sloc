@@ -4,7 +4,7 @@
 Runs the generator against a synthetic result.json and asserts:
 
   * build-description.txt is COMPACT PLAIN TEXT on SEPARATE LINES (no HTML, no
-    <br>) — the shape that renders under Jenkins' default "Plain text" markup
+    <br>) - the shape that renders under Jenkins' default "Plain text" markup
     formatter instead of collapsing to one line;
   * build-summary.html contains a metric <table> and language bars, and
     HTML-ESCAPES dynamic language values (so a hostile name cannot inject markup

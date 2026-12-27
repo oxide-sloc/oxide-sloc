@@ -57,7 +57,7 @@ pub struct CompareRefsQuery {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — Git Browser</title>
+  <title>OxideSLOC - Git Browser</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -293,7 +293,7 @@ pub struct CompareRefsQuery {
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -315,7 +315,7 @@ pub struct CompareRefsQuery {
         </div>
         <div class="page-header-body">
           <h1 class="page-header-title">Git Browser</h1>
-          <p class="page-header-sub">Browse branches, tags, commits, and releases from any GitHub, GitLab, or Bitbucket repository — then run a point-in-time SLOC scan or compare any two refs side-by-side.</p>
+          <p class="page-header-sub">Browse branches, tags, commits, and releases from any GitHub, GitLab, or Bitbucket repository - then run a point-in-time SLOC scan or compare any two refs side-by-side.</p>
           <div class="page-header-chips">
             <span class="page-header-chip"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Branches &amp; Tags</span>
             <span class="page-header-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Commit History</span>
@@ -373,8 +373,8 @@ pub struct CompareRefsQuery {
       <div class="fetch-footer">
         <span class="fetch-footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
         <span class="fetch-footer-body">
-          <span>First fetch clones the repository — this may take 15-30 seconds for large repos. Subsequent fetches for the same URL are instant (cached). Browse URLs (e.g. <code class="sx-5c545de9" >/projects/PROJ/repos/REPO/browse</code>) are automatically converted to git clone URLs.</span>
-          <span>Public repos work without credentials; for private repos, configure your SSH or HTTPS credentials in git before fetching. Corporate proxy/VPN certificates are trusted automatically from your OS certificate store — no extra setup. Behind an outbound proxy, set <code class="sx-5c545de9" >HTTPS_PROXY</code>/<code class="sx-5c545de9" >HTTP_PROXY</code>.</span>
+          <span>First fetch clones the repository - this may take 15-30 seconds for large repos. Subsequent fetches for the same URL are instant (cached). Browse URLs (e.g. <code class="sx-5c545de9" >/projects/PROJ/repos/REPO/browse</code>) are automatically converted to git clone URLs.</span>
+          <span>Public repos work without credentials; for private repos, configure your SSH or HTTPS credentials in git before fetching. Corporate proxy/VPN certificates are trusted automatically from your OS certificate store - no extra setup. Behind an outbound proxy, set <code class="sx-5c545de9" >HTTPS_PROXY</code>/<code class="sx-5c545de9" >HTTP_PROXY</code>.</span>
         </span>
       </div>
     </div>
@@ -433,7 +433,7 @@ pub struct CompareRefsQuery {
       <div class="compare-bar sx-6aa34d74" id="compareBar" >
         <div class="compare-refs-label">
           <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          Compare: <span class="compare-ref-tag" id="compareA">—</span> <span class="compare-vs">vs</span> <span class="compare-ref-tag" id="compareB">—</span>
+          Compare: <span class="compare-ref-tag" id="compareA">-</span> <span class="compare-vs">vs</span> <span class="compare-ref-tag" id="compareB">-</span>
         </div>
         <button class="btn btn-compare btn-sm" id="compareBtn" type="button">
           <svg class="sx-867764b6" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -529,7 +529,7 @@ pub struct CompareRefsQuery {
 
         // SSL / certificate errors
         if (errLower.includes('ssl') || errLower.includes('certificate') || errLower.includes('tls')) {
-          return '<b>SSL certificate error.</b> Corporate proxy/VPN certificates are trusted automatically from your OS certificate store (Windows uses schannel). If this still fails, the signing CA is not installed in your system trust store — add it there (the durable fix), or as a last resort start oxide-sloc with <code>SLOC_GIT_SSL_NO_VERIFY=1</code>.';
+          return '<b>SSL certificate error.</b> Corporate proxy/VPN certificates are trusted automatically from your OS certificate store (Windows uses schannel). If this still fails, the signing CA is not installed in your system trust store - add it there (the durable fix), or as a last resort start oxide-sloc with <code>SLOC_GIT_SSL_NO_VERIFY=1</code>.';
         }
 
         // Authentication errors
@@ -544,7 +544,7 @@ pub struct CompareRefsQuery {
 
         // Timeout (stalled proxy / VPN)
         if (errLower.includes('timed out') || errLower.includes('timeout')) {
-          return '<b>Fetch timed out.</b> The remote did not respond in time — usually a slow or blocking proxy/VPN on a corporate network. git honors the <code>HTTPS_PROXY</code>/<code>HTTP_PROXY</code> environment variables; set them if your network requires a proxy. Raise the ceiling with <code>SLOC_GIT_TIMEOUT=&lt;seconds&gt;</code> (default 300) before starting oxide-sloc.';
+          return '<b>Fetch timed out.</b> The remote did not respond in time - usually a slow or blocking proxy/VPN on a corporate network. git honors the <code>HTTPS_PROXY</code>/<code>HTTP_PROXY</code> environment variables; set them if your network requires a proxy. Raise the ceiling with <code>SLOC_GIT_TIMEOUT=&lt;seconds&gt;</code> (default 300) before starting oxide-sloc.';
         }
 
         // Connection errors
@@ -600,7 +600,7 @@ pub struct CompareRefsQuery {
         var baseText = ' Fetching repository\u2026';
         var timer = setInterval(function () {
           elapsed++;
-          var hint = elapsed >= 10 ? ' (first fetch may take 15\u201330s)' : '';
+          var hint = elapsed >= 10 ? ' (first fetch may take 15-30s)' : '';
           if (loadingMsg) loadingMsg.lastChild.textContent = baseText + ' ' + elapsed + 's' + hint;
         }, 1000);
 
@@ -716,7 +716,7 @@ pub struct CompareRefsQuery {
         var el = document.getElementById(containerId);
         if (!el) return;
         if (total <= size && total > 0) {
-          // All rows fit on one page — show a simple count, no nav needed
+          // All rows fit on one page - show a simple count, no nav needed
           el.innerHTML = '<div class="pag-bar"><span class="pag-info">Showing all ' + total + ' entr' + (total === 1 ? 'y' : 'ies') + '</span>'
             + '<div class="pag-size-wrap">Per page: <select class="pag-size-select" data-tab="' + tab + '">'
             + pagSizeOptions(size) + '</select></div></div>';
@@ -727,7 +727,7 @@ pub struct CompareRefsQuery {
         var totalPages = Math.ceil(total / size);
         var from = start + 1;
         var html = '<div class="pag-bar">';
-        html += '<span class="pag-info">Showing ' + from + '\u2013' + end + ' of ' + total + '</span>';
+        html += '<span class="pag-info">Showing ' + from + '-' + end + ' of ' + total + '</span>';
         html += '<div class="pag-size-wrap">Per page: <select class="pag-size-select" data-tab="' + tab + '">' + pagSizeOptions(size) + '</select></div>';
         html += '<div class="pag-nav">';
         html += '<button class="pag-btn" data-tab="' + tab + '" data-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>&#8592; Prev</button>';
@@ -782,8 +782,8 @@ pub struct CompareRefsQuery {
         }
         var bar = document.getElementById('compareBar');
         bar.style.display = (compareA || compareB) ? 'flex' : 'none';
-        document.getElementById('compareA').textContent = compareA ? short(compareA) : '\u2014';
-        document.getElementById('compareB').textContent = compareB ? short(compareB) : '\u2014';
+        document.getElementById('compareA').textContent = compareA ? short(compareA) : '-';
+        document.getElementById('compareB').textContent = compareB ? short(compareB) : '-';
       }
 
       function clearCompare() {
@@ -939,7 +939,7 @@ pub struct CompareRefsQuery {
     })();
   </script>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} — local code analysis - metrics, history and reports
+    oxide-sloc v{{ version }} - local code analysis - metrics, history and reports
     &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
@@ -1649,7 +1649,7 @@ mod tests {
         assert!(body.contains("Internal server error"));
     }
 
-    // ── is_valid_git_ref — additional valid patterns ─────────────────────────
+    // ── is_valid_git_ref - additional valid patterns ─────────────────────────
 
     #[test]
     fn valid_ref_refs_tags_path() {
@@ -1673,7 +1673,7 @@ mod tests {
         assert!(is_valid_git_ref("feature/JIRA-1234"));
     }
 
-    // ── is_valid_git_ref — additional invalid patterns ────────────────────────
+    // ── is_valid_git_ref - additional invalid patterns ────────────────────────
 
     #[test]
     fn invalid_ref_double_dot_at_start() {
@@ -1720,7 +1720,7 @@ mod tests {
         assert!(!is_valid_git_ref("branch[0]"));
     }
 
-    // ── make_label — edge cases ───────────────────────────────────────────────
+    // ── make_label - edge cases ───────────────────────────────────────────────
 
     #[test]
     fn make_label_only_git_extension() {

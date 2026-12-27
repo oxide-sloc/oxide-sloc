@@ -234,7 +234,7 @@ if (-not $haveCargo) {
         # bsdtar (Windows tar.exe) cannot create the rustup proxy symlinks: in the
         # bundle cargo/bin/cargo.exe, rustc.exe, ... are POSIX symlinks to rustup.exe,
         # so tar emits "Can't create ... Invalid argument" per proxy and exits non-zero.
-        # This is EXPECTED and benign — bsdtar still extracts every real file, and we
+        # This is EXPECTED and benign - bsdtar still extracts every real file, and we
         # Let cmd.exe perform the stderr redirection so PowerShell never sees tar's
         # native stderr as ErrorRecords (pwsh 7.3+'s
         # $PSNativeCommandUseErrorActionPreference would otherwise make the non-zero

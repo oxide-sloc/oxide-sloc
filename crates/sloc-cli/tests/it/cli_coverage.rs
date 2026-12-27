@@ -331,7 +331,7 @@ fn validate_generated_config() {
 #[test]
 fn analyze_git_repo_baseline_roundtrip() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let root = scratch("baseline");
@@ -353,7 +353,7 @@ fn analyze_git_repo_baseline_roundtrip() {
         .unwrap();
     assert!(save.success(), "saving a baseline should succeed");
 
-    // Enforce against it with no growth allowed — unchanged tree must pass.
+    // Enforce against it with no growth allowed - unchanged tree must pass.
     let enforce = bin()
         .args(["analyze"])
         .arg(&src)
@@ -370,7 +370,7 @@ fn analyze_git_repo_baseline_roundtrip() {
 }
 
 /// A non-existent scan path is tolerated by discovery (zero files) and still
-/// runs to a clean exit — exercising the empty-run rendering branch.
+/// runs to a clean exit - exercising the empty-run rendering branch.
 #[test]
 fn analyze_missing_path_runs_with_zero_files() {
     let root = scratch("missing");

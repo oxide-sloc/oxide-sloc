@@ -141,7 +141,7 @@ fn build_modified(record: &FileRecord, base: &FileRecord, lang: Option<String>) 
 
     // Counts differing is a definite modification. When counts match, fall back to the whole-file
     // content hash (Tier 2) to catch equal-count edits (line swaps, reformatting), then finally to
-    // the code-line churn — any of these signals a real change the raw counts would have hidden.
+    // the code-line churn - any of these signals a real change the raw counts would have hidden.
     let counts_equal = code_delta == 0 && comment_delta == 0 && blank_delta == 0;
     let content_changed = base.content_hash != 0
         && record.content_hash != 0
@@ -249,7 +249,7 @@ fn coverage_line_pct(hit: u64, found: u64) -> Option<f64> {
 /// so the result reflects the work merged *between* the two scans. Uses the baseline's recorded
 /// commit date as the cutoff, falling back to its scan timestamp. Merges whose own date is missing
 /// or unparseable are kept (they cannot be proven older). Empty when the current run has no
-/// branch activity. This is pure in-memory filtering of already-stored data — no git access.
+/// branch activity. This is pure in-memory filtering of already-stored data - no git access.
 fn work_merged_since(baseline: &AnalysisRun, current: &AnalysisRun) -> Vec<BranchCategoryCount> {
     let Some(activity) = &current.branch_activity else {
         return Vec::new();

@@ -17,7 +17,7 @@ build:
 
 # ── Pattern A: same pipeline, a later stage POSTs to the oxide-sloc server ─────
 # `needs`/stage ordering means this only runs after `build` passed. If `build`
-# fails the pipeline stops and this job never runs — that IS the success gate.
+# fails the pipeline stops and this job never runs - that IS the success gate.
 trigger-oxide-sloc:
   stage: notify-sloc
   image: alpine:latest
@@ -35,7 +35,7 @@ trigger-oxide-sloc:
         --build-id "$CI_PIPELINE_ID" \
         --build-url "$CI_PIPELINE_URL"
 
-# ── Pattern B: no server — trigger a downstream (multi-project) pipeline ───────
+# ── Pattern B: no server - trigger a downstream (multi-project) pipeline ───────
 # The native `trigger:` keyword is the cleanest multi-project handoff, but works
 # only on reasonably modern GitLab. The portable script is the fallback that also
 # works from an old shell runner:

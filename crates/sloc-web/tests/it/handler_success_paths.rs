@@ -553,7 +553,7 @@ async fn serve_linked_html_and_json_artifacts() {
     let run_id = "artifact-serve-001";
     ingest_and_link(&app, dir.path(), run_id).await;
 
-    // HTML artifact — inline view.
+    // HTML artifact - inline view.
     let (s_html, h_html, body_html) = get(app.clone(), &format!("/runs/html/{run_id}")).await;
     assert_eq!(s_html, StatusCode::OK, "html: {body_html}");
     let ct = h_html
@@ -562,11 +562,11 @@ async fn serve_linked_html_and_json_artifacts() {
         .unwrap_or("");
     assert!(ct.contains("html"), "html content-type: {ct}");
 
-    // HTML artifact — download variant.
+    // HTML artifact - download variant.
     let (s_dl, _, _) = get(app.clone(), &format!("/runs/html/{run_id}?download=1")).await;
     assert_eq!(s_dl, StatusCode::OK);
 
-    // JSON artifact — inline + download.
+    // JSON artifact - inline + download.
     let (s_json, h_json, _) = get(app.clone(), &format!("/runs/json/{run_id}")).await;
     assert_eq!(s_json, StatusCode::OK);
     assert!(
@@ -587,7 +587,7 @@ async fn serve_linked_html_and_json_artifacts() {
         "scan-config must not 5xx, got {s_cfg}"
     );
 
-    // CSV arm (regenerated on demand or 404 when absent — either way, no 5xx).
+    // CSV arm (regenerated on demand or 404 when absent - either way, no 5xx).
     let (s_csv, _, _) = get(app.clone(), &format!("/runs/csv/{run_id}")).await;
     assert!(s_csv.as_u16() < 500, "csv arm must not 5xx, got {s_csv}");
 
@@ -694,7 +694,7 @@ async fn confluence_save_empty_credential_keeps_existing() {
     let first = r#"{"base_url":"https://example.atlassian.net","username":"u","credential":"secret","space_key":"DS"}"#;
     let (s1, _) = post_json(app.clone(), "/api/confluence/config", first).await;
     assert_eq!(s1, StatusCode::OK);
-    // Re-save with a blank credential — the stored token must be preserved.
+    // Re-save with a blank credential - the stored token must be preserved.
     let second = r#"{"base_url":"https://example.atlassian.net","username":"u2","credential":"","space_key":"DS"}"#;
     let (s2, _) = post_json(app.clone(), "/api/confluence/config", second).await;
     assert_eq!(s2, StatusCode::OK);
@@ -991,7 +991,7 @@ async fn analyze_run_can_be_cancelled() {
     .await;
     let wait_id = first_uuid(&wait_body).expect("wait_id");
 
-    // POST cancel — either it was still running (200) or already complete (404).
+    // POST cancel - either it was still running (200) or already complete (404).
     let (cs, _) = post_form(app.clone(), &format!("/api/runs/{wait_id}/cancel"), "").await;
     assert!(cs.as_u16() < 500, "cancel must not 5xx, got {cs}");
 

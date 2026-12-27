@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# preflight.sh — verify a host can install, build, and/or run oxide-sloc, and that
+# preflight.sh - verify a host can install, build, and/or run oxide-sloc, and that
 # it is compatible with a target server, BEFORE wiring oxide-sloc into a workflow.
 #
 # This is deliberately standalone and dependency-free (POSIX sh features + coreutils
-# + curl). Copy this ONE file into any project — a CI job, a container entrypoint, a
-# Makefile target — to confirm the prerequisites are present and fail fast with
+# + curl). Copy this ONE file into any project - a CI job, a container entrypoint, a
+# Makefile target - to confirm the prerequisites are present and fail fast with
 # actionable guidance instead of erroring deep inside a build or a scan.
 #
 # Usage:
@@ -23,7 +23,7 @@
 #                         /api/version. Reports the server version and health.
 #   --require-version V   Assert the resolved binary (and --server-url server, if
 #                         given) report version V (a leading "v" is tolerated). A
-#                         hard failure on mismatch — use it to pin a reproducible tool.
+#                         hard failure on mismatch - use it to pin a reproducible tool.
 #   --json                Emit a machine-readable JSON summary on the last line.
 #   --quiet               Suppress the per-check lines; only the summary is printed.
 #
@@ -121,14 +121,14 @@ info "Mode: ${MODE}"
 if have git; then
     ok "git present ($(git --version 2>/dev/null | head -1))"
 else
-    warn "git not found — cloning remote repos and git hotspots/attribution are unavailable (analyzing a local path still works)"
+    warn "git not found - cloning remote repos and git hotspots/attribution are unavailable (analyzing a local path still works)"
 fi
 
 # ── curl (webhook delivery, send, server probe) ───────────────────────────────
 if have curl; then
     ok "curl present"
 else
-    warn "curl not found — the send subcommand's webhook delivery and --server-url probing need it"
+    warn "curl not found - the send subcommand's webhook delivery and --server-url probing need it"
 fi
 
 # ── Mode-specific prerequisites ───────────────────────────────────────────────
@@ -141,7 +141,7 @@ prebuilt)
     if [ -n "$EXTRACTORS" ]; then
         ok "archive extraction tool present (${EXTRACTORS})"
     else
-        fail "no tar or unzip on PATH — cannot extract the dist/ archive. Install one, or use --mode source."
+        fail "no tar or unzip on PATH - cannot extract the dist/ archive. Install one, or use --mode source."
     fi
     # dist/ archive for this platform (only meaningful inside the oxide-sloc repo).
     if [ -d "${REPO_ROOT}/dist" ]; then
@@ -155,7 +155,7 @@ prebuilt)
         if [ -n "$FOUND_DIST" ]; then
             ok "prebuilt dist archive present ($(basename "$FOUND_DIST"))"
         else
-            warn "no dist/ archive for ${PLATFORM}/${ARCH} — a prebuilt run will have to fall back to a source build"
+            warn "no dist/ archive for ${PLATFORM}/${ARCH} - a prebuilt run will have to fall back to a source build"
         fi
     fi
     ;;
@@ -166,7 +166,7 @@ source)
     elif [ -d "${REPO_ROOT}/toolchain" ] && ls "${REPO_ROOT}"/toolchain/rust-toolchain-*.tar.gz* >/dev/null 2>&1; then
         ok "no cargo on PATH, but a bundled offline Rust toolchain is present under toolchain/"
     elif have rustup; then
-        warn "no cargo on PATH but rustup is present — the toolchain will be installed on first build"
+        warn "no cargo on PATH but rustup is present - the toolchain will be installed on first build"
     else
         fail "source build requires a Rust toolchain: install rustc+cargo, or run inside the oxide-sloc repo with the bundled toolchain/, or use --mode prebuilt."
     fi
@@ -177,7 +177,7 @@ source)
             warn "vendor archive present but no gzip/tar to extract it"
         fi
     else
-        warn "no vendored crates — the build will need network access to crates.io"
+        warn "no vendored crates - the build will need network access to crates.io"
     fi
     # Free disk (a from-scratch workspace build wants a few GB).
     if have df; then
@@ -185,7 +185,7 @@ source)
         if [ -n "${FREE_KB:-}" ]; then
             FREE_GB=$(( FREE_KB / 1024 / 1024 ))
             if [ "$FREE_GB" -lt 3 ]; then
-                warn "only ${FREE_GB} GB free on the build volume — a source build may run out of space"
+                warn "only ${FREE_GB} GB free on the build volume - a source build may run out of space"
             else
                 ok "disk space OK (${FREE_GB} GB free)"
             fi
@@ -211,7 +211,7 @@ fi
 if [ -n "$BROWSER_FOUND" ]; then
     ok "Chromium-based browser found for PDF export (${BROWSER_FOUND})"
 else
-    warn "no Chromium-based browser found — HTML/CSV/JSON still work; headless-Chrome PDF export will fall back to the pure-Rust writer (set SLOC_BROWSER to override)"
+    warn "no Chromium-based browser found - HTML/CSV/JSON still work; headless-Chrome PDF export will fall back to the pure-Rust writer (set SLOC_BROWSER to override)"
 fi
 
 # ── Binary presence + version ─────────────────────────────────────────────────
@@ -225,7 +225,7 @@ if [ -n "$BINARY" ]; then
         ok "oxide-sloc binary resolved: ${BINARY}"
     fi
 elif [ "$MODE" = "run" ]; then
-    fail "run mode requires an oxide-sloc binary on PATH (or at target/release/) — none found."
+    fail "run mode requires an oxide-sloc binary on PATH (or at target/release/) - none found."
 else
     info "no oxide-sloc binary resolvable yet (it is produced by the ${MODE} step; the version pin is checked after build)"
 fi
@@ -248,13 +248,13 @@ SERVER_VERSION=""
 if [ -n "$SERVER_URL" ]; then
     BASE="${SERVER_URL%/}"
     if ! have curl; then
-        warn "cannot probe ${BASE} — curl is not installed"
+        warn "cannot probe ${BASE} - curl is not installed"
     else
         HCODE="$(curl -fsS -o /dev/null -w '%{http_code}' --max-time 8 "${BASE}/healthz" 2>/dev/null || echo 000)"
         if [ "$HCODE" = "200" ]; then
             ok "server /healthz reachable at ${BASE} (HTTP 200)"
         else
-            fail "server /healthz at ${BASE} returned HTTP ${HCODE} (expected 200) — is 'oxide-sloc serve' running there?"
+            fail "server /healthz at ${BASE} returned HTTP ${HCODE} (expected 200) - is 'oxide-sloc serve' running there?"
         fi
         VBODY="$(curl -fsS --max-time 8 "${BASE}/api/version" 2>/dev/null || echo)"
         SERVER_VERSION="$(printf '%s' "$VBODY" | grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]+"' | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.\-]+)?' | head -1)"
@@ -264,7 +264,7 @@ if [ -n "$SERVER_URL" ]; then
             if [ -n "$RESOLVED_VERSION" ]; then
                 LMAJ="${RESOLVED_VERSION%%.*}"; SMAJ="${SERVER_VERSION%%.*}"
                 if [ "$LMAJ" != "$SMAJ" ]; then
-                    warn "major-version skew: local v${RESOLVED_VERSION} vs server v${SERVER_VERSION} — API payloads may differ"
+                    warn "major-version skew: local v${RESOLVED_VERSION} vs server v${SERVER_VERSION} - API payloads may differ"
                 fi
             fi
             if [ -n "$REQUIRE_VERSION" ] && [ "$SERVER_VERSION" != "$REQUIRE_VERSION" ]; then
@@ -286,8 +286,8 @@ if [ "$JSON" -eq 1 ]; then
 fi
 
 if [ "$FAILS" -gt 0 ]; then
-    [ "$QUIET" -eq 1 ] || printf '\nPreflight FAILED — %d hard check(s) failed, %d warning(s). Resolve the [fail] items above.\n' "$FAILS" "$WARNS" >&2
+    [ "$QUIET" -eq 1 ] || printf '\nPreflight FAILED - %d hard check(s) failed, %d warning(s). Resolve the [fail] items above.\n' "$FAILS" "$WARNS" >&2
     exit 1
 fi
-[ "$QUIET" -eq 1 ] || printf '\nPreflight PASSED — %d check(s) OK, %d warning(s).\n' "$PASSES" "$WARNS"
+[ "$QUIET" -eq 1 ] || printf '\nPreflight PASSED - %d check(s) OK, %d warning(s).\n' "$PASSES" "$WARNS"
 exit 0

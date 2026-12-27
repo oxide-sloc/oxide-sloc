@@ -9,7 +9,7 @@ Jenkins / no Groovy compiler needed) but cover the load-bearing invariants:
     * resolveBash() exists, returns null on Unix, skips the WSL System32 shim,
       honours SLOC_BASH, and probes the known Git-for-Windows locations.
     * shx()/shxStdout()/shxStatus() exist and DO NOT use the fragile
-      `bash -lc "<inline>"` form — they must write a temp .sh script and run it
+      `bash -lc "<inline>"` form - they must write a temp .sh script and run it
       by path, normalising CRLF to LF.
     * initEnv() sets Unix values byte-identical to the old environment{} block,
       and on Windows PREPENDS the cache bin dir to the inherited PATH (never
@@ -20,7 +20,7 @@ Jenkins / no Groovy compiler needed) but cover the load-bearing invariants:
       MinGW gcc dir (<gitroot>\\mingw64\\bin) is prepended to PATH, and WS_POSIX /
       HISTORY_HOME_POSIX are exported for bash-facing path construction.
     * pyBin() provides a python3 -> python -> py (SLOC_PY override) fallback.
-    * EVERY shell step goes through shx/shxStdout/shxStatus — no bare `sh '...'`
+    * EVERY shell step goes through shx/shxStdout/shxStatus - no bare `sh '...'`
       / `sh("...")` call sites remain (the three inside the helper definitions
       themselves are the Unix branch and are allowed).
 
@@ -28,7 +28,7 @@ Jenkins / no Groovy compiler needed) but cover the load-bearing invariants:
     * agent honours params.AGENT_LABEL; the AGENT_LABEL parameter exists.
     * no OS-dependent vars remain in a declarative environment{} block (they
       moved to initEnv()); h.initEnv() is invoked.
-    * no bare `sh` steps remain — all dispatch via h.shx / h.shxStdout / etc.
+    * no bare `sh` steps remain - all dispatch via h.shx / h.shxStdout / etc.
 
 Run:  python3 ci/jenkins/tests/test-windows-agent-dispatch.py
 Exit code 0 = all guards hold.
@@ -109,7 +109,7 @@ def _check_shx(src, code):
     lc_hits = re.findall(r'-lc\s*[\\"]', code)
     check("helpers: shx does NOT use `bash -lc` inline form",
           not lc_hits,
-          "found a `-lc \"...\"` invocation — must write a temp script and run by path")
+          "found a `-lc \"...\"` invocation - must write a temp script and run by path")
     # shx must write a temp script (writeFile) and run it by path.
     check("helpers: shx writes a temp script via writeFile",
           "writeFile" in src and "writeShxScript" in src)
@@ -194,7 +194,7 @@ def _check_call_sites(code):
           not bare,
           "; ".join(f"L{n}:{t[:50]}" for n, t in bare))
 
-    # No hardcoded `python3 ci/` invocations — those must go through pyBin().
+    # No hardcoded `python3 ci/` invocations - those must go through pyBin().
     py_hardcodes = [(i, l.strip()) for i, l in enumerate(code.splitlines(), 1)
                     if "python3 ci/" in l]
     check("helpers: no hardcoded `python3 ci/...` (all via ${pyBin()})",
@@ -229,14 +229,14 @@ def test_jenkinsfile():
           not re.search(r"^\s*CARGO_HOME\s*=", code, re.MULTILINE))
     check("Jenkinsfile: h.initEnv() is invoked", "h.initEnv()" in src)
 
-    # No bare `sh` steps — everything dispatches through the helper.
+    # No bare `sh` steps - everything dispatches through the helper.
     bare = [(i, l.strip()) for i, l in enumerate(code.splitlines(), 1)
             if re.search(r"(^|[^\w.])sh\s+['\"]", l) or re.search(r"(^|[^\w.])sh\s*\(", l)]
     check("Jenkinsfile: no bare `sh` steps remain (all via h.shx/h.shxStdout/etc.)",
           not bare,
           "; ".join(f"L{n}:{t[:50]}" for n, t in bare))
 
-    # F3: timestamps() is a parse-time Timestamper plugin hard-dep — must be gone
+    # F3: timestamps() is a parse-time Timestamper plugin hard-dep - must be gone
     # from options{} (a missing options directive can't be try/catch'd, like ansiColor).
     check("Jenkinsfile: timestamps() removed from options{} (parse-time plugin dep)",
           not re.search(r"^\s*timestamps\(\)", code, re.MULTILINE),

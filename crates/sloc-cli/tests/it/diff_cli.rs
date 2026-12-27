@@ -1,7 +1,7 @@
 // End-to-end coverage for the `oxide-sloc diff` subcommand
 // (crates/sloc-cli/src/main.rs::run_diff / print_diff_summary), driven through the
 // real binary. Analyzes two directories to JSON, then diffs them in both the plain
-// (machine) and default (coloured) output modes — covering both files_total lines
+// (machine) and default (coloured) output modes - covering both files_total lines
 // of print_diff_summary. Asserts observable stdout, not just exit status.
 
 use std::path::Path;

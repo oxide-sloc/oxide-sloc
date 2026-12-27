@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p "$OUT_DIR"
           ./target/release/oxide-sloc analyze . \
-            --report-title "oxide-sloc — ${{ github.repository }}" \
+            --report-title "oxide-sloc - ${{ github.repository }}" \
             --json-out "$OUT_DIR/result.json" \
             --html-out "$OUT_DIR/report.html" \
             --csv-out "$OUT_DIR/report.csv" \
@@ -140,7 +140,7 @@ jobs:
         run: |
           chmod +x ci-out/oxide-sloc
           ci-out/oxide-sloc send ci-out/result.json \
-            --confluence-page-title "oxide-sloc — ${{ github.repository }}"
+            --confluence-page-title "oxide-sloc - ${{ github.repository }}"
 
   jira:
     name: Comment on Jira

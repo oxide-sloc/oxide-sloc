@@ -6,7 +6,7 @@ convenience only earns trust if you can verify what you are deploying. Every rel
 therefore described by a Software Bill of Materials (SBOM) and scanned for known
 vulnerabilities with the tooling security reviewers and procurement teams recognize.
 
-This page documents the scanning layer. It complements — it does not replace — the signing and
+This page documents the scanning layer. It complements - it does not replace - the signing and
 provenance already in place (cosign, SLSA, GitHub build-provenance attestation, VirusTotal).
 
 ## Tools
@@ -26,17 +26,17 @@ release or an image publish.
 ## Where the reports live
 
 - **GitHub release assets** (per `vX.Y.Z` tag):
-  - `oxide-sloc.spdx.json` — Syft SBOM, SPDX 2.3
-  - `oxide-sloc.cdx.json` — Syft SBOM, CycloneDX
-  - `sbom.cdx.json` — cargo-cyclonedx SBOM (Rust dependency graph)
-  - `grype-report.txt` — Grype vulnerability scan of the CycloneDX SBOM
+  - `oxide-sloc.spdx.json` - Syft SBOM, SPDX 2.3
+  - `oxide-sloc.cdx.json` - Syft SBOM, CycloneDX
+  - `sbom.cdx.json` - cargo-cyclonedx SBOM (Rust dependency graph)
+  - `grype-report.txt` - Grype vulnerability scan of the CycloneDX SBOM
   - All are listed in `SHA256SUMS.txt` with the rest of the release assets.
 - **GitHub Security → Code scanning** (categories `trivy-fs`, `trivy-image`, `grype`):
-  - `trivy-fs` — filesystem scan on every push to `main` (ci.yml)
-  - `trivy-image` — container image scan on each GHCR push (docker.yml)
-  - `grype` — SBOM vulnerability scan on each release (release.yml)
+  - `trivy-fs` - filesystem scan on every push to `main` (ci.yml)
+  - `trivy-image` - container image scan on each GHCR push (docker.yml)
+  - `grype` - SBOM vulnerability scan on each release (release.yml)
 - **Air-gap kit** (`scripts/internal/make-airgap-kit.sh`): a `security/` folder containing the
-  Syft SBOMs, a Grype report, a Trivy report, and a `README.txt`. These are best-effort — if a
+  Syft SBOMs, a Grype report, a Trivy report, and a `README.txt`. These are best-effort - if a
   tool is not installed on the networked machine building the kit, that file is skipped and the
   kit still builds.
 
@@ -53,7 +53,7 @@ release or an image publish.
 Everything below runs with no network once you have the tools and the release assets on the
 air-gapped host.
 
-Inspect the SBOM contents (no extra tooling — it is JSON):
+Inspect the SBOM contents (no extra tooling - it is JSON):
 
 ```bash
 # Package count in the CycloneDX SBOM
@@ -81,7 +81,7 @@ The air-gap kit's `security/README.txt` repeats these commands next to the shipp
 ## Notes
 
 - The vulnerability databases reflect the **scan date** (CI run / kit-build), not your install
-  date. Bundling the databases for offline re-scan is intentionally out of scope — they are
+  date. Bundling the databases for offline re-scan is intentionally out of scope - they are
   hundreds of megabytes and go stale quickly; the shipped reports are a timestamped snapshot.
 - Report-only scanning is deliberate. Blocking a release on a transitive-dependency CVE would
   couple shipping to the upstream advisory feed; `cargo-audit` / `cargo-deny` already gate the

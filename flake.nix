@@ -1,5 +1,5 @@
 {
-  description = "oxide-sloc — IEEE 1045-1992 SLOC analysis, test detection, and code metrics workbench";
+  description = "oxide-sloc - IEEE 1045-1992 SLOC analysis, test detection, and code metrics workbench";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

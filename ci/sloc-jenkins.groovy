@@ -12,7 +12,7 @@
 //         steps {
 //           slocAnalyze(
 //             label: env.JOB_NAME,
-//             // optional — push artifacts to Artifactory:
+//             // optional - push artifacts to Artifactory:
 //             artifactRepoType: 'artifactory',
 //             artifactRepoUrl:  'https://repo.example.com/artifactory/sloc-reports',
 //             artifactRepoPath: "oxide-sloc/${env.JOB_NAME}/${env.BUILD_NUMBER}",
@@ -26,7 +26,7 @@
 //   SLOC_SERVER env var or `server` argument (base URL of oxide-sloc instance)
 //
 // Optional:
-//   SLOC_API_KEY          env var or `apiKey` arg — bearer token for oxide-sloc server auth
+//   SLOC_API_KEY          env var or `apiKey` arg - bearer token for oxide-sloc server auth
 //   artifactRepoType      repo backend: artifactory | nexus | nexus2 | s3 | minio | azure-blob
 //                                        | gcs | gitlab-packages | github-packages | generic-http
 //   artifactRepoUrl       base URL of the artifact repository
@@ -34,13 +34,13 @@
 //   artifactRepoExtra     provider-specific extra config (see ci/artifact-push.sh)
 //   artifactRepoUser      username / access key ID (or set SLOC_ARTIFACT_REPO_USER env var)
 //   artifactRepoPass      password / API token     (or set SLOC_ARTIFACT_REPO_PASS env var)
-//   artifactPushHtml      true/false — also push report.html (requires generateHtml: true)
-//   artifactPushPdf       true/false — also push report.pdf  (requires generatePdf: true)
-//   generateHtml          true/false — produce an HTML report alongside JSON (default: false)
-//   generatePdf           true/false — produce a PDF report  (default: false)
+//   artifactPushHtml      true/false - also push report.html (requires generateHtml: true)
+//   artifactPushPdf       true/false - also push report.pdf  (requires generatePdf: true)
+//   generateHtml          true/false - produce an HTML report alongside JSON (default: false)
+//   generatePdf           true/false - produce a PDF report  (default: false)
 //
 // How it works:
-//   1. oxide-sloc analyze runs on the Jenkins agent — no network call to the server.
+//   1. oxide-sloc analyze runs on the Jenkins agent - no network call to the server.
 //   2. oxide-sloc send POSTs the result JSON to /api/ingest on your server.
 //   3. (optional) ci/artifact-push.sh pushes JSON/HTML/PDF to the artifact repository.
 //   4. The server renders HTML, stores the artifact, and the scan appears in /view-reports.

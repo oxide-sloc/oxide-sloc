@@ -167,9 +167,9 @@ fn python_entities() {
     let text = corpus("python/entities.py");
     let result = analyze_text(Language::Python, &text, AnalysisOptions::default());
     let r = &result.raw;
-    // def __init__, def speak, def helper — test methods excluded
+    // def __init__, def speak, def helper - test methods excluded
     assert_eq!(r.functions, 3, "plain function definitions");
-    // class Animal only — class TestAnimal excluded (matched test pattern)
+    // class Animal only - class TestAnimal excluded (matched test pattern)
     assert_eq!(r.classes, 1, "plain class definitions");
     // import os, from sys import argv
     assert_eq!(r.imports, 2, "import statements");
@@ -184,7 +184,7 @@ fn go_entities() {
     let text = corpus("go/entities.go");
     let result = analyze_text(Language::Go, &text, AnalysisOptions::default());
     let r = &result.raw;
-    // func Area, func helper — test funcs excluded
+    // func Area, func helper - test funcs excluded
     assert_eq!(r.functions, 2, "plain function definitions");
     // type Point struct
     assert_eq!(r.classes, 1, "type definitions");
@@ -202,7 +202,7 @@ fn javascript_entities() {
     let text = corpus("javascript/entities.js");
     let result = analyze_text(Language::JavaScript, &text, AnalysisOptions::default());
     let r = &result.raw;
-    // function multiply only — arrow function and class methods not counted
+    // function multiply only - arrow function and class methods not counted
     assert_eq!(r.functions, 1, "function declarations");
     // class Calculator
     assert_eq!(r.classes, 1, "class definitions");
@@ -1027,7 +1027,7 @@ fn looks_like_cpp_detects_cpp_constructs() {
 
 #[test]
 fn looks_like_cpp_rejects_plain_c_headers() {
-    // A pure C header — struct + function prototypes, no C++ constructs — must stay C.
+    // A pure C header - struct + function prototypes, no C++ constructs - must stay C.
     let c_header = "#ifndef FOO_H\n#define FOO_H\n\
         struct point { int x; int y; };\n\
         int add(int a, int b);\n\

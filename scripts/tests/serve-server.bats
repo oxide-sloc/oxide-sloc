@@ -3,7 +3,7 @@
 #
 # Each test runs the launcher inside a throwaway "fake repo" (a temp dir laid out
 # like the real one) with a STUB binary that records its argv + the SLOC_* env it
-# was launched with, then exits 0 — so we exercise argument parsing, the auth gate,
+# was launched with, then exits 0 - so we exercise argument parsing, the auth gate,
 # and the TLS setup without ever starting a real server. HOME is redirected to a
 # temp dir so generated certs never touch the developer's profile.
 #

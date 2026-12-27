@@ -1,4 +1,4 @@
-# oxide-sloc Jenkins — storage, security & maintenance
+# oxide-sloc Jenkins - storage, security & maintenance
 
 The CLI-driven pipeline writes reports and build records to the Jenkins
 controller, so left unbounded it would fill the disk. This documents the
@@ -23,25 +23,25 @@ mechanisms that keep a long-running instance healthy, and how to tune them.
 - Disk thresholds / cache cap: set `SLOC_DISK_MIN_GB`, `SLOC_DISK_WARN_GB`,
   `SLOC_CACHE_CAP_GB` as node/global env or build env vars.
 - The persistent Rust cache (`CARGO_HOME`/`RUSTUP_HOME` under `~/.rust-cache`)
-  survives `cleanWs()` on purpose — it's what makes rebuilds fast. The cache-cap
+  survives `cleanWs()` on purpose - it's what makes rebuilds fast. The cache-cap
   prune is the guard that stops it growing forever.
 
 ## Security
 
-- **Least-privilege parameters** — `SCAN_PATH`, `OUTPUT_SUBDIR`, globs, languages,
+- **Least-privilege parameters** - `SCAN_PATH`, `OUTPUT_SUBDIR`, globs, languages,
   and `SCAN_REF` are regex-validated in `runAnalyze` before use.
-- **Credentials, never inline** — artifact-repo, Bitbucket, Confluence, SMTP, and
+- **Credentials, never inline** - artifact-repo, Bitbucket, Confluence, SMTP, and
   webhook secrets are pulled from the Jenkins credential store; every integration
   no-ops cleanly when its credential is absent.
-- **Plugin-install gate** — `detect-capabilities.py` checks the caller's Jenkins
+- **Plugin-install gate** - `detect-capabilities.py` checks the caller's Jenkins
   authorization before attempting any controller change; unprivileged builds
   degrade to the native dashboard (see the capability banner).
 - **Artifact-viewer CSP** is relaxed only as far as needed to render reports.
-- **HTTPS** — serve Jenkins over TLS (`ci/jenkins/https/`) to remove the
+- **HTTPS** - serve Jenkins over TLS (`ci/jenkins/https/`) to remove the
   browser's "insecure download blocked" warning and protect credentials in
   transit.
 
-## Build parameters — quick scan vs. advanced
+## Build parameters - quick scan vs. advanced
 
 The `Jenkinsfile` `parameters {}` block is ordered **required-first**: a quick
 scan needs only `SCAN_REPO_URL` (blank scans oxide-sloc itself) and optionally
@@ -53,8 +53,8 @@ prebuilt path (`BUILD_MODE=prebuilt`).
 
 Jenkins' built-in "Build with Parameters" form cannot *hide* the advanced fields
 without the **Active Choices** (`uno-choice`) plugin, and wiring it in requires
-moving parameter definitions out of the declarative `parameters {}` block — which
+moving parameter definitions out of the declarative `parameters {}` block - which
 would break the job on any controller that lacks the plugin (against this repo's
 offline-first rule). It is therefore **not enabled by default**. If your controller
 has Active Choices installed and you want the advanced fields collapsed behind a
-toggle, that can be added as an opt-in job variant — ask a maintainer to enable it.
+toggle, that can be added as an opt-in job variant - ask a maintainer to enable it.

@@ -1,12 +1,12 @@
-# Atlassian Suite Integration — Production Test Plan
+# Atlassian Suite Integration - Production Test Plan
 
 **Scope:** validate that oxide-sloc can publish finished reports to **Confluence**
 (Cloud + Server/DC) and post commit build-status to **Bitbucket** (Cloud +
 Server/DC), across three privilege tiers:
 
-1. **System / site admin** — easiest; can install anything and provision everything.
-2. **Project / space admin** — can manage one project/space but cannot install apps.
-3. **No admin** — hardest; a plain user with only content/repo permissions.
+1. **System / site admin** - easiest; can install anything and provision everything.
+2. **Project / space admin** - can manage one project/space but cannot install apps.
+3. **No admin** - hardest; a plain user with only content/repo permissions.
 
 This document is written to be handed to the infrastructure agent that spins up
 the Atlassian + Jenkins instances. Every step lists the exact permission, token
@@ -23,7 +23,7 @@ standalone REST examples
 
 ---
 
-## 0. Architecture — why this is testable without admin
+## 0. Architecture - why this is testable without admin
 
 oxide-sloc integrates over **two independent surfaces**, both of which speak
 **plain REST with a bearer/basic token**. Neither requires an Atlassian
@@ -32,7 +32,7 @@ Marketplace app (Connect/Forge) or a mandatory Jenkins plugin.
 | Surface | Confluence | Bitbucket | Code |
 |---|---|---|---|
 | **Application** (`sloc-web`) | Native REST client: create/update page, versioning, upload HTML+PDF as attachments, SSRF guard | (report is hosted by the app; status posting is CI-side) | `crates/sloc-web/src/confluence.rs`, `integrations.rs` |
-| **Jenkins CI** | `notify-confluence.py` — upsert summary page + attach HTML/PDF | `notify-bitbucket.sh` — POST commit build-status | `ci/jenkins/`, wired at `Jenkinsfile` `post{always}` → `runBitbucketNotify()` |
+| **Jenkins CI** | `notify-confluence.py` - upsert summary page + attach HTML/PDF | `notify-bitbucket.sh` - POST commit build-status | `ci/jenkins/`, wired at `Jenkinsfile` `post{always}` → `runBitbucketNotify()` |
 
 **Consequence for the privilege tiers:** the *functionality* (page create/update,
 attachment upload, build-status POST) needs only **content-level** permissions and
@@ -42,7 +42,7 @@ a token. Admin rights are needed **only** to:
   `bitbucket-build-status-notifier`), and
 - **provision** spaces/repos/permissions and mint tokens.
 
-That is exactly why Tier 3 (no admin) is achievable — but "hardest", because it
+That is exactly why Tier 3 (no admin) is achievable - but "hardest", because it
 depends entirely on the plugin-independent REST path and on someone else having
 pre-provisioned the space/repo/permissions.
 
@@ -67,12 +67,12 @@ pre-provisioned the space/repo/permissions.
 
 ## 1. Plugins / third-party extensions to bundle in this package
 
-### Atlassian side — none required
+### Atlassian side - none required
 No Confluence or Bitbucket Marketplace app is required. All calls use the
 first-party REST APIs (Confluence Cloud v2 / Server v1; Bitbucket Cloud 2.0 /
 Server `build-status/1.0`). **Do not** install any add-on for the core test.
 
-### Jenkins side — two optional plugins (NOT pre-bundled in the repo)
+### Jenkins side - two optional plugins (NOT pre-bundled in the repo)
 Both are listed in `ci/jenkins/plugins.txt`:
 
 | Plugin | Purpose | Required? |
@@ -81,7 +81,7 @@ Both are listed in `ci/jenkins/plugins.txt`:
 | `bitbucket-build-status-notifier` | `bitbucketStatusNotify()` build-status step | Optional |
 
 > **Important:** the offline bundle `jenkins-plugins.tar.xz` (+ `.sha256`) is **not
-> committed to the repo** — it is a multi-tens-of-MB binary that must be generated
+> committed to the repo** - it is a multi-tens-of-MB binary that must be generated
 > on demand. `ci/jenkins/Dockerfile.controller` COPYs it, so the controller image
 > also expects it to be produced first. Do not assume a fresh checkout already
 > contains it; the `install-jenkins-plugins.sh` header reflects this.
@@ -103,7 +103,7 @@ Both are listed in `ci/jenkins/plugins.txt`:
   `notify-bitbucket.sh` REST path takes over. Build-status still posts.
 
 ### Agent prerequisites (all tiers)
-- `python3` (stdlib only — no pip) for `notify-confluence.py`
+- `python3` (stdlib only - no pip) for `notify-confluence.py`
 - `curl` for `notify-bitbucket.sh`
 - `bash`
 
@@ -119,8 +119,8 @@ post { always { script { if (h != null) { h.runBitbucketNotify() } } } }
 
 `runBitbucketNotify()` (`ci/jenkins/pipeline-helpers.groovy`) does, in order:
 1. `bitbucketStatusNotify(...)` via the plugin **if installed** (try/catch).
-2. `notify-bitbucket.sh <state>` — plugin-independent commit build-status POST.
-3. `notify-confluence.py <outDir> <proj>` — upsert page + attach HTML/PDF.
+2. `notify-bitbucket.sh <state>` - plugin-independent commit build-status POST.
+3. `notify-confluence.py <outDir> <proj>` - upsert page + attach HTML/PDF.
 
 **Configuration inputs** are now first-class Jenkins **job parameters** (added to
 `Jenkinsfile` `parameters{}`, bringing the form to **58** parameters). Declarative
@@ -133,12 +133,12 @@ directly:
 | `CONFLUENCE_USER` | Cloud basic auth (blank ⇒ Server PAT/Bearer) | `ci-bot@acme.com` |
 | `CONFLUENCE_SPACE_KEY` | required to publish | `DEV` |
 | `CONFLUENCE_PARENT_ID` | optional nesting | `65601` |
-| `CONFLUENCE_PAGE_TITLE` | optional (blank ⇒ `oxide-sloc — <JOB_NAME>`) | `oxide-sloc — payments-api` |
+| `CONFLUENCE_PAGE_TITLE` | optional (blank ⇒ `oxide-sloc - <JOB_NAME>`) | `oxide-sloc - payments-api` |
 | `BITBUCKET_BASE_URL` | both tiers | `https://bitbucket.corp.com` or `https://api.bitbucket.org` |
 | `BITBUCKET_WORKSPACE` | Cloud only | `acme` |
 | `BITBUCKET_REPO` | Cloud only | `payments-api` |
 
-**Tokens are NOT parameters** — add them as Jenkins **Secret Text** credentials so
+**Tokens are NOT parameters** - add them as Jenkins **Secret Text** credentials so
 they are masked in the log:
 
 | Credential ID | Value |
@@ -164,7 +164,7 @@ is what defines the tier.
 | Confluence token | own PAT / API token | own PAT / API token | own PAT / API token |
 | Bitbucket repo | test user creates it | project pre-created; test user is **project admin** | repo pre-created; test user granted **Repo Write** only |
 | Bitbucket token scope | full | `repository:write` (+ admin of the project) | `repository:write` only |
-| Jenkins plugins | test user installs both | already installed by admin (or absent) | **absent** — REST path only |
+| Jenkins plugins | test user installs both | already installed by admin (or absent) | **absent** - REST path only |
 | Jenkins job config | test user edits freely | test user has Job/Configure | test user has Job/Build only |
 
 ### Minimum permissions for the REST calls to succeed (the crux)
@@ -180,7 +180,7 @@ is what defines the tier.
   token with **`repository:write`**.
 
 If Tier 3 fails only because a permission above is missing, that is a
-**provisioning** failure, not a product failure — record it as such.
+**provisioning** failure, not a product failure - record it as such.
 
 ---
 
@@ -188,7 +188,7 @@ If Tier 3 fails only because a permission above is missing, that is a
 
 Legend: **App** = via web UI/REST on `sloc-web`; **CI** = via a Jenkins build.
 
-### Group A — Confluence publish (App)
+### Group A - Confluence publish (App)
 
 | ID | Steps | Expected |
 |---|---|---|
@@ -197,9 +197,9 @@ Legend: **App** = via web UI/REST on `sloc-web`; **CI** = via a Jenkins build.
 | A3 | Post again with the **same title** | Existing page **updated** (version N→N+1); **no duplicate** page. |
 | A4 | Inspect the page | Metrics summary table + working **report link**; **`oxide-sloc-report.html`** and **`oxide-sloc-report.pdf`** appear under **Attachments**. |
 | A5 | Set base URL to `http://169.254.169.254` / `http://localhost` and save/test | **422**, SSRF blocked. |
-| A6 | Set base URL to a private `https://10.x` self-hosted Server | Allowed (not blocked) — reaches the server. |
+| A6 | Set base URL to a private `https://10.x` self-hosted Server | Allowed (not blocked) - reaches the server. |
 
-### Group B — Confluence publish (CI)
+### Group B - Confluence publish (CI)
 
 | ID | Steps | Expected |
 |---|---|---|
@@ -209,22 +209,22 @@ Legend: **App** = via web UI/REST on `sloc-web`; **CI** = via a Jenkins build.
 | B4 | Build with an **unreachable** base URL (air-gap sim) | Log: `Confluence unreachable … skipping cleanly.` Build **green**. |
 | B5 | Build with a **bad token** | Log: `create/update failed (401/403) …` Build **green** (non-fatal). |
 
-### Group C — Bitbucket build-status (CI)
+### Group C - Bitbucket build-status (CI)
 
 | ID | Steps | Expected |
 |---|---|---|
-| C1 | Build a commit with `BITBUCKET_*` params + `bitbucket-build-token` | `notify-bitbucket: posted SUCCESSFUL for <sha> → Bitbucket (2xx)`. Status visible on the commit. (Server/DC returns **204 No Content**; Cloud returns **201** — assert any `2xx`, not a literal `200/201`. `notify-bitbucket.sh` prints the actual code.) |
+| C1 | Build a commit with `BITBUCKET_*` params + `bitbucket-build-token` | `notify-bitbucket: posted SUCCESSFUL for <sha> → Bitbucket (2xx)`. Status visible on the commit. (Server/DC returns **204 No Content**; Cloud returns **201** - assert any `2xx`, not a literal `200/201`. `notify-bitbucket.sh` prints the actual code.) |
 | C2 | Force a failing build | Status **FAILED** posted for the same commit. |
-| C3 | Cloud target with `BITBUCKET_WORKSPACE`/`BITBUCKET_REPO` blank | `Cloud needs BITBUCKET_WORKSPACE + BITBUCKET_REPO — skipping.` Build green. |
+| C3 | Cloud target with `BITBUCKET_WORKSPACE`/`BITBUCKET_REPO` blank | `Cloud needs BITBUCKET_WORKSPACE + BITBUCKET_REPO - skipping.` Build green. |
 | C4 | No `bitbucket-build-token` credential | `Bitbucket direct notify skipped … ` Build green. |
 | C5 | (Tier 1/2 only) plugin installed | `bitbucketStatusNotify` also fires; no double-failure if both run. |
 
-### Group D — Tier-specific expectations
+### Group D - Tier-specific expectations
 
 | ID | Tier | Expectation |
 |---|---|---|
 | D1 | **1 - system admin** | All of A-C pass; plugin path (C5) exercised; can also install a Marketplace app if desired (not required). |
-| D2 | **2 - project/space admin** | A-C pass **without** installing any app; page/attachment/status all succeed with space-admin + project-admin + `repository:write`. Cannot install apps — confirm the REST path is what's exercised. |
+| D2 | **2 - project/space admin** | A-C pass **without** installing any app; page/attachment/status all succeed with space-admin + project-admin + `repository:write`. Cannot install apps - confirm the REST path is what's exercised. |
 | D3 | **3 - no admin** | A-C pass using only **Add Page** (Confluence) + **Repo Write** (Bitbucket) + a personal token; **no** Jenkins plugin present (plugin path logs "skipped", REST path succeeds). Any failure must trace to a missing content/repo permission (provisioning), not to code. |
 
 ---
@@ -234,7 +234,7 @@ Legend: **App** = via web UI/REST on `sloc-web`; **CI** = via a Jenkins build.
 The integration is production-ready when **all** hold for every tier under test:
 
 - [ ] Confluence page **created** on first publish and **updated** (versioned) on
-      repeat — never duplicated (A2/A3, B1/B2).
+      repeat - never duplicated (A2/A3, B1/B2).
 - [ ] Full **HTML + PDF** report present as page **attachments** (A4, B1).
 - [ ] Working **report link** and correct **summary table** on the page.
 - [ ] Bitbucket commit shows **SUCCESSFUL**/**FAILED** matching the build (C1/C2).
@@ -274,16 +274,16 @@ genuine green build, not a scan-only shortcut.
 
 **Verify `GIT_COMMIT` resolves to a real commit** (so the Bitbucket status attaches
 to an existing commit): the `Checkout` stage sets `env.GIT_COMMIT` from the
-checkout return value — for a self-scan it is the tooling HEAD, and when
+checkout return value - for a self-scan it is the tooling HEAD, and when
 `TARGET_REPO_URL` is set it is the **scanned** repo's commit. Confirm the
 `notify-bitbucket` log line shows the expected 8-char SHA prefix.
 
-**Expected console excerpt** (Tier 3 — no plugin installed — is the strictest):
+**Expected console excerpt** (Tier 3 - no plugin installed - is the strictest):
 
 ```
 Bitbucket status notify via plugin skipped (plugin not installed): No such DSL method 'bitbucketStatusNotify' ...
 notify-bitbucket: posted SUCCESSFUL for <sha8> → Bitbucket (2xx).
-notify-confluence: created page 'oxide-sloc — <job>'.        (or: updated page '…' (vN).)
+notify-confluence: created page 'oxide-sloc - <job>'.        (or: updated page '…' (vN).)
 notify-confluence: attachment 'oxide-sloc-report.html' uploaded.
 notify-confluence: attachment 'oxide-sloc-report.pdf' uploaded.
 Finished: SUCCESS
@@ -292,7 +292,7 @@ Finished: SUCCESS
 On Tier 1/2 with the plugin installed, the first line is replaced by a normal
 `bitbucketStatusNotify` invocation and the REST lines still print (no double
 failure). **Capture this excerpt and attach it to the build record / release
-notes** — it is the acceptance artifact for the end-to-end wiring.
+notes** - it is the acceptance artifact for the end-to-end wiring.
 
 > Automated coverage of the underlying logic (state mapping, Cloud/Server URL
 > selection, auth scheme, glob fallback, idempotent create→update, attachment
@@ -303,9 +303,9 @@ notes** — it is the acceptance artifact for the end-to-end wiring.
 
 ---
 
-## 6. Quick reference — env/credential cheat-sheet
+## 6. Quick reference - env/credential cheat-sheet
 
-**App (`sloc-web`)** — configure at `/integrations` or via env:
+**App (`sloc-web`)** - configure at `/integrations` or via env:
 ```
 SLOC_CONFLUENCE_TOKEN=<token>     # overrides the stored credential at load time
 ```

@@ -11,7 +11,7 @@
 # but does NOT resolve `FROM ${ARG}` indirection, so a digest hidden behind an ARG
 # is invisible to it and the pin silently rots until a human notices a CVE. Putting
 # the digests in named pinned-base stages makes them Dependabot-visible, so a PR is
-# opened automatically whenever a newer base digest ships — that is the durable
+# opened automatically whenever a newer base digest ships - that is the durable
 # mechanism that keeps OS-level CVE fixes (e.g. linux-pam) flowing in without a
 # manual bump. See .github/dependabot.yml (docker ecosystem).
 # To bump by hand: docker pull <image> && docker inspect --format '{{index .RepoDigests 0}}' <image>
@@ -75,7 +75,7 @@ RUN sha256sum -c vendor.checksums.sha256 \
 RUN test -d crates/sloc-config \
     || { \
          echo "ERROR: crates/sloc-config is missing from the Docker build context." >&2; \
-         echo "Check .dockerignore — crates/ must not be excluded." >&2; \
+         echo "Check .dockerignore - crates/ must not be excluded." >&2; \
          exit 1; \
        }
 
@@ -92,14 +92,14 @@ FROM ${RUNTIME_IMAGE}
 
 # Chromium is a large, frequently-CVE'd attack surface. It is only needed for the
 # headless-Chromium PDF path; oxide-sloc has a pure-Rust PDF fallback, so it is
-# OMITTED BY DEFAULT (secure-by-default, minimal attack surface — NIST 800-190).
+# OMITTED BY DEFAULT (secure-by-default, minimal attack surface - NIST 800-190).
 # Opt in with `--build-arg INSTALL_CHROMIUM=1` for high-fidelity PDF rendering.
 # For a fully air-gapped Docker host, build this layer from a pre-populated apt mirror.
 ARG INSTALL_CHROMIUM=0
 # Cache-busting token for the runtime security-upgrade layer below. The GHA build
 # cache (type=gha, mode=max) otherwise pins this layer's result indefinitely, so a
 # freshly published Debian security fix (e.g. the zlib1g gz_vacate heap overflow)
-# never reaches the shipped image even though `apt-get upgrade` is present — the
+# never reaches the shipped image even though `apt-get upgrade` is present - the
 # cached layer is simply replayed. The workflow passes a value that changes every
 # build (github.run_id) so this layer is re-executed and actually pulls the current
 # patch level. Scoped to the runtime stage only: the builder's packages are never

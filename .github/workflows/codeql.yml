@@ -32,7 +32,7 @@ jobs:
           languages: rust
           # Rust does not support autobuild; 'none' lets CodeQL analyse without a build step
           build-mode: none
-          # Filters rust/unsafe-deserialization — see .github/codeql/codeql-config.yml
+          # Filters rust/unsafe-deserialization - see .github/codeql/codeql-config.yml
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Analyze

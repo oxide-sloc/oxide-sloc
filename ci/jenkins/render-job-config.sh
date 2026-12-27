@@ -14,7 +14,7 @@ if [ -n "${OXIDE_SLOC_ENV_FILE:-}" ] && [ -f "${OXIDE_SLOC_ENV_FILE}" ]; then
     set +a
 fi
 
-# REPO_URL is REQUIRED — never silently default to an internet URL, so this is safe
+# REPO_URL is REQUIRED - never silently default to an internet URL, so this is safe
 # to run on an air-gapped host. Source ci/jenkins/.env (copied from .env.example) or
 # export REPO_URL first.
 if [ -z "${REPO_URL:-}" ]; then
@@ -46,7 +46,7 @@ REPO_BRANCH="${REPO_BRANCH:-main}"
 #
 # Requires the "Generic Webhook Trigger" plugin on the controller (it is listed in
 # ci/jenkins/plugins.txt). The JSONPaths default to the GitHub RELEASE payload;
-# override per provider — see docs/ci-integrations.md and ci/jenkins/INTEGRATION.md:
+# override per provider - see docs/ci-integrations.md and ci/jenkins/INTEGRATION.md:
 #   GitHub release   : tag $.release.tag_name        url $.repository.clone_url
 #   GitHub tag push  : tag $.ref                     url $.repository.clone_url
 #   Bitbucket tag    : tag $.push.changes[0].new.name

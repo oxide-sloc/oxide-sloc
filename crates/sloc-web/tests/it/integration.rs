@@ -347,7 +347,7 @@ fn fixture_run_multi_language() -> String {
     serde_json::to_string(&run).unwrap()
 }
 
-/// Run with per-file coverage data — exercises coverage rendering branches
+/// Run with per-file coverage data - exercises coverage rendering branches
 fn fixture_run_with_coverage() -> String {
     let mut run = fixture_base_run("ingest-coverage-001");
     let mut rec1 = fixture_file_record("src/lib.rs", Language::Rust, 100);
@@ -390,7 +390,7 @@ fn fixture_run_with_coverage() -> String {
     serde_json::to_string(&run).unwrap()
 }
 
-/// Run with test metrics — exercises test-count rendering branches
+/// Run with test metrics - exercises test-count rendering branches
 fn fixture_run_with_test_metrics() -> String {
     let mut run = fixture_base_run("ingest-testmetrics-001");
     let mut rec = fixture_file_record("src/lib.rs", Language::Rust, 200);
@@ -417,7 +417,7 @@ fn fixture_run_with_test_metrics() -> String {
     serde_json::to_string(&run).unwrap()
 }
 
-/// Run with git metadata — exercises git chip rendering branches
+/// Run with git metadata - exercises git chip rendering branches
 fn fixture_run_with_git_meta() -> String {
     let mut run = fixture_base_run("ingest-gitmeta-001");
     run.per_file_records = vec![fixture_file_record("src/lib.rs", Language::Rust, 100)];
@@ -440,7 +440,7 @@ fn fixture_run_with_git_meta() -> String {
     serde_json::to_string(&run).unwrap()
 }
 
-/// Run with submodule data — exercises submodule table rendering
+/// Run with submodule data - exercises submodule table rendering
 fn fixture_run_with_submodules() -> String {
     let mut run = fixture_base_run("ingest-submodules-001");
     run.per_file_records = vec![fixture_file_record("src/lib.rs", Language::Rust, 150)];
@@ -535,7 +535,7 @@ fn fixture_run_coverage_and_tests() -> String {
     serde_json::to_string(&run).unwrap()
 }
 
-/// Empty repo — zero files analysed (exercises "no data" empty-state paths)
+/// Empty repo - zero files analysed (exercises "no data" empty-state paths)
 fn fixture_run_empty_repo() -> String {
     let run = fixture_base_run("ingest-empty-001");
     serde_json::to_string(&run).unwrap()
@@ -603,7 +603,7 @@ async fn api_version_returns_json() {
         parsed["version"].is_string(),
         "version field must be a string"
     );
-    // Build provenance embedded by build.rs (never absent — falls back to "unknown").
+    // Build provenance embedded by build.rs (never absent - falls back to "unknown").
     assert!(parsed["git_sha"].is_string(), "git_sha must be present");
     assert!(
         parsed["build_time"].is_string(),
@@ -760,7 +760,7 @@ async fn webhook_setup_returns_html_with_csp() {
 async fn embed_summary_returns_html() {
     let (status, _, body) = get("/embed/summary").await;
     assert_eq!(status, StatusCode::OK);
-    // With no scans in the registry, the embed handler returns a plain <p> fallback — still HTML.
+    // With no scans in the registry, the embed handler returns a plain <p> fallback - still HTML.
     assert!(
         body.contains('<'),
         "expected some HTML markup on /embed/summary, got: {body}"
@@ -772,7 +772,7 @@ async fn embed_summary_returns_html() {
 #[tokio::test]
 async fn api_metrics_latest_returns_json() {
     let (status, headers, _) = get("/api/metrics/latest").await;
-    // 200 with no scans yet, or 404 — either is acceptable; what matters is no 5xx
+    // 200 with no scans yet, or 404 - either is acceptable; what matters is no 5xx
     assert!(
         status == StatusCode::OK || status == StatusCode::NOT_FOUND,
         "unexpected status {status} on /api/metrics/latest"
@@ -822,7 +822,7 @@ async fn api_git_refs_with_no_repo_returns_error_not_5xx() {
     let (status, _, _) = get("/api/git/refs?path=.").await;
     assert!(
         status.as_u16() < 500,
-        "got 5xx {status} on /api/git/refs — handler panicked or returned internal error"
+        "got 5xx {status} on /api/git/refs - handler panicked or returned internal error"
     );
 }
 
@@ -831,10 +831,10 @@ async fn api_git_refs_with_no_repo_returns_error_not_5xx() {
 #[tokio::test]
 async fn preview_with_valid_path_returns_json() {
     let (status, _, body) = get("/preview?path=.").await;
-    // 200 with JSON listing or 400/404 if restricted — no 5xx
+    // 200 with JSON listing or 400/404 if restricted - no 5xx
     assert!(
         status.as_u16() < 500,
-        "got 5xx {status} on /preview — handler panicked: {body}"
+        "got 5xx {status} on /preview - handler panicked: {body}"
     );
 }
 
@@ -883,7 +883,7 @@ async fn no_api_key_configured_allows_all_routes() {
         assert_ne!(
             status,
             StatusCode::UNAUTHORIZED,
-            "got 401 on {path} with no API key configured — auth guard is misfiring"
+            "got 401 on {path} with no API key configured - auth guard is misfiring"
         );
     }
 }
@@ -972,7 +972,7 @@ async fn cancel_run_after_analyze_returns_ok_or_not_found() {
         .unwrap_or("")
         .to_owned();
     assert!(!wait_id.is_empty(), "need a wait_id from POST /analyze");
-    // Cancel — may be Running (200) or already Complete/not in async_runs yet
+    // Cancel - may be Running (200) or already Complete/not in async_runs yet
     // (404) depending on scheduling; either is valid, 5xx is not.
     let (status, _, _) = post_form(&format!("/api/runs/{wait_id}/cancel"), "").await;
     assert!(
@@ -1079,7 +1079,7 @@ async fn compare_without_params_redirects_to_compare_scans() {
 async fn compare_with_unknown_run_ids_returns_error_page() {
     let (status, _, body) = get("/compare?a=unknown-run-a&b=unknown-run-b").await;
     // The handler renders ErrorTemplate which returns 200 HTML (no explicit 404)
-    // when run IDs are not found — assert no 5xx and that error text is present.
+    // when run IDs are not found - assert no 5xx and that error text is present.
     assert!(
         status.as_u16() < 500,
         "compare with unknown IDs must not 5xx, got {status}"
@@ -1196,7 +1196,7 @@ async fn auth_login_get_returns_form_when_key_is_configured() {
 async fn auth_login_post_wrong_key_redirects_with_error_flag() {
     use std::net::SocketAddr;
     let app = make_test_router_with_key("correct-key");
-    // auth_login_post requires ConnectInfo<SocketAddr> — inject it as a request extension
+    // auth_login_post requires ConnectInfo<SocketAddr> - inject it as a request extension
     // so the extractor can resolve the peer IP without a real TCP connection.
     let peer: SocketAddr = "127.0.0.1:12345".parse().unwrap();
     let mut req = Request::post("/auth/login")
@@ -1420,7 +1420,7 @@ async fn correct_x_api_key_header_allows_access() {
 #[tokio::test]
 async fn no_credential_on_protected_route_redirects_browser() {
     let app = make_test_router_with_key("secret");
-    // Browsers send Accept: text/html — the middleware redirects them to login.
+    // Browsers send Accept: text/html - the middleware redirects them to login.
     let resp = app
         .oneshot(
             Request::get("/")
@@ -1574,7 +1574,7 @@ async fn api_delete_scan_profile_unknown_id_returns_404() {
 
 #[tokio::test]
 async fn api_delete_schedule_unknown_id_returns_204() {
-    // ScheduleIdQuery.id is a uuid::Uuid — must use a valid UUID format.
+    // ScheduleIdQuery.id is a uuid::Uuid - must use a valid UUID format.
     let (status, _, _) = delete("/api/schedules?id=00000000-0000-0000-0000-000000000001").await;
     // api_delete_schedule removes nothing (unknown id) and still returns 204.
     assert_eq!(
@@ -1784,7 +1784,7 @@ async fn relocate_scan_missing_body_not_5xx() {
 }
 
 // NOTE: /locate-report with empty body triggers a native file-picker dialog.
-// Intentionally not tested here — covered by the SLOC_HEADLESS guard in the handler.
+// Intentionally not tested here - covered by the SLOC_HEADLESS guard in the handler.
 
 #[tokio::test]
 async fn locate_reports_dir_missing_body_not_5xx() {
@@ -2077,7 +2077,7 @@ async fn full_analyze_cycle_compare_two_runs() {
 
     // ── Exercise large handlers with populated registry data ───────────────────
 
-    // trend_report_handler (~1363 lines) — covered by hitting route with real data
+    // trend_report_handler (~1363 lines) - covered by hitting route with real data
     let (status, _, body) = get_shared(app.clone(), "/trend-reports").await;
     assert!(
         status.as_u16() < 500,
@@ -2088,7 +2088,7 @@ async fn full_analyze_cycle_compare_two_runs() {
         "expected HTML from /trend-reports with data"
     );
 
-    // test_metrics_handler (~1363 lines) — covered by hitting route with real data
+    // test_metrics_handler (~1363 lines) - covered by hitting route with real data
     let (status, _, body) = get_shared(app.clone(), "/test-metrics").await;
     assert!(
         status.as_u16() < 500,
@@ -2118,7 +2118,7 @@ async fn full_analyze_cycle_compare_two_runs() {
         "/embed/summary dark mode must not 5xx"
     );
 
-    // api_metrics_latest_handler — populated registry returns metrics JSON
+    // api_metrics_latest_handler - populated registry returns metrics JSON
     let (status, _, body) = get_shared(app.clone(), "/api/metrics/latest").await;
     assert!(
         status.as_u16() < 500,
@@ -2129,7 +2129,7 @@ async fn full_analyze_cycle_compare_two_runs() {
         "expected metrics JSON"
     );
 
-    // api_metrics_run_handler — lookup by specific run_id
+    // api_metrics_run_handler - lookup by specific run_id
     let (status, _, body) = get_shared(app.clone(), &format!("/api/metrics/{rid1}")).await;
     assert!(status.as_u16() < 500, "/api/metrics/:id must not 5xx");
     assert!(!body.is_empty(), "expected metrics JSON for run");
@@ -2707,7 +2707,7 @@ async fn scan_profile_create_then_delete_lifecycle() {
         return; // can't test delete without a valid ID
     }
 
-    // List — should include the new profile
+    // List - should include the new profile
     let (status, _, list_body) = get_shared(app.clone(), "/api/scan-profiles").await;
     assert_eq!(status, StatusCode::OK);
     assert!(list_body.contains(&profile_id) || list_body.contains("my-profile"));
@@ -2779,7 +2779,7 @@ async fn schedule_create_then_delete_lifecycle() {
         return;
     }
 
-    // List — should include the schedule
+    // List - should include the schedule
     let (status, _, list_body) = get_shared(app.clone(), "/api/schedules").await;
     assert_eq!(status, StatusCode::OK);
     assert!(list_body.contains(&schedule_id) || list_body.contains("Test webhook"));
@@ -2859,7 +2859,7 @@ async fn trend_reports_with_multiple_ingested_runs_exercises_pagination() {
         run.input_roots = vec![format!("/test/project-{i}")];
         let json = serde_json::to_string(&run).unwrap();
         let (s, _, _) = post_json_shared(app.clone(), "/api/ingest", &json).await;
-        // Some may fail due to duplicate paths — only assert no 5xx
+        // Some may fail due to duplicate paths - only assert no 5xx
         assert!(s.as_u16() < 500, "ingest {i} returned 5xx: {s}");
     }
     let (status, _, body) = get_shared(app.clone(), "/trend-reports").await;
@@ -3007,7 +3007,7 @@ async fn api_metrics_run_with_ingested_coverage_data_returns_fields() {
     let (status, _, body) = get_shared(app.clone(), "/api/metrics/ingest-coverage-001").await;
     assert!(status.as_u16() < 500, "/api/metrics/:id must not 5xx");
     if status == StatusCode::OK {
-        // Verify it's valid JSON — shape varies by implementation
+        // Verify it's valid JSON - shape varies by implementation
         let _v: serde_json::Value =
             serde_json::from_str(&body).expect("metrics endpoint must return valid JSON");
     }
@@ -3435,7 +3435,7 @@ async fn server_mode_analyze_with_path_rejects_when_no_allowed_roots() {
     let dir = tempfile::tempdir().unwrap();
     let path = pct_encode(dir.path().to_str().unwrap_or("."));
     let (status, _, _) = post_form_shared(app, "/analyze", &format!("path={path}")).await;
-    // Should be a redirect or 4xx/5xx — must not panic
+    // Should be a redirect or 4xx/5xx - must not panic
     assert!(
         status.as_u16() != 500,
         "server_mode analyze must not 500, got {status}"
@@ -3883,7 +3883,7 @@ async fn compare_with_submodule_scope_query_param() {
         post_json_shared(app.clone(), "/api/ingest", &fixture_run_with_submodules()).await;
     assert!(s1.as_u16() < 500, "ingest failed");
 
-    // With a `sub=` query param — exercises submodule scope branch
+    // With a `sub=` query param - exercises submodule scope branch
     let (status, _, body) = get_shared(
         app.clone(),
         "/compare?a=ingest-submodules-001&b=ingest-submodules-001&sub=vendor%2Flib-a",
@@ -4030,7 +4030,7 @@ async fn api_confluence_post_with_ingested_run_exercises_post_flow() {
         "space_key": "SPACE"
     });
     post_json_shared(app.clone(), "/api/confluence/config", &cfg.to_string()).await;
-    // Try to post — will fail at HTTP level but exercises the handler code
+    // Try to post - will fail at HTTP level but exercises the handler code
     let body = serde_json::json!({"run_id": "ingest-cov-and-tests-001"});
     let (status, _, _) =
         post_json_shared(app.clone(), "/api/confluence/post", &body.to_string()).await;
@@ -4474,7 +4474,7 @@ async fn ingest_run_with_duplicate_groups_renders_in_handlers() {
     assert!(status.as_u16() < 500, "/api/metrics/:id must not 5xx");
 }
 
-// ── Multiple runs from same project — pagination / project-history ────────────
+// ── Multiple runs from same project - pagination / project-history ────────────
 
 #[tokio::test]
 async fn multiple_cocomo_runs_same_project_exercises_history_pagination() {
@@ -4533,7 +4533,7 @@ async fn llms_full_txt_returns_text() {
 #[tokio::test]
 async fn server_mode_analyze_with_git_mode_uses_git_branch() {
     let app = make_test_router_server_mode();
-    // In server mode, git_repo + git_ref is the upload path — should not crash
+    // In server mode, git_repo + git_ref is the upload path - should not crash
     let (status, _, _) = post_form_shared(
         app,
         "/analyze",
@@ -4654,7 +4654,7 @@ async fn rate_limit_triggers_429_after_burst_exhausted() {
             .await
             .unwrap();
         // Because each oneshot creates a fresh router state, we can't trivially
-        // exhaust across calls — but the limit fires within a single shared router.
+        // exhaust across calls - but the limit fires within a single shared router.
         if i == 0 && resp.status() == StatusCode::TOO_MANY_REQUESTS {
             got_429 = true;
         }
@@ -4848,7 +4848,7 @@ async fn api_post_to_confluence_unknown_run_id_returns_404_or_400() {
         .unwrap();
     let resp2 = app.oneshot(req2).await.unwrap();
     let status = resp2.status();
-    // Either 404 (run not found) or 400 (bad run_id chars) — never 5xx
+    // Either 404 (run not found) or 400 (bad run_id chars) - never 5xx
     assert!(
         status.as_u16() < 500,
         "unknown run_id in confluence post must not 5xx, got {status}"
@@ -4887,7 +4887,7 @@ async fn api_wiki_markup_too_long_run_id_returns_400() {
     );
 }
 
-// ── Webhook routes — push payload coverage ────────────────────────────────────
+// ── Webhook routes - push payload coverage ────────────────────────────────────
 
 #[tokio::test]
 async fn post_github_webhook_push_valid_payload_returns_accepted() {
@@ -5061,7 +5061,7 @@ async fn post_bitbucket_webhook_invalid_payload_returns_400() {
     );
 }
 
-// ── Schedules API — additional coverage ───────────────────────────────────────
+// ── Schedules API - additional coverage ───────────────────────────────────────
 
 #[tokio::test]
 async fn api_list_schedules_returns_json_array() {
@@ -5172,7 +5172,7 @@ async fn api_create_schedule_invalid_body_not_5xx() {
     );
 }
 
-// ── Git browser API routes — error branches ────────────────────────────────────
+// ── Git browser API routes - error branches ────────────────────────────────────
 
 #[tokio::test]
 async fn api_list_refs_missing_repo_param_returns_400_v2() {

@@ -30,7 +30,7 @@ pub fn analyze(text: &str) -> StyleAnalysis {
     let indent = classify_indent(m.tabs, m.sp2, m.sp4);
 
     let quote_val = if single_q == 0 && double_q == 0 {
-        "\u{2014}"
+        "-"
     } else if f64::from(double_q) / f64::from(single_q + double_q) >= 0.70 {
         "Double quotes"
     } else if f64::from(single_q) / f64::from(single_q + double_q) >= 0.70 {

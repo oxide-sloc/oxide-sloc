@@ -231,7 +231,7 @@ fn other_language_style_analyzers_run() {
 
 #[test]
 fn analyze_text_pass3_new_languages() {
-    // Fortran, Nix, Crystal, D, GLSL, CMake, Elm, Awk — added in pass 3
+    // Fortran, Nix, Crystal, D, GLSL, CMake, Elm, Awk - added in pass 3
     let cases = [
         (
             Language::Fortran,

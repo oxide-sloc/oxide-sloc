@@ -6,12 +6,12 @@
 # README.txt inside.
 #
 # What the kit includes:
-#   - Rust standalone installer  (rustc, cargo, std — pinned to rust-toolchain.toml)
+#   - Rust standalone installer  (rustc, cargo, std - pinned to rust-toolchain.toml)
 #   - musl Rust target stdlib    (for the static-binary target)
-#   - musl C toolchain           (musl-gcc + headers from musl.cc — no system libc deps)
-#   - Rust crate vendor sources  (vendor.tar.gz.* split parts — all ~328 crates, offline cargo build)
+#   - musl C toolchain           (musl-gcc + headers from musl.cc - no system libc deps)
+#   - Rust crate vendor sources  (vendor.tar.gz.* split parts - all ~328 crates, offline cargo build)
 #   - oxide-sloc source archive
-#   - Self-contained install.sh  (extracts toolchains, vendors, builds — no internet)
+#   - Self-contained install.sh  (extracts toolchains, vendors, builds - no internet)
 #
 # Runtime result: a single fully static binary with zero system library dependencies.
 #
@@ -116,7 +116,7 @@ git archive HEAD --format=tar.gz -o "$KIT_DIR/oxide-sloc-src.tar.gz"
 # The trust reports travel *with* the kit so an air-gapped reviewer can inspect
 # the SBOM and vulnerability scan without any network access. These need Syft /
 # Grype / Trivy on the builder's PATH; if any is absent we print a note and skip
-# it — the kit still builds. Generated now, so the reports are timestamped to the
+# it - the kit still builds. Generated now, so the reports are timestamped to the
 # kit-build moment with the DBs current as of this run.
 
 echo "==> Generating supply-chain trust reports (security/)..."
@@ -128,18 +128,18 @@ if command -v syft >/dev/null 2>&1; then
     syft dir:. -o spdx-json="$SEC_DIR/oxide-sloc.spdx.json" \
                 -o cyclonedx-json="$SEC_DIR/oxide-sloc.cdx.json" \
         && echo "    ✓ Syft SBOM (SPDX + CycloneDX)" \
-        || echo "    ! Syft run failed — SBOM skipped"
+        || echo "    ! Syft run failed - SBOM skipped"
 else
-    echo "    - Syft not found on PATH — SBOM skipped (install: https://github.com/anchore/syft)"
+    echo "    - Syft not found on PATH - SBOM skipped (install: https://github.com/anchore/syft)"
 fi
 
 if command -v grype >/dev/null 2>&1 && [[ -f "$SEC_DIR/oxide-sloc.cdx.json" ]]; then
     grype "sbom:$SEC_DIR/oxide-sloc.cdx.json" -o table \
         > "$SEC_DIR/grype-report.txt" 2>/dev/null \
         && echo "    ✓ Grype vulnerability report" \
-        || echo "    ! Grype run failed — report skipped"
+        || echo "    ! Grype run failed - report skipped"
 elif ! command -v grype >/dev/null 2>&1; then
-    echo "    - Grype not found on PATH — vuln report skipped (install: https://github.com/anchore/grype)"
+    echo "    - Grype not found on PATH - vuln report skipped (install: https://github.com/anchore/grype)"
 fi
 
 if command -v trivy >/dev/null 2>&1; then
@@ -147,20 +147,20 @@ if command -v trivy >/dev/null 2>&1; then
         --ignorefile "$REPO_ROOT/config/.trivyignore.yaml" \
         --ignore-unfixed --no-progress -f table -o "$SEC_DIR/trivy-report.txt" . \
         && echo "    ✓ Trivy filesystem report" \
-        || echo "    ! Trivy run failed — report skipped"
+        || echo "    ! Trivy run failed - report skipped"
 else
-    echo "    - Trivy not found on PATH — fs report skipped (install: https://github.com/aquasecurity/trivy)"
+    echo "    - Trivy not found on PATH - fs report skipped (install: https://github.com/aquasecurity/trivy)"
 fi
 
 cat > "$SEC_DIR/README.txt" << SECREADME
-oxide-sloc — supply-chain trust reports
+oxide-sloc - supply-chain trust reports
 =======================================
 
 Generated at kit-build time: ${SEC_TS}
 Project version: v${PROJ_VERSION}
 
 These reports let you inspect what this build contains and whether any known
-vulnerabilities apply — entirely offline, from inside the air-gap kit.
+vulnerabilities apply - entirely offline, from inside the air-gap kit.
 
   oxide-sloc.spdx.json   Software Bill of Materials (SPDX 2.3, from Syft)
   oxide-sloc.cdx.json    Software Bill of Materials (CycloneDX, from Syft)
@@ -365,7 +365,7 @@ LOG_FILE="$LOG_DIR/kit-install-$(date +%Y-%m-%d-%H-%M-%S).log"
 
 # Tee all remaining output to the log file.
 exec > >(tee -a "$LOG_FILE") 2>&1
-printf '# oxide-sloc kit install log — %s\n# Target: %s\n\n' "$(date)" "$BUILD_TARGET"
+printf '# oxide-sloc kit install log - %s\n# Target: %s\n\n' "$(date)" "$BUILD_TARGET"
 
 _on_exit() {
     local ec=$?
@@ -377,7 +377,7 @@ _on_exit() {
 }
 trap '_on_exit' EXIT
 
-echo "==> Building oxide-sloc (offline release build — target: $BUILD_TARGET)..."
+echo "==> Building oxide-sloc (offline release build - target: $BUILD_TARGET)..."
 cd "$BUILD_DIR"
 cargo build --release --offline --target "$BUILD_TARGET" -p oxide-sloc
 
@@ -396,7 +396,7 @@ if command -v file &>/dev/null; then
     file "$KIT_DIR/oxide-sloc"
 fi
 if command -v ldd &>/dev/null; then
-    ldd "$KIT_DIR/oxide-sloc" 2>/dev/null || echo "  (statically linked — no system libs required)"
+    ldd "$KIT_DIR/oxide-sloc" 2>/dev/null || echo "  (statically linked - no system libs required)"
 fi
 
 echo ""
@@ -415,7 +415,7 @@ chmod +x "${KIT_DIR}/install.sh"
 # ── Step 7: README ───────────────────────────────────────────────────────────
 
 cat > "${KIT_DIR}/README.txt" << README
-oxide-sloc offline build kit — v${PROJ_VERSION} (${PLATFORM_LABEL})
+oxide-sloc offline build kit - v${PROJ_VERSION} (${PLATFORM_LABEL})
 ═══════════════════════════════════════════════════════════════════
 
 WHAT'S INCLUDED
@@ -444,7 +444,7 @@ OPTIONS
                            Use this if the musl build fails or you prefer it.
 
 RUNTIME REQUIREMENTS AFTER BUILDING
-  Static musl binary (default):   NONE — copy the binary anywhere and run it.
+  Static musl binary (default):   NONE - copy the binary anywhere and run it.
   GNU binary (--gnu option):      glibc on the target system (almost always present).
 
 SYSTEM REQUIREMENTS FOR BUILDING

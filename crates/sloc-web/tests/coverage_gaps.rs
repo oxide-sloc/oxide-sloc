@@ -427,7 +427,7 @@ async fn submodule_pdf_rebuilds_from_parent_json() {
     ingest(&app, &run_with_submodules("subpdf-rebuild")).await;
     // sanitize_project_label maps '/' → '-' (or '_'); try the common form. Even if
     // the label doesn't match, the handler still executes the rebuild-attempt path
-    // and returns a handled 404 — never a 5xx.
+    // and returns a handled 404 - never a 5xx.
     for label in ["vendor-lib-a", "vendor_lib_a", "lib-a", "lib_a"] {
         let (st, _) = get(
             app.clone(),
@@ -677,7 +677,7 @@ async fn real_analyze_then_pdf_and_submodule_pdf_not_5xx() {
     if run_id.is_empty() {
         return;
     }
-    // PDF artifact for a real run — resolve_or_queue_pdf background path.
+    // PDF artifact for a real run - resolve_or_queue_pdf background path.
     let (st, _) = get(app.clone(), &format!("/runs/pdf/{run_id}")).await;
     assert!(st.as_u16() < 500, "/runs/pdf for real run must not 5xx");
     // Download variant too.

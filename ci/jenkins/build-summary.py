@@ -70,7 +70,7 @@ def _languages(data):
 def build_description(data, scan_path, tests, coverage, style):
     """Compact, emoji-free, newline-separated plain-text description.
 
-    A handful of "Label: value" lines — no rule bars, no block-glyph bar chart.
+    A handful of "Label: value" lines - no rule bars, no block-glyph bar chart.
     Jenkins renders this in a proportional font under the default Plain-text
     markup formatter (which turns the newlines into <br>), so each line stands on
     its own without relying on column alignment. The language breakdown is folded

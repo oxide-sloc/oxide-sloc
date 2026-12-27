@@ -44,7 +44,7 @@ pub enum FailureBehavior {
 #[serde(rename_all = "snake_case")]
 pub enum ContinuationLinePolicy {
     #[default]
-    /// Count each physical line separately — the IEEE 1045-1992 default for physical SLOC.
+    /// Count each physical line separately - the IEEE 1045-1992 default for physical SLOC.
     EachPhysicalLine,
     /// Collapse backslash-continued physical lines into a single logical line.
     CollapseToLogical,
@@ -58,7 +58,7 @@ pub enum ContinuationLinePolicy {
 #[serde(rename_all = "snake_case")]
 pub enum BlankInBlockCommentPolicy {
     #[default]
-    /// Blank lines inside /* */ (or equivalent) blocks count as comment lines — IEEE aligned.
+    /// Blank lines inside /* */ (or equivalent) blocks count as comment lines - IEEE aligned.
     CountAsComment,
     /// Blank lines inside block comments count as blank lines.
     CountAsBlank,
@@ -195,8 +195,8 @@ pub struct AnalysisConfig {
     pub activity_window_days: Option<u32>,
     /// Per-author code-ownership attribution. **On by default.** It adds a `git blame` pass
     /// over every analyzed file (slower than the single `git log` activity pass), attributing
-    /// each physical line to the author who last touched it — blame honours the repo
-    /// `.mailmap` — bucketed as code / comment / blank and rolled up per contributor. No effect
+    /// each physical line to the author who last touched it - blame honours the repo
+    /// `.mailmap` - bucketed as code / comment / blank and rolled up per contributor. No effect
     /// on non-git paths. Disable with the CLI `--no-attribution` flag or the web scan toggle.
     #[serde(default = "default_true")]
     pub attribution: bool,
@@ -408,7 +408,7 @@ impl Default for WebConfig {
     }
 }
 
-/// Non-secret git integration settings. Per-host credentials are intentionally NOT here —
+/// Non-secret git integration settings. Per-host credentials are intentionally NOT here -
 /// tokens/keys live only in the environment (`SLOC_GIT_CRED_<HOST>`, `SLOC_GIT_SSHKEY_<HOST>`)
 /// or the `SLOC_GIT_CRED_FILE`, never in a committed TOML. This section only carries the
 /// offline-import gate so operators who prefer a config file over env vars can set it there.
@@ -570,7 +570,7 @@ const KNOWN_TOP_LEVEL_KEYS: &[&str] = &[
 /// * a `[profiles]` / `[profile]` section that is present but yields no usable
 ///   profiles (e.g. a bare `[profile]` table, or the wrong key spelling).
 ///
-/// This never fails — hard parse/validation errors are surfaced by
+/// This never fails - hard parse/validation errors are surfaced by
 /// [`AppConfig::load_from_file`]. It is a pure function over the document text so it
 /// is cheap to call after a successful load and easy to unit-test.
 #[must_use]
@@ -585,7 +585,7 @@ pub fn lint_config_str(raw: &str) -> Vec<String> {
     for key in table.keys() {
         if !KNOWN_TOP_LEVEL_KEYS.contains(&key.as_str()) {
             warnings.push(format!(
-                "unrecognized top-level key `[{key}]` — oxide-sloc does not use it (check for a typo)"
+                "unrecognized top-level key `[{key}]` - oxide-sloc does not use it (check for a typo)"
             ));
         }
     }
@@ -598,7 +598,7 @@ pub fn lint_config_str(raw: &str) -> Vec<String> {
             .unwrap_or(true);
         if yields_no_profiles {
             warnings.push(
-                "a [profiles] / [profile] table is present but defines no usable profiles — \
+                "a [profiles] / [profile] table is present but defines no usable profiles - \
                  did you mean `[profiles.NAME]`?"
                     .to_owned(),
             );

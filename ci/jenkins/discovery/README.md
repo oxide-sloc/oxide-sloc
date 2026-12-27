@@ -88,7 +88,7 @@ when `WEBHOOK_CREDENTIAL_ID` is set; the secret is injected into the dispatcher'
 `WEBHOOK_SECRET` env for HMAC/token verification and never appears in `argv`.
 Leaving it **blank is a deliberate no-secret mode**: `dispatch_event.py` treats an
 empty secret as "verification disabled". Only do that on a trusted, isolated test
-controller — set it on anything reachable by untrusted senders.
+controller - set it on anything reachable by untrusted senders.
 
 ## Durable duplicate-delivery state (`DISPATCH_STATE_DIR`)
 
@@ -99,14 +99,14 @@ independent dispatch builds**; left blank, markers live in the per-workspace
 
 ## Plain-Jenkins startup
 
-`Jenkinsfile.discovery` carries **no `@Library(...)` annotation** — the helpers
+`Jenkinsfile.discovery` carries **no `@Library(...)` annotation** - the helpers
 are loaded by path from the checked-out workspace. The pipeline therefore starts
 on a controller with no globally-configured Shared Library.
 
 ## Security model (summary)
 
 - A generated job carries only non-secret metadata (clone URL, Jenkins
-  credential **id**, branch, policy revision) — never a token, key, or
+  credential **id**, branch, policy revision) - never a token, key, or
   TLS-bypass flag. Discovery credentials come from Jenkins credentials and the
   provider token environment at request time only (`BITBUCKET_USER`/
   `BITBUCKET_TOKEN`, `GITHUB_TOKEN`, or `GITLAB_TOKEN`).

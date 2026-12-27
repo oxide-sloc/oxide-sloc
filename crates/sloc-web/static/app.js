@@ -2,8 +2,8 @@
 // Content-Security-Policy can forbid `style-src 'unsafe-inline'`.
 //
 // Any element carrying `data-sx-style="prop:val;prop:val"` has those declarations
-// applied via the CSSOM property API (`style.setProperty`), which — unlike a parsed
-// inline style attribute, `style.cssText`, or `setAttribute('style', …)` — is NOT
+// applied via the CSSOM property API (`style.setProperty`), which - unlike a parsed
+// inline style attribute, `style.cssText`, or `setAttribute('style', …)` - is NOT
 // governed by the CSP style-src directive. Values that must stay runtime-computed
 // (chart bar widths, per-series colors, tree depth) travel in the data attribute.
 (function () {
@@ -44,8 +44,8 @@
   // unreachable once downloaded, so the utility classes would lose their styles.
   // Cache the utility CSS and expose a helper that swaps the <link> for an inline
   // <style>, making an exported document fully self-contained. (Applied
-  // data-sx-style values are already inline on the elements — setProperty writes
-  // to the element's own style — so those survive serialization on their own.)
+  // data-sx-style values are already inline on the elements - setProperty writes
+  // to the element's own style - so those survive serialization on their own.)
   window.__sxCss = "";
   try {
     fetch("/static/app.css").then(function (r) { return r.text(); })
@@ -128,7 +128,7 @@
     pill.textContent = "Air-gapped";
     pill.setAttribute(
       "title",
-      "No internet access for this deployment — external links are disabled"
+      "No internet access for this deployment - external links are disabled"
     );
     wrap.parentNode.insertBefore(pill, wrap);
   }

@@ -5,7 +5,7 @@ This directory holds individual `.hpi` plugin files for Jenkins.  When populated
 administrators a concrete set of files they can inspect, transfer, and install without
 any internet access, Docker daemon, or special tooling.
 
-The `.hpi` files are **not** committed to the repository by default — they are large
+The `.hpi` files are **not** committed to the repository by default - they are large
 binary blobs that change independently of the source code.  Only commit them if your
 workflow requires fully offline distribution of a known-good plugin set (similar to
 how the `vendor.tar.gz.*` parts ship Rust crate sources).  The `download.sh` script in this
@@ -15,7 +15,7 @@ directory is always committed and is enough to regenerate the files on demand.
 
 | Scenario | Path |
 |----------|------|
-| Fully online — no restrictions | A or B |
+| Fully online - no restrictions | A or B |
 | Online but no Docker | B |
 | Air-gapped with Docker | A |
 | Air-gapped without Docker | A (requires `jenkins-plugins.tar.xz` pre-committed to repo) |
@@ -24,7 +24,7 @@ directory is always committed and is enough to regenerate the files on demand.
 > **Scenarios 4 & 5 pre-requisite:** Path A's bundling step (`bundle-jenkins-plugins.sh`)
 > requires Docker + internet and must be run once on a networked machine.  Commit the
 > resulting `jenkins-plugins.tar.xz` + `jenkins-plugins.tar.xz.sha256` to the
-> repository root — after that, air-gapped hosts need only `git clone`.
+> repository root - after that, air-gapped hosts need only `git clone`.
 
 ---
 
@@ -34,13 +34,13 @@ Three paths are supported, listed from most to least automated.
 
 ---
 
-### Path A — Admin with Docker (full transitive dependency tree)
+### Path A - Admin with Docker (full transitive dependency tree)
 
 **Recommended for fully air-gapped installs.**
 
 Run `bundle-jenkins-plugins.sh` on any machine that has Docker and internet access.
 It uses the official `jenkins-plugin-cli` to resolve and download the **complete
-transitive dependency tree** — not just the direct plugins listed in `plugins.txt`.
+transitive dependency tree** - not just the direct plugins listed in `plugins.txt`.
 The output is `jenkins-plugins.tar.xz` + `jenkins-plugins.tar.xz.sha256`.
 
 ```bash
@@ -59,17 +59,17 @@ After that one-time step, every `git clone` has everything needed:
 bash ci/jenkins/install-jenkins-plugins.sh --restart
 ```
 
-See `ci/jenkins/README.md → "Installing plugins (air-gapped — recommended)"` for the
+See `ci/jenkins/README.md → "Installing plugins (air-gapped - recommended)"` for the
 full Dockerfile and native-install variations.
 
 ---
 
-### Path B — Admin without Docker
+### Path B - Admin without Docker
 
 Use `download.sh` in this directory to populate `.hpi` files for the direct plugins
 listed in `ci/jenkins/plugins.txt`.  No Docker required.
 
-**Step 1 — Populate this directory:**
+**Step 1 - Populate this directory:**
 
 ```bash
 bash ci/jenkins/plugins/download.sh
@@ -87,7 +87,7 @@ Optional: point at an internal mirror instead of the Jenkins Update Center:
 bash ci/jenkins/plugins/download.sh --update-center https://mirrors.example.com/jenkins
 ```
 
-**Step 2 — Install into a running Jenkins instance:**
+**Step 2 - Install into a running Jenkins instance:**
 
 Copy the `.hpi` files to `$JENKINS_HOME/plugins/` and restart:
 
@@ -117,9 +117,9 @@ Or upload via the Jenkins UI one file at a time:
 > internet access to reach the Jenkins Update Center.  Use Path A instead: run
 > `bundle-jenkins-plugins.sh` once on a networked + Docker machine, commit
 > `jenkins-plugins.tar.xz`, then run `install-jenkins-plugins.sh` on the air-gapped
-> host — no internet or file transfer needed after `git clone`.
+> host - no internet or file transfer needed after `git clone`.
 
-**Optional — commit the files for distribution:**
+**Optional - commit the files for distribution:**
 
 ```bash
 git add ci/jenkins/plugins/*.hpi

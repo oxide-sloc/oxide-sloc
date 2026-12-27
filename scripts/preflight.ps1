@@ -10,7 +10,7 @@
   prerequisites are present and fail fast with actionable guidance.
 
 .PARAMETER Mode
-  prebuilt | source | run — what the host is expected to do. Defaults to 'run' when
+  prebuilt | source | run - what the host is expected to do. Defaults to 'run' when
   an oxide-sloc.exe is already on PATH, otherwise 'prebuilt'.
 
 .PARAMETER ServerUrl
@@ -18,7 +18,7 @@
 
 .PARAMETER RequireVersion
   Assert the resolved binary (and the server, if probed) report this version. A
-  hard failure on mismatch — use it to pin a reproducible tool. Leading 'v' tolerated.
+  hard failure on mismatch - use it to pin a reproducible tool. Leading 'v' tolerated.
 
 .PARAMETER Json
   Emit a machine-readable JSON summary on the last line.
@@ -76,7 +76,7 @@ Write-Note "Mode: $Mode"
 if (Test-Have git) {
     Write-Ok ("git present ({0})" -f ((git --version 2>$null) | Select-Object -First 1))
 } else {
-    Write-Warn 'git not found — cloning remote repos and git hotspots/attribution are unavailable (analyzing a local path still works)'
+    Write-Warn 'git not found - cloning remote repos and git hotspots/attribution are unavailable (analyzing a local path still works)'
 }
 
 # ── Mode-specific prerequisites ───────────────────────────────────────────────
@@ -95,7 +95,7 @@ switch ($Mode) {
             if ($cands) {
                 Write-Ok ("prebuilt dist archive present ({0})" -f (Split-Path -Leaf $cands[0]))
             } else {
-                Write-Warn 'no dist/ archive for windows-x64 — a prebuilt run will have to fall back to a source build'
+                Write-Warn 'no dist/ archive for windows-x64 - a prebuilt run will have to fall back to a source build'
             }
         }
     }
@@ -106,7 +106,7 @@ switch ($Mode) {
                   (Get-ChildItem (Join-Path $RepoRoot 'toolchain') -Filter 'rust-toolchain-*.tar.gz*' -ErrorAction SilentlyContinue)) {
             Write-Ok 'no cargo on PATH, but a bundled offline Rust toolchain is present under toolchain/'
         } elseif (Test-Have rustup) {
-            Write-Warn 'no cargo on PATH but rustup is present — the toolchain will be installed on first build'
+            Write-Warn 'no cargo on PATH but rustup is present - the toolchain will be installed on first build'
         } else {
             Write-Fail 'source build requires a Rust toolchain: install rustc+cargo, run inside the oxide-sloc repo with the bundled toolchain/, or use -Mode prebuilt'
         }
@@ -114,13 +114,13 @@ switch ($Mode) {
             (Test-Path (Join-Path $RepoRoot 'vendor'))) {
             Write-Ok 'vendored crate sources present (offline build supported)'
         } else {
-            Write-Warn 'no vendored crates — the build will need network access to crates.io'
+            Write-Warn 'no vendored crates - the build will need network access to crates.io'
         }
         try {
             $free = (Get-PSDrive -Name ((Get-Item $RepoRoot).PSDrive.Name) -ErrorAction Stop).Free
             $freeGb = [math]::Floor($free / 1GB)
             if ($freeGb -lt 3) {
-                Write-Warn "only $freeGb GB free on the build volume — a source build may run out of space"
+                Write-Warn "only $freeGb GB free on the build volume - a source build may run out of space"
             } else {
                 Write-Ok "disk space OK ($freeGb GB free)"
             }
@@ -139,7 +139,7 @@ foreach ($b in @($env:SLOC_BROWSER,
 if ($browser) {
     Write-Ok "Chromium-based browser found for PDF export ($browser)"
 } else {
-    Write-Warn 'no Chromium-based browser found — HTML/CSV/JSON still work; PDF export falls back to the pure-Rust writer (set SLOC_BROWSER to override)'
+    Write-Warn 'no Chromium-based browser found - HTML/CSV/JSON still work; PDF export falls back to the pure-Rust writer (set SLOC_BROWSER to override)'
 }
 
 # ── Binary presence + version ─────────────────────────────────────────────────
@@ -153,7 +153,7 @@ if ($Binary) {
         Write-Ok "oxide-sloc binary resolved: $Binary"
     }
 } elseif ($Mode -eq 'run') {
-    Write-Fail 'run mode requires an oxide-sloc.exe on PATH (or at target\release\) — none found'
+    Write-Fail 'run mode requires an oxide-sloc.exe on PATH (or at target\release\) - none found'
 } else {
     Write-Note "no oxide-sloc binary resolvable yet (produced by the $Mode step; the version pin is checked after build)"
 }
@@ -180,7 +180,7 @@ if ($ServerUrl) {
         if ($h.StatusCode -eq 200) { Write-Ok "server /healthz reachable at $base (HTTP 200)" }
         else { Write-Fail "server /healthz at $base returned HTTP $($h.StatusCode)" }
     } catch {
-        Write-Fail "server /healthz at $base unreachable — is 'oxide-sloc serve' running there? ($($_.Exception.Message))"
+        Write-Fail "server /healthz at $base unreachable - is 'oxide-sloc serve' running there? ($($_.Exception.Message))"
     }
     try {
         $v = Invoke-WebRequest -Uri "$base/api/version" -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
@@ -188,7 +188,7 @@ if ($ServerUrl) {
         if ($ServerVersion) {
             Write-Ok "server reports oxide-sloc v$ServerVersion"
             if ($ResolvedVersion -and (($ResolvedVersion -split '\.')[0] -ne ($ServerVersion -split '\.')[0])) {
-                Write-Warn "major-version skew: local v$ResolvedVersion vs server v$ServerVersion — API payloads may differ"
+                Write-Warn "major-version skew: local v$ResolvedVersion vs server v$ServerVersion - API payloads may differ"
             }
             if ($RequireVersion -and $ServerVersion -ne $RequireVersion) {
                 Write-Fail "server version $ServerVersion does not match the required pin $RequireVersion"
@@ -211,8 +211,8 @@ if ($Json) {
     } | ConvertTo-Json -Compress | Write-Output
 }
 if ($script:Fails -gt 0) {
-    if (-not $Quiet) { Write-Host "`nPreflight FAILED — $($script:Fails) hard check(s) failed, $($script:Warns) warning(s)." -ForegroundColor Red }
+    if (-not $Quiet) { Write-Host "`nPreflight FAILED - $($script:Fails) hard check(s) failed, $($script:Warns) warning(s)." -ForegroundColor Red }
     exit 1
 }
-if (-not $Quiet) { Write-Host "`nPreflight PASSED — $($script:Passes) check(s) OK, $($script:Warns) warning(s)." -ForegroundColor Green }
+if (-not $Quiet) { Write-Host "`nPreflight PASSED - $($script:Passes) check(s) OK, $($script:Warns) warning(s)." -ForegroundColor Green }
 exit 0

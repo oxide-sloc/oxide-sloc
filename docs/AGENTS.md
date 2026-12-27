@@ -1,4 +1,4 @@
-# oxide-sloc — Agent Instructions
+# oxide-sloc - Agent Instructions
 
 oxide-sloc is a Rust-based SLOC analysis tool: CLI + localhost web UI + MCP server.
 Build it, analyze code with it, and call its REST API or MCP tools directly from agents.
@@ -67,7 +67,7 @@ Full OpenAPI spec: `docs/openapi.yaml`.
 crates/
   sloc-cli/       # clap CLI binary entry point
   sloc-config/    # AppConfig TOML schema and enums
-  sloc-core/      # analyze() — file discovery, decoding, aggregation
+  sloc-core/      # analyze() - file discovery, decoding, aggregation
   sloc-git/       # Git CLI wrappers and webhook parsing
   sloc-languages/ # Language detection + lexical line analyzers (60 languages)
   sloc-report/    # HTML/PDF rendering
@@ -77,21 +77,21 @@ crates/
 
 ## Key entry points
 
-- `sloc_core::analyze(config)` — main analysis entry point, returns `AnalysisRun`
-- `sloc_languages::analyze_text(language, text, options)` — per-file lexical analyzer
-- `sloc_web::serve(config)` — starts the Axum server
-- `mcp.json` — MCP server configuration for AI agent frameworks
+- `sloc_core::analyze(config)` - main analysis entry point, returns `AnalysisRun`
+- `sloc_languages::analyze_text(language, text, options)` - per-file lexical analyzer
+- `sloc_web::serve(config)` - starts the Axum server
+- `mcp.json` - MCP server configuration for AI agent frameworks
 
 ## Coding conventions
 
-- No `.unwrap()` or `.expect()` in library code — use `anyhow::Result` and `?`
+- No `.unwrap()` or `.expect()` in library code - use `anyhow::Result` and `?`
 - `max_width = 100` (rustfmt). Run `cargo fmt --all` before committing.
 - Do not add `#[allow(...)]` without a comment explaining why.
 - TOML, Markdown, and YAML are intentionally not analyzed (no SLOC metric applies).
 
 ## AI-native integrations
 
-- **MCP**: `docs/mcp/tool-definitions.json` — ready-to-use MCP tool schemas
-- **Function calling**: `docs/mcp/function-definitions.json` — OpenAI/Anthropic function schemas
-- **REST API**: `docs/openapi.yaml` — full OpenAPI 3.1 spec
+- **MCP**: `docs/mcp/tool-definitions.json` - ready-to-use MCP tool schemas
+- **Function calling**: `docs/mcp/function-definitions.json` - OpenAI/Anthropic function schemas
+- **REST API**: `docs/openapi.yaml` - full OpenAPI 3.1 spec
 - **LLM context**: `docs/ai/llms.txt` (concise), `docs/ai/llms-full.txt` (extended)

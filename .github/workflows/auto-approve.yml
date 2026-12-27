@@ -2,7 +2,7 @@ name: Auto-approve & merge trusted PRs
 
 # SEPARATION OF DUTIES (F-08): auto-approval bypasses independent human review.
 # It is intentionally retained for the solo-maintainer OSS workflow, but is scoped
-# so that PRs touching security-sensitive paths are NEVER auto-approved — those
+# so that PRs touching security-sensitive paths are NEVER auto-approved - those
 # always require a manual approval. For an accredited (ATO) deployment with more
 # than one maintainer, disable this workflow and enforce 2-person review via
 # branch-protection required reviewers.
@@ -55,7 +55,7 @@ jobs:
       pull-requests: write
     # Trusted authors only. Everyone else goes through normal human review.
     # Bot logins carry the `[bot]` suffix in pull_request payloads.
-    # (On `push` events pull_request is null, so this job no-ops — the heal job runs.)
+    # (On `push` events pull_request is null, so this job no-ops - the heal job runs.)
     if: >-
       github.event.pull_request.user.login == 'NimaShafie' ||
       github.event.pull_request.user.login == 'oxide-sloc-toolchain-bot[bot]' ||
@@ -72,7 +72,7 @@ jobs:
           PATTERN='^(\.github/workflows/|crates/sloc-web/src/auth\.rs|crates/sloc-web/src/git_webhook\.rs|crates/sloc-git/src/(ops|webhook)\.rs|Dockerfile|docker-compose\.yml|config/|_signing/|action\.yml|scripts/)'
           FILES=$(gh pr diff "$PR_NUMBER" --repo "$REPO" --name-only)
           if echo "$FILES" | grep -qE "$PATTERN"; then
-            echo "Security-sensitive files changed — skipping auto-approval:"
+            echo "Security-sensitive files changed - skipping auto-approval:"
             echo "$FILES" | grep -E "$PATTERN" | sed 's/^/    /'
             echo "sensitive=true" >> "$GITHUB_OUTPUT"
           else
@@ -103,11 +103,11 @@ jobs:
           STATE=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json mergeStateStatus -q .mergeStateStatus)
           echo "merge state: $STATE"
           if [ "$STATE" = "BEHIND" ]; then
-            echo "Branch is behind main — updating (re-triggers required checks)."
+            echo "Branch is behind main - updating (re-triggers required checks)."
             gh api --method PUT "repos/$REPO/pulls/$PR_NUMBER/update-branch" || \
               echo "update-branch call returned non-zero (often benign: update already queued)."
           else
-            echo "Branch is current — no update needed."
+            echo "Branch is current - no update needed."
           fi
 
       - name: Approve PR
@@ -169,12 +169,12 @@ jobs:
           | while IFS="$(printf '\t')" read -r NUM LOGIN; do
               case "$TRUSTED" in
                 *" $LOGIN "*)
-                  echo "PR #$NUM ($LOGIN) is BEHIND with auto-merge enabled — updating branch."
+                  echo "PR #$NUM ($LOGIN) is BEHIND with auto-merge enabled - updating branch."
                   gh api --method PUT "repos/$REPO/pulls/$NUM/update-branch" \
                     || echo "update-branch for #$NUM returned non-zero (often benign: already queued)."
                   ;;
                 *)
-                  echo "PR #$NUM ($LOGIN) is BEHIND but author is not trusted — leaving for human review."
+                  echo "PR #$NUM ($LOGIN) is BEHIND but author is not trusted - leaving for human review."
                   ;;
               esac
             done

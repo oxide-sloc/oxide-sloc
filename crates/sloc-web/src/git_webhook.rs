@@ -153,7 +153,7 @@ fn check_github_event_header(event: &str) -> Option<Response> {
     }
     let resp = if event.is_empty() {
         info!(
-            "github webhook received without X-GitHub-Event header — likely misconfigured sender"
+            "github webhook received without X-GitHub-Event header - likely misconfigured sender"
         );
         (StatusCode::BAD_REQUEST, "missing X-GitHub-Event header").into_response()
     } else {
@@ -171,7 +171,7 @@ fn check_gitlab_event_header(event: &str) -> Option<Response> {
     }
     let resp = if event.is_empty() {
         info!(
-            "gitlab webhook received without X-GitLab-Event header — likely misconfigured sender"
+            "gitlab webhook received without X-GitLab-Event header - likely misconfigured sender"
         );
         (StatusCode::BAD_REQUEST, "missing X-GitLab-Event header").into_response()
     } else {
@@ -311,12 +311,12 @@ pub async fn handle_azure_webhook(
 
 /// Generic build-completion receiver: an upstream CI build finishing triggers a
 /// downstream oxide-sloc scan. Unlike the push receivers this is not tied to any
-/// provider's payload shape, so any pipeline — however old — can drive it with a
+/// provider's payload shape, so any pipeline - however old - can drive it with a
 /// single signed `curl`. Three independent guards must all pass before a scan
 /// runs: the upstream status must be a success, the body HMAC must validate
 /// against a matching schedule's secret, and the upstream build id must not have
 /// been processed already (idempotency). Auth outcomes are never leaked back to
-/// the caller — a bad signature is indistinguishable from success — but the two
+/// the caller - a bad signature is indistinguishable from success - but the two
 /// non-secret skip reasons (unsuccessful build, duplicate delivery) are reported
 /// so operators can debug their wiring.
 pub async fn handle_ci_webhook(
@@ -342,14 +342,14 @@ pub async fn handle_ci_webhook(
             .into_response();
     }
 
-    // Guard 1 — success gate. A missing status is treated as success so the
+    // Guard 1 - success gate. A missing status is treated as success so the
     // simplest possible caller ("my build reached its final step") still works;
     // anything explicitly non-success is a normal, non-secret skip.
     let status = payload.status.as_deref().unwrap_or("success");
     if !is_success_status(status) {
         info!(
             repo = %repo_url, branch = %branch, status,
-            "ci webhook: upstream build not successful — no scan triggered"
+            "ci webhook: upstream build not successful - no scan triggered"
         );
         return skip_response("upstream build not successful");
     }
@@ -362,8 +362,8 @@ pub async fn handle_ci_webhook(
         .and_then(|u| u.url.clone())
         .unwrap_or_default();
 
-    // Guard 2 — HMAC. Only schedules whose secret validates the exact body bytes
-    // are eligible. Guard 3 — idempotency: skip any schedule that already
+    // Guard 2 - HMAC. Only schedules whose secret validates the exact body bytes
+    // are eligible. Guard 3 - idempotency: skip any schedule that already
     // recorded this upstream build id, and optimistically claim the id now so a
     // flaky upstream retrying its notification cannot double-trigger.
     let mut store = state.schedules.lock().await;
@@ -395,7 +395,7 @@ pub async fn handle_ci_webhook(
         return skip_response("duplicate upstream build");
     }
 
-    // commit_sha is optional — fall back to the branch tip. `scan_commit` fetches
+    // commit_sha is optional - fall back to the branch tip. `scan_commit` fetches
     // then worktrees this ref, so a branch name resolves fine and keeps pipelines
     // that cannot emit a SHA working.
     let commit_ref = payload
@@ -418,11 +418,11 @@ pub async fn handle_ci_webhook(
     StatusCode::ACCEPTED.into_response()
 }
 
-/// Guard 3 — idempotency. From the HMAC-validated `matching_ids`, return the schedules that have
+/// Guard 3 - idempotency. From the HMAC-validated `matching_ids`, return the schedules that have
 /// not already processed this upstream build, optimistically claiming `build_key` on each so a
 /// retried upstream notification cannot double-trigger. A schedule whose `last_ci_build` already
 /// equals the key is skipped as a duplicate; with no build key every match is returned (such
-/// deliveries cannot be de-duplicated). Mutates `store` in place — the caller persists it.
+/// deliveries cannot be de-duplicated). Mutates `store` in place - the caller persists it.
 fn claim_fresh_schedules(
     store: &mut ScheduleStore,
     matching_ids: &[uuid::Uuid],
@@ -464,7 +464,7 @@ fn is_success_status(status: &str) -> bool {
 }
 
 /// Build the `<system>:<job>:<build_id>` idempotency key. Returns `None` when no
-/// build id is supplied — such deliveries cannot be de-duplicated, so callers
+/// build id is supplied - such deliveries cannot be de-duplicated, so callers
 /// that want the guard must always send `upstream.build_id`.
 fn ci_build_key(upstream: Option<&CiUpstream>) -> Option<String> {
     let u = upstream?;
@@ -516,7 +516,7 @@ async fn dispatch_hmac_webhook<F>(
         info!(
             repo = %event.repo_url,
             branch = %event.branch,
-            "webhook HMAC verification failed for all matching schedules — no scan triggered"
+            "webhook HMAC verification failed for all matching schedules - no scan triggered"
         );
     }
     spawn_scans(state, event, matching);
@@ -548,7 +548,7 @@ async fn dispatch_token_webhook(state: AppState, event: WebhookEvent, token: &st
         info!(
             repo = %event.repo_url,
             branch = %event.branch,
-            "webhook token verification failed for all matching schedules — no scan triggered"
+            "webhook token verification failed for all matching schedules - no scan triggered"
         );
     }
     spawn_scans(state, event, matching);
@@ -560,7 +560,7 @@ fn matches_hmac<F: Fn(&[u8], &str, &str) -> bool>(
     sig: &str,
     verify: &F,
 ) -> bool {
-    // A schedule without a secret never matches — callers must configure a secret.
+    // A schedule without a secret never matches - callers must configure a secret.
     // Using is_none_or here would allow unauthenticated webhook triggering.
     match s.webhook_secret.as_deref() {
         None | Some("") => false,
@@ -569,7 +569,7 @@ fn matches_hmac<F: Fn(&[u8], &str, &str) -> bool>(
 }
 
 fn matches_token(s: &ScanSchedule, token: &str) -> bool {
-    // A schedule without a secret never matches — token must be configured.
+    // A schedule without a secret never matches - token must be configured.
     match s.webhook_secret.as_deref() {
         None | Some("") => false,
         Some(secret) => ct_eq(secret, token),
@@ -663,7 +663,7 @@ pub async fn poll_loop(state: AppState, mut schedule: ScanSchedule, interval_sec
         // Re-check the store at the top of every tick and exit when this
         // schedule has been deleted (or disabled). The loop owns a spawn-time
         // clone with no handle back to the store, and api_delete_schedule only
-        // removes the store entry — without this re-read a deleted schedule
+        // removes the store entry - without this re-read a deleted schedule
         // would keep cloning, scanning, and registering results until process
         // restart (silent revocation failure). Delete+recreate issues a fresh
         // UUID, so the old loop's id is gone and it terminates here.
@@ -1298,7 +1298,7 @@ mod tests {
         assert_eq!(header_str(&headers, "X-GitHub-Event"), "ping");
     }
 
-    // ── build_schedule — edge cases ───────────────────────────────────────────
+    // ── build_schedule - edge cases ───────────────────────────────────────────
 
     #[test]
     fn build_schedule_no_provider_defaults_to_any() {
@@ -1352,7 +1352,7 @@ mod tests {
         assert_eq!(s.interval_secs, Some(60));
     }
 
-    // ── check_github_event_header — additional event types ────────────────────
+    // ── check_github_event_header - additional event types ────────────────────
 
     #[test]
     fn github_pull_request_event_is_handled() {
@@ -1379,7 +1379,7 @@ mod tests {
         );
     }
 
-    // ── check_gitlab_event_header — additional event types ────────────────────
+    // ── check_gitlab_event_header - additional event types ────────────────────
 
     #[test]
     fn gitlab_pipeline_hook_returns_200() {
@@ -1403,7 +1403,7 @@ mod tests {
 
     #[test]
     fn is_valid_github_sig_wrong_format_returns_false() {
-        // GitHub sig must be "sha256=<hex>" — anything else is invalid
+        // GitHub sig must be "sha256=<hex>" - anything else is invalid
         assert!(!is_valid_github_sig(
             b"test-body",
             "not-a-valid-sig",
@@ -1425,7 +1425,7 @@ mod tests {
         ));
     }
 
-    // ── matches_hmac — verify fn called with correct arguments ────────────────
+    // ── matches_hmac - verify fn called with correct arguments ────────────────
 
     #[test]
     fn matches_hmac_passes_body_to_verify() {
@@ -1449,7 +1449,7 @@ mod tests {
         assert!(!matches_hmac(&s, body, sig, &reject));
     }
 
-    // ── header_str — additional headers ──────────────────────────────────────
+    // ── header_str - additional headers ──────────────────────────────────────
 
     #[test]
     fn header_str_x_hub_signature_256() {
@@ -1505,7 +1505,7 @@ mod tests {
         );
     }
 
-    // ── ct_eq — unicode and binary-safe boundary tests ────────────────────────
+    // ── ct_eq - unicode and binary-safe boundary tests ────────────────────────
 
     #[test]
     fn ct_eq_spaces_in_secret() {
@@ -1523,7 +1523,7 @@ mod tests {
         assert!(!ct_eq(&a, &c));
     }
 
-    // ── CreateScheduleRequest — serialization ─────────────────────────────────
+    // ── CreateScheduleRequest - serialization ─────────────────────────────────
 
     #[test]
     fn create_schedule_request_serializes_and_deserializes() {

@@ -2,7 +2,7 @@
 # Bundle all Jenkins plugins (direct + transitive) into jenkins-plugins.tar.xz.
 #
 # Run ONCE on any machine with Docker and internet access.
-# Commit the two output files so any git clone is Jenkins-ready — no internet
+# Commit the two output files so any git clone is Jenkins-ready - no internet
 # access is needed to install Jenkins plugins after that point.
 #
 # The same model as vendor.tar.gz.* (Rust crates) and rust-toolchain-bundle.tar.xz:
@@ -15,8 +15,8 @@
 #                            (default: lts-jdk21, same base as Dockerfile.agent)
 #
 # Output (written to the repo root):
-#   jenkins-plugins.tar.xz        — all .hpi/.jpi files, direct + transitive deps
-#   jenkins-plugins.tar.xz.sha256 — SHA-256 checksum
+#   jenkins-plugins.tar.xz        - all .hpi/.jpi files, direct + transitive deps
+#   jenkins-plugins.tar.xz.sha256 - SHA-256 checksum
 #
 # Committing:
 #   If the bundle exceeds 45 MB, split it before committing:
@@ -30,7 +30,7 @@
 #
 # Regenerating:
 #   Re-run whenever ci/jenkins/plugins.txt changes (added/removed plugins).
-#   Keep jenkins-plugins.tar.xz and jenkins-plugins.tar.xz.sha256 in sync —
+#   Keep jenkins-plugins.tar.xz and jenkins-plugins.tar.xz.sha256 in sync -
 #   install-jenkins-plugins.sh and Dockerfile.controller both verify the checksum.
 
 set -euo pipefail
@@ -122,7 +122,7 @@ LC_ALL=C tar \
     .
 
 # Write the checksum with a BARE (basename) path, not the absolute build path, so
-# `sha256sum -c` passes from any directory — Dockerfile.controller COPYs the archive
+# `sha256sum -c` passes from any directory - Dockerfile.controller COPYs the archive
 # to /tmp and verifies it there.
 (cd "${REPO_ROOT}" && sha256sum "$(basename "${ARCHIVE}")" > "${SHA_FILE}")
 
@@ -135,10 +135,10 @@ echo "  Plugins : ${TOTAL} .hpi/.jpi files (direct + transitive)"
 echo "  SHA-256 : $(cat "${SHA_FILE}")"
 echo ""
 
-# Warn if the archive exceeds 45 MB — it must be split before committing.
+# Warn if the archive exceeds 45 MB - it must be split before committing.
 SIZE_BYTES=$(stat -c%s "${ARCHIVE}" 2>/dev/null || stat -f%z "${ARCHIVE}" 2>/dev/null || echo 0)
 if [ "${SIZE_BYTES}" -gt 47185920 ]; then
-    echo "WARNING: Archive is larger than 45 MB — split before committing:"
+    echo "WARNING: Archive is larger than 45 MB - split before committing:"
     echo "  split -b 45m jenkins-plugins.tar.xz jenkins-plugins.tar.xz."
     echo "  rm jenkins-plugins.tar.xz"
     echo "  git add jenkins-plugins.tar.xz.* jenkins-plugins.tar.xz.sha256"

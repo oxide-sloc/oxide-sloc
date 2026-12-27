@@ -28,7 +28,7 @@ final-status-level = "flaky"
 # Retry transient failures once before marking as failed.
 retries = 1
 
-# JUnit XML output — consumed by the Jenkins junit() step.
+# JUnit XML output - consumed by the Jenkins junit() step.
 # `path` is relative to the profile store dir, so nextest writes it to
 # target/nextest/ci/junit.xml (NOT the workspace root). The Jenkinsfile moves it
 # into <OUTPUT_SUBDIR>/test-results/ after the test run completes.

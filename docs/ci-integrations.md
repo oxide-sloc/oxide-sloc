@@ -5,7 +5,7 @@ This document covers how to wire oxide-sloc into your CI/CD pipelines and how to
 > **Scanning code on a different git host than the pipeline?** (e.g. tooling on
 > `bitbucket.instance1.com`, code to scan on `bitbucket.instance2.com`.) See
 > **[Scanning multiple git instances](multi-instance.md)** for per-host credentials, corporate
-> proxy/VLAN guidance, and air-gapped offline import — it applies to local, server, and Jenkins
+> proxy/VLAN guidance, and air-gapped offline import - it applies to local, server, and Jenkins
 > modes alike.
 
 ---
@@ -13,7 +13,7 @@ This document covers how to wire oxide-sloc into your CI/CD pipelines and how to
 ## Table of contents
 
 1. [General approach](#general-approach)
-2. [Downstream triggers — scan when any build finishes](#downstream-triggers--scan-when-any-build-finishes)
+2. [Downstream triggers - scan when any build finishes](#downstream-triggers--scan-when-any-build-finishes)
 3. [Jenkins](#jenkins)
    - [Obtaining credentials](#obtaining-credentials)
    - [Local credential storage](#local-credential-storage)
@@ -23,7 +23,7 @@ This document covers how to wire oxide-sloc into your CI/CD pipelines and how to
    - [Publishing to Confluence](#publishing-to-confluence)
    - [Trend charts](#trend-charts-plot-plugin)
    - [Setting the artifact-viewer CSP](#setting-the-artifact-viewer-csp)
-4. [Atlassian Suite (Confluence + Bitbucket) — built-in CI integration](#atlassian-suite-confluence--bitbucket--built-in-ci-integration)
+4. [Atlassian Suite (Confluence + Bitbucket) - built-in CI integration](#atlassian-suite-confluence--bitbucket--built-in-ci-integration)
    - [The two surfaces](#the-two-surfaces)
    - [Three-tier permission model](#three-tier-permission-model)
    - [Job parameters + credential IDs](#job-parameters--credential-ids)
@@ -56,7 +56,7 @@ This document covers how to wire oxide-sloc into your CI/CD pipelines and how to
 
 ## General approach
 
-oxide-sloc is a single self-contained binary — there are no daemon processes, build-system plugins, or language-runtime dependencies beyond the binary itself.
+oxide-sloc is a single self-contained binary - there are no daemon processes, build-system plugins, or language-runtime dependencies beyond the binary itself.
 
 Every CI integration follows the same three-step pattern:
 
@@ -74,7 +74,7 @@ Every CI integration follows the same three-step pattern:
 
 ### Vendor sources note
 
-The split gzip parts `vendor.tar.gz.aa` / `.ab` / `.ac` contain all Rust crate dependencies (~115 MB total, gzip-compressed, split into ≤45 MB parts to stay under GitHub's 100 MB per-file limit) alongside `vendor.checksums.sha256`. Gzip is used (not xz) so stock Git Bash on Windows, which has no `xz`, can extract them. They are **committed to the repository** — a plain `git clone` is sufficient for a fully offline Cargo build; no separate download step is required. They are also attached to each GitHub release as standalone assets for non-git workflows.
+The split gzip parts `vendor.tar.gz.aa` / `.ab` / `.ac` contain all Rust crate dependencies (~115 MB total, gzip-compressed, split into ≤45 MB parts to stay under GitHub's 100 MB per-file limit) alongside `vendor.checksums.sha256`. Gzip is used (not xz) so stock Git Bash on Windows, which has no `xz`, can extract them. They are **committed to the repository** - a plain `git clone` is sufficient for a fully offline Cargo build; no separate download step is required. They are also attached to each GitHub release as standalone assets for non-git workflows.
 
 The included Jenkinsfile and GitLab CI pipeline files decompress and cache `vendor/` automatically from the committed archive. The `.cargo/config.toml` is written at build time to redirect cargo to the vendored sources:
 
@@ -88,11 +88,11 @@ directory = "vendor"
 
 To regenerate the archive after any dependency change, run `bash scripts/internal/update-vendor.sh` and commit both output files.
 
-### Rust toolchain — offline options
+### Rust toolchain - offline options
 
 The Rust compiler (~400 MB) is not bundled in the git repository. Two offline paths are supported:
 
-**Path A — Rebuild `ci/jenkins/Dockerfile.agent` (recommended for Docker-based Jenkins)**
+**Path A - Rebuild `ci/jenkins/Dockerfile.agent` (recommended for Docker-based Jenkins)**
 
 The agent Dockerfile bakes the pinned toolchain from `rust-toolchain.toml` into
 `/opt/rust-toolchain` at image build time. After rebuilding:
@@ -105,7 +105,7 @@ docker compose down && docker compose up -d
 the Jenkinsfile Setup stage copies the toolchain into the persistent cache volume on
 first use; all subsequent builds are fully offline with zero internet access.
 
-**Path B — Commit `rust-toolchain-bundle.tar.xz`** (for bare-metal or custom images)
+**Path B - Commit `rust-toolchain-bundle.tar.xz`** (for bare-metal or custom images)
 
 Run the bundling script once on any Linux machine with internet access:
 
@@ -123,19 +123,19 @@ git add rust-toolchain-bundle.tar.xz.* rust-toolchain-bundle.tar.xz.sha256
 git commit -m "ci: add Rust toolchain bundle for offline builds"
 ```
 
-Once committed, the Jenkinsfile Setup stage extracts the bundle automatically — no
+Once committed, the Jenkinsfile Setup stage extracts the bundle automatically - no
 internet access needed during the pipeline run.
 
-The JSON output (`result.json`) is machine-readable and stable across versions — use it to feed dashboards, Confluence, Slack webhooks, or custom tooling. The HTML report is a self-contained single-file document suitable for artifact storage and browser viewing.
+The JSON output (`result.json`) is machine-readable and stable across versions - use it to feed dashboards, Confluence, Slack webhooks, or custom tooling. The HTML report is a self-contained single-file document suitable for artifact storage and browser viewing.
 
 ---
 
-## Downstream triggers — scan when any build finishes
+## Downstream triggers - scan when any build finishes
 
 The sections below show how to run a scan *inside* each CI system. This section
 is the complement: how to make **any upstream build**, on any CI, kick off an
-oxide-sloc scan the moment it finishes — the classic "when the app build goes
-green, go measure it" handoff — without that upstream pipeline needing to be
+oxide-sloc scan the moment it finishes - the classic "when the app build goes
+green, go measure it" handoff - without that upstream pipeline needing to be
 modern or plugin-rich.
 
 Everything for this lives in [`ci/downstream-trigger/`](../ci/downstream-trigger/)
@@ -145,8 +145,8 @@ Everything for this lives in [`ci/downstream-trigger/`](../ci/downstream-trigger
   Windows), is added to the **final step** of the upstream build. It is
   deliberately dependency-light so it runs unchanged in a decade-old Jenkins
   freestyle job, an Alpine GitLab runner, a Bitbucket step, or a GitHub Action.
-- It supports two models: **`server`** — POST a signed build-complete event to a
-  running `oxide-sloc serve` at `POST /webhooks/ci`; and **`dispatch`** — start a
+- It supports two models: **`server`** - POST a signed build-complete event to a
+  running `oxide-sloc serve` at `POST /webhooks/ci`; and **`dispatch`** - start a
   downstream CI pipeline (`github` / `gitlab` / `jenkins` / `bitbucket`) that
   runs `oxide-sloc analyze`.
 - The **guards are in the caller**, so they hold regardless of the upstream's
@@ -170,7 +170,7 @@ curl -X POST "$OXIDE_SLOC_URL/webhooks/ci" \
 
 Register the matching schedule first (repo + branch + secret) via the
 `/integrations` page or `POST /api/schedules`. Responses: `202` accepted (scan
-spawned, or nothing matched — indistinguishable by design); `200
+spawned, or nothing matched - indistinguishable by design); `200
 {"status":"skipped",...}` for the non-secret guards (unsuccessful build,
 duplicate build id); `400` for a malformed body.
 
@@ -185,7 +185,7 @@ Copy-paste examples live in
 | GitLab CI | `gitlab-ci.yml` | a later stage after `build` passes (or a multi-project trigger) |
 | Bitbucket Pipelines | `bitbucket-pipelines.yml` | a trailing step / `after-script` |
 | Jenkins (modern) | `jenkins-declarative.Jenkinsfile` | `post { success { … } }` |
-| Jenkins (legacy) | `jenkins-freestyle-post-build.sh` | a final "Execute shell" build step — no plugins |
+| Jenkins (legacy) | `jenkins-freestyle-post-build.sh` | a final "Execute shell" build step - no plugins |
 
 > Jenkins additionally has a native job-to-job path: the bundled `Jenkinsfile`
 > exposes `CHAIN_DOWNSTREAM_JOB` to chain the oxide-sloc job into a larger
@@ -193,7 +193,7 @@ Copy-paste examples live in
 > brings the same reach to GitHub, GitLab, and Bitbucket.
 >
 > To kick oxide-sloc off *from* an existing build pipeline, add a `build job: 'oxide-sloc'`
-> stage to that job — see [ci/jenkins/INTEGRATION.md § Kick off oxide-sloc from your
+> stage to that job - see [ci/jenkins/INTEGRATION.md § Kick off oxide-sloc from your
 > existing build pipeline](../ci/jenkins/INTEGRATION.md#kick-off-oxide-sloc-from-your-existing-build-pipeline).
 
 ---
@@ -225,8 +225,8 @@ Paste this password into the Jenkins setup wizard at `http://<host>:8080/`.
 After first-run setup completes, Jenkins deletes that file. If you've also lost your token (e.g. you re-cloned and `ci/jenkins/.env` is gone), use one of:
 
 - **Browser:** sign in at `http://<host>:8080/` with your admin password → click your username (top-right) → **Configure** → scroll to **API Token** → **Add new Token**. (The direct URL `/user/<id>/configure` is gone in some recent LTS builds; use the dropdown link instead.)
-- **REST (Path B below):** the same admin password works — no `initialAdminPassword` needed.
-- **Reset admin password (last resort):** `docker exec -u root <container> bash -c 'echo "admin:NEW" | chpasswd'` does NOT work for Jenkins — the password lives in `/var/jenkins_home/users/admin_*/config.xml` as a hashed `passwordHash`. To reset it, edit that file with a known hash (or run Jenkins with `-Djenkins.install.runSetupWizard=true` and reuse `initialAdminPassword`). Avoid this unless the password is genuinely lost.
+- **REST (Path B below):** the same admin password works - no `initialAdminPassword` needed.
+- **Reset admin password (last resort):** `docker exec -u root <container> bash -c 'echo "admin:NEW" | chpasswd'` does NOT work for Jenkins - the password lives in `/var/jenkins_home/users/admin_*/config.xml` as a hashed `passwordHash`. To reset it, edit that file with a known hash (or run Jenkins with `-Djenkins.install.runSetupWizard=true` and reuse `initialAdminPassword`). Avoid this unless the password is genuinely lost.
 
 #### Minting a long-lived API token
 
@@ -235,11 +235,11 @@ After the initial setup wizard is complete:
 1. Open **Manage Jenkins → Users → admin → Configure**
 2. Scroll to **API Token → Add new Token**
 3. Give it a name (e.g. `bootstrap-token`) and click **Generate**
-4. **Copy the token now** — it is shown only once and cannot be retrieved later
+4. **Copy the token now** - it is shown only once and cannot be retrieved later
 
-#### Path B — mint via REST
+#### Path B - mint via REST
 
-If you prefer not to use the GUI, the token can be minted via the Jenkins REST API. The cookie jar is required — the CSRF crumb is only honored within the same session that issued it.
+If you prefer not to use the GUI, the token can be minted via the Jenkins REST API. The cookie jar is required - the CSRF crumb is only honored within the same session that issued it.
 
 ```bash
 # Pre-req: the admin password (initialAdminPassword or the configured one).
@@ -247,7 +247,7 @@ JENKINS_URL=http://10.0.0.8:8080
 JENKINS_USER=admin
 read -rsp "Jenkins admin password: " JENKINS_PASS
 echo
-# Read at the prompt — keeps the password out of shell history.
+# Read at the prompt - keeps the password out of shell history.
 
 cookies=$(mktemp)
 crumb=$(curl -sS -c "$cookies" -u "$JENKINS_USER:$JENKINS_PASS" \
@@ -267,9 +267,9 @@ cp ci/jenkins/.env.example ci/jenkins/.env
 # Open ci/jenkins/.env and fill in JENKINS_TOKEN with the value from above.
 ```
 
-`ci/jenkins/.env` is listed in `.gitignore` — it will never be committed.
+`ci/jenkins/.env` is listed in `.gitignore` - it will never be committed.
 
-**URL note:** LAN/remote addresses (e.g., `http://10.0.0.8:8080`) are valid substitutions for `http://localhost:8080`. Strip any trailing slash — `${JENKINS_URL}/createItem` would otherwise produce `//createItem`, which some reverse proxies reject.
+**URL note:** LAN/remote addresses (e.g., `http://10.0.0.8:8080`) are valid substitutions for `http://localhost:8080`. Strip any trailing slash - `${JENKINS_URL}/createItem` would otherwise produce `//createItem`, which some reverse proxies reject.
 
 **Job name:** Use `oxide-sloc` for the SCM-driven job created from `ci/jenkins/job-config.xml`. Use `oxide-sloc-manual` only if you also intend to maintain a hand-edited copy of the pipeline in the same Jenkins instance and need to disambiguate. If both names already exist on your Jenkins and you need to remove the unwanted one, delete it with:
 
@@ -291,21 +291,21 @@ set -a; source ci/jenkins/.env; set +a && bash ci/jenkins/preflight.sh
 
 Fix any `[fail]` before continuing. `[ok]` is green, `[warn]` is advisory, and a `[skip]`
 line is benign (a probe that can't self-run, e.g. the agent library check when the script
-console is sandbox-gated — verify those manually per the inline hint).
+console is sandbox-gated - verify those manually per the inline hint).
 
 ### Installing plugins
 
 All 7 required plugins are listed in `ci/jenkins/plugins.txt`.
 
-**Path 1 — Docker (online):**
+**Path 1 - Docker (online):**
 ```bash
 docker exec -u root <container> jenkins-plugin-cli \
   --plugins $(grep -Ev '^#|^$' ci/jenkins/plugins.txt | awk '{print $1}' | tr '\n' ' ')
 ```
 
-**Path 2 — Docker (offline):** download `.hpi` files from a machine with internet access and copy them into `/var/jenkins_home/plugins/`. See `ci/jenkins/plugins.txt` for the download loop.
+**Path 2 - Docker (offline):** download `.hpi` files from a machine with internet access and copy them into `/var/jenkins_home/plugins/`. See `ci/jenkins/plugins.txt` for the download loop.
 
-**Path 3 — Native / systemd install (Jenkins CLI jar):**
+**Path 3 - Native / systemd install (Jenkins CLI jar):**
 ```bash
 set -a; source ci/jenkins/.env; set +a
 curl -sS -o jenkins-cli.jar "${JENKINS_URL}/jnlpJars/jenkins-cli.jar"
@@ -314,7 +314,7 @@ java -jar jenkins-cli.jar -s "${JENKINS_URL}" -auth "${JENKINS_USER}:${JENKINS_T
 java -jar jenkins-cli.jar -s "${JENKINS_URL}" -auth "${JENKINS_USER}:${JENKINS_TOKEN}" safe-restart
 ```
 
-After any install, re-run `preflight.sh` — check (c) asserts all plugins are active before you proceed.
+After any install, re-run `preflight.sh` - check (c) asserts all plugins are active before you proceed.
 
 #### Relaxing the artifact-viewer CSP (Docker)
 
@@ -341,7 +341,7 @@ The Jenkins agent image at `ci/jenkins/Dockerfile.agent` includes the system lib
 | `python3` | the pipeline's plot-data extraction stage |
 | Rust toolchain (rustc, cargo, rustfmt, clippy) | baked in at `/opt/rust-toolchain`; seeded into the persistent cache on first pipeline run |
 
-Whenever the package list changes, the Rust version bumps (`rust-toolchain.toml`), or you refresh the base image, rebuild the agent image and redeploy — **merging the change alone does not update what's running:**
+Whenever the package list changes, the Rust version bumps (`rust-toolchain.toml`), or you refresh the base image, rebuild the agent image and redeploy - **merging the change alone does not update what's running:**
 
 ```bash
 # In the repo root, with the patched Dockerfile.agent on disk:
@@ -359,7 +359,7 @@ For non-container agents, see the native setup section below.
 
 For Jenkins running directly on the host (no Docker), a three-step one-time setup replaces the Dockerfile.agent approach. The Jenkinsfile's `CARGO_HOME`, `RUSTUP_HOME`, and `PATH` all use `${HOME}/.rust-cache`, so they work correctly for any Jenkins user home directory.
 
-**Step 1 — System packages (run once as root):**
+**Step 1 - System packages (run once as root):**
 
 ```bash
 sudo bash ci/jenkins/install-system-deps.sh
@@ -367,13 +367,13 @@ sudo bash ci/jenkins/install-system-deps.sh
 
 Installs python3, build-essential, pkg-config, libssl-dev, libwayland-dev, libgtk-3-dev, libxdo-dev, curl, and xz-utils. Supports Debian/Ubuntu (apt-get) and RHEL/CentOS/Fedora (dnf/yum).
 
-**Step 2 — Rust toolchain cache (run once as the jenkins user):**
+**Step 2 - Rust toolchain cache (run once as the jenkins user):**
 
 ```bash
 sudo -u jenkins bash ci/jenkins/install-rust-cache.sh
 ```
 
-Installs the toolchain pinned in `rust-toolchain.toml` into `~jenkins/.rust-cache`. The Jenkinsfile reads `CARGO_HOME`/`RUSTUP_HOME` from `${HOME}/.rust-cache`, so Docker and native agents resolve to the same layout — just rooted at different home directories.
+Installs the toolchain pinned in `rust-toolchain.toml` into `~jenkins/.rust-cache`. The Jenkinsfile reads `CARGO_HOME`/`RUSTUP_HOME` from `${HOME}/.rust-cache`, so Docker and native agents resolve to the same layout - just rooted at different home directories.
 
 For a native agent without internet access, pre-build the cache archive and extract it on the agent:
 
@@ -387,7 +387,7 @@ sudo -u jenkins tar -xzf rust-cache.tar.gz -C /var/lib/jenkins
 # For other distros, replace /var/lib/jenkins with: $(getent passwd jenkins | cut -d: -f6)
 ```
 
-**Step 3 — Verify:**
+**Step 3 - Verify:**
 
 ```bash
 bash ci/jenkins/preflight.sh
@@ -399,7 +399,7 @@ Run this after Step 1 and again after Step 2 to confirm both layers are in place
 
 The `Jenkinsfile` shipped at the repo root is a ready-to-use, fully-parameterized pipeline covering setup, quality gates, analysis, web UI health check, optional delivery (webhook/email), and artifact publishing with build-over-build trend charts.
 
-#### Scan any project — the 30-second version
+#### Scan any project - the 30-second version
 
 There are two ways to point oxide-sloc at an arbitrary project. Pick whichever fits:
 
@@ -408,12 +408,12 @@ There are two ways to point oxide-sloc at an arbitrary project. Pick whichever f
 | Set this parameter | To |
 |---|---|
 | `SCAN_REPO_URL` | the Git URL of the project you want to analyze |
-| `SCAN_PATH` | a path inside that project — `.` for the whole repo, or e.g. `src` |
+| `SCAN_PATH` | a path inside that project - `.` for the whole repo, or e.g. `src` |
 | `SCAN_REF` _(optional)_ | a branch, tag, or SHA (defaults to the project's `main`) |
 
-The job checks your project out into `./_target`, builds (or, by default, extracts the committed prebuilt) scanner from the oxide-sloc tooling repo (`TOOL_REPO_URL`, left at its default), scans it, and publishes the same HTML/JSON/CSV/PDF reports and trend charts. `TOOL_REPO_URL` stays pointed at oxide-sloc (or your fork) — it only supplies the scanner. Nothing is added to the analyzed project.
+The job checks your project out into `./_target`, builds (or, by default, extracts the committed prebuilt) scanner from the oxide-sloc tooling repo (`TOOL_REPO_URL`, left at its default), scans it, and publishes the same HTML/JSON/CSV/PDF reports and trend charts. `TOOL_REPO_URL` stays pointed at oxide-sloc (or your fork) - it only supplies the scanner. Nothing is added to the analyzed project.
 
-> **Fast by default.** Out of the box the job runs in `prebuilt` mode (`BUILD_MODE=prebuilt`): it extracts the committed `dist/` binary — no Rust toolchain, no vendor compile, no unit tests, no lint — so a standard scan finishes in **~2-3 min** instead of ~40. No parameter changes are needed for the fast path. Set `BUILD_MODE=source` (or check `RUN_QUALITY_GATES` / `RUN_COVERAGE`, which force a source build) to compile from the vendored crates instead.
+> **Fast by default.** Out of the box the job runs in `prebuilt` mode (`BUILD_MODE=prebuilt`): it extracts the committed `dist/` binary - no Rust toolchain, no vendor compile, no unit tests, no lint - so a standard scan finishes in **~2-3 min** instead of ~40. No parameter changes are needed for the fast path. Set `BUILD_MODE=source` (or check `RUN_QUALITY_GATES` / `RUN_COVERAGE`, which force a source build) to compile from the vendored crates instead.
 
 ```bash
 # Trigger a scan of any repo from the CLI (build #2 onward):
@@ -425,15 +425,15 @@ curl -sS -X POST -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
   --data-urlencode 'REPORT_TITLE=widget SLOC'
 ```
 
-**B. Drop-in per project (self-contained `Jenkinsfile`).** Copy `testing/examples/jenkins/Jenkinsfile` into your project's repository and let Jenkins auto-discover it (**Pipeline script from SCM**, script path `Jenkinsfile`). It scans the checked-out workspace with no edits, installing the scanner from crates.io when it is not already on `PATH`. For a Jenkins **shared library**, use `ci/sloc-jenkins.groovy` (`slocAnalyze(path: '.')`) instead — see the header of that file.
+**B. Drop-in per project (self-contained `Jenkinsfile`).** Copy `testing/examples/jenkins/Jenkinsfile` into your project's repository and let Jenkins auto-discover it (**Pipeline script from SCM**, script path `Jenkinsfile`). It scans the checked-out workspace with no edits, installing the scanner from crates.io when it is not already on `PATH`. For a Jenkins **shared library**, use `ci/sloc-jenkins.groovy` (`slocAnalyze(path: '.')`) instead - see the header of that file.
 
 Use **A** for a governance/portfolio scan run centrally; use **B** when each team owns its own pipeline.
 
 **Scanning many git instances from one job.** For a single central job that scans repos across
-several hosts — each with its own credential — set the multi-line `SCAN_GIT_CREDENTIALS` parameter
+several hosts - each with its own credential - set the multi-line `SCAN_GIT_CREDENTIALS` parameter
 (one `host=jenkins-credentials-id` per line). The pipeline auto-selects the Jenkins credential whose
 host matches `SCAN_REPO_URL` (falling back to the single `SCAN_CREDENTIALS_ID` when no line matches),
-injected natively by the git plugin — never in an env var, argv, or the URL. See
+injected natively by the git plugin - never in an env var, argv, or the URL. See
 [Scanning multiple git instances](multi-instance.md) for the app-side per-host registry it mirrors.
 For a fully disconnected agent, check `SCAN_ALLOW_LOCAL` and set `SCAN_LOCAL_ROOT`, then pass the
 imported bundle/path as `SCAN_REPO_URL` (air-gap Case B in [multi-instance.md](multi-instance.md)).
@@ -447,7 +447,7 @@ webhook fill it in). Reserve a per-repo pipeline (drop-in `Jenkinsfile`, option 
 teams that insist on owning their own CI file.
 
 To give that one job a **fleet-wide default environment that projects inherit**, set
-`CI_PRESET=master`. It loads [`ci/sloc-ci-master.toml`](../ci/sloc-ci-master.toml) — the single
+`CI_PRESET=master`. It loads [`ci/sloc-ci-master.toml`](../ci/sloc-ci-master.toml) - the single
 master scan configuration (what counts as code, which directories to skip, IEEE policies, style
 bucket, hotspot window). Change a rule there once and every repository picks it up on its next scan.
 A repo that must differ overrides only what it needs: a repo-local `.oxide-sloc.toml` / `[profiles.*]`,
@@ -455,7 +455,7 @@ or the per-job parameters (`MIXED_LINE_POLICY`, `ENABLED_LANGUAGES`, `EXCLUDE_GL
 `STYLE_COL_THRESHOLD`, `ACTIVITY_WINDOW`, …) which layer on top of the preset.
 
 The **upload / notify targets are environment-wide**, so they live on the shared job as parameters +
-credentials — not in the TOML — which is exactly what "one place defines where results go" means:
+credentials - not in the TOML - which is exactly what "one place defines where results go" means:
 
 | Target | Job parameters | Jenkins credential (Secret Text) |
 |---|---|---|
@@ -470,13 +470,13 @@ all and individual runs simply leave unused ones empty. For the declarative "whe
 profile" side (PR-merge / tag / release triggers, retained-run deltas), see the run-profile JSON and
 the Integrations schedule UI described in the README.
 
-#### Option A — GUI setup
+#### Option A - GUI setup
 
 1. Create a **Pipeline** job in Jenkins (**New Item → Pipeline**).
 2. Set **Definition** → `Pipeline script from SCM`.
 3. Point it at your repository (branch `main`, script path `Jenkinsfile`). Jenkins auto-discovers the file.
 
-#### Option B — CLI bootstrap (one command)
+#### Option B - CLI bootstrap (one command)
 
 Use the importable job definition at `ci/jenkins/job-config.xml`. Source your credentials file first (see [Local credential storage](#local-credential-storage)):
 
@@ -516,10 +516,10 @@ curl -sS -X POST -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
     "${JENKINS_URL}/job/${JOB_NAME}/build"
 ```
 
-The first build runs with no parameters — Jenkins uses it to discover the `parameters {}` block in the Jenkinsfile. From build #2 onward, **Build with Parameters** in the left-hand sidebar shows the full configurable form.
+The first build runs with no parameters - Jenkins uses it to discover the `parameters {}` block in the Jenkinsfile. From build #2 onward, **Build with Parameters** in the left-hand sidebar shows the full configurable form.
 
 > **Note:** The SCM URL Jenkins uses to fetch the Jenkinsfile itself comes from
-> `ci/jenkins/job-config.xml` — not from the `TOOL_REPO_URL` build parameter inside the Jenkinsfile.
+> `ci/jenkins/job-config.xml` - not from the `TOOL_REPO_URL` build parameter inside the Jenkinsfile.
 > The parameter only takes effect from build #2 onward. If the first build fails with
 > `'__placeholder__' does not appear to be a git repository`, re-render `job-config.xml`
 > with the `REPO_URL` environment variable exported and re-create the job. (The tooling-repo build
@@ -530,15 +530,15 @@ The first build runs with no parameters — Jenkins uses it to discover the `par
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `TOOL_REPO_URL` | `https://github.com/oxide-sloc/oxide-sloc.git` | **Tooling repo** — the checkout the scanner binary is built (or extracted) from. Leave at the default (or your fork). To scan a different project, use `SCAN_REPO_URL` instead; do not point `TOOL_REPO_URL` at the project you want to scan. Use `file:///path/to/repo` for air-gapped repos. (This is the per-build form field; the `REPO_URL` environment variable / `.env` value is unchanged and still works as a fallback.) |
-| `BUILD_MODE` | `prebuilt` | `prebuilt` (default) extracts the committed `dist/` binary — no toolchain, no vendor compile, no unit tests, no lint — for a ~2-3 min scan. `source` compiles from the vendored crates. `RUN_QUALITY_GATES` / `RUN_COVERAGE` force `source`. |
-| `SCAN_REPO_URL` | _(empty → scan self)_ | Git URL of the **project you want to analyze**. When set, it is checked out into `./_target` and scanned there — this is how one Jenkins job scans any project. Empty = scan the tooling repo itself. Use `file:///path/to/repo` for air-gapped repos, or an imported `*.bundle` with `SCAN_ALLOW_LOCAL`. |
+| `TOOL_REPO_URL` | `https://github.com/oxide-sloc/oxide-sloc.git` | **Tooling repo** - the checkout the scanner binary is built (or extracted) from. Leave at the default (or your fork). To scan a different project, use `SCAN_REPO_URL` instead; do not point `TOOL_REPO_URL` at the project you want to scan. Use `file:///path/to/repo` for air-gapped repos. (This is the per-build form field; the `REPO_URL` environment variable / `.env` value is unchanged and still works as a fallback.) |
+| `BUILD_MODE` | `prebuilt` | `prebuilt` (default) extracts the committed `dist/` binary - no toolchain, no vendor compile, no unit tests, no lint - for a ~2-3 min scan. `source` compiles from the vendored crates. `RUN_QUALITY_GATES` / `RUN_COVERAGE` force `source`. |
+| `SCAN_REPO_URL` | _(empty → scan self)_ | Git URL of the **project you want to analyze**. When set, it is checked out into `./_target` and scanned there - this is how one Jenkins job scans any project. Empty = scan the tooling repo itself. Use `file:///path/to/repo` for air-gapped repos, or an imported `*.bundle` with `SCAN_ALLOW_LOCAL`. |
 | `SCAN_REF` | _(default branch)_ | Branch, tag, or commit SHA to check out for `SCAN_REPO_URL`. Ignored when `SCAN_REPO_URL` is empty. Example: `develop`, `v2.1.0`, `a3f9d2c`. |
 | `SCAN_CREDENTIALS_ID` | _(empty)_ | Jenkins credential ID for a **private** `SCAN_REPO_URL` (username+token, or SSH key). For several instances in one run, use `SCAN_GIT_CREDENTIALS` instead. |
 | `SCAN_GIT_CREDENTIALS` | _(empty)_ | Multi-line `host=jenkins-credentials-id` map. The pipeline auto-selects the credential whose host matches `SCAN_REPO_URL` (falling back to `SCAN_CREDENTIALS_ID`), so one job scans many hosts. See [multi-instance.md](multi-instance.md). |
 | `SCAN_ALLOW_LOCAL` | false | Permit offline import (git bundle / `file://` / local path) when the source cannot be reached. Maps to the app's `SLOC_GIT_ALLOW_LOCAL`. Fail-closed: also set `SCAN_LOCAL_ROOT`. Pass the bundle/path as `SCAN_REPO_URL`. |
 | `SCAN_LOCAL_ROOT` | _(empty)_ | Directory an offline `SCAN_REPO_URL` source must resolve under (required when `SCAN_ALLOW_LOCAL` is checked). Maps to `SLOC_GIT_LOCAL_ROOT`. Sources outside it, plus UNC / `file://host`, are refused. |
-| `SCAN_PATH` | `testing/fixtures/basic` | Directory or space-separated paths to scan, relative to the scanned repo root (or absolute). When `SCAN_REPO_URL` is set this is relative to `./_target` — set it to a path inside your project (`.` for the whole repo, `src` for a subtree). The default only exists in the oxide-sloc repo. |
+| `SCAN_PATH` | `testing/fixtures/basic` | Directory or space-separated paths to scan, relative to the scanned repo root (or absolute). When `SCAN_REPO_URL` is set this is relative to `./_target` - set it to a path inside your project (`.` for the whole repo, `src` for a subtree). The default only exists in the oxide-sloc repo. |
 | `REPORT_TITLE` | `oxide-sloc CI Report` | Title embedded in generated HTML and PDF reports. |
 | `OUTPUT_SUBDIR` | `ci-out` | Sub-directory for all generated artifacts (relative to workspace). Created automatically. Contains `report.html`, `result.json`, `report.pdf`, and trend CSVs. |
 | `CI_PRESET` | `default` | CI configuration preset loaded from `ci/`: `default` (balanced, mirrors web UI) / `none` (no preset) / `strict` (fail on binary files) / `full-scope` (count everything including vendor). |
@@ -550,22 +550,22 @@ The first build runs with no parameters — Jenkins uses it to discover the `par
 | `SUBMODULE_BREAKDOWN` | true | Detect `.gitmodules` and emit per-submodule stats in the report. |
 | `FOLLOW_SYMLINKS` | false | Follow symbolic links during file discovery. |
 | `NO_IGNORE_FILES` | false | Ignore `.gitignore` / `.slocignore` rules. |
-| `SCAN_ALL_FILES` | false | Scan **everything** — the single switch that turns off every file filter at once (`--all-files`). Superset of `NO_IGNORE_FILES`: also clears the excluded directories (`.git`/`node_modules`/`target`/`vendor`), scans hidden/dotfiles, lifts the max-file-size cap, and disables vendor/generated/minified/lockfile skipping. Only binaries and unsupported languages stay uncounted. Explicit `INCLUDE_GLOBS` / `EXCLUDE_GLOBS` still apply on top; symlinks stay unfollowed unless `FOLLOW_SYMLINKS` is also checked. |
+| `SCAN_ALL_FILES` | false | Scan **everything** - the single switch that turns off every file filter at once (`--all-files`). Superset of `NO_IGNORE_FILES`: also clears the excluded directories (`.git`/`node_modules`/`target`/`vendor`), scans hidden/dotfiles, lifts the max-file-size cap, and disables vendor/generated/minified/lockfile skipping. Only binaries and unsupported languages stay uncounted. Explicit `INCLUDE_GLOBS` / `EXCLUDE_GLOBS` still apply on top; symlinks stay unfollowed unless `FOLLOW_SYMLINKS` is also checked. |
 | `SCAN_SUBDIRS` | _(whole root)_ | Comma-separated sub-folders to scan while keeping git detection, hotspots, attribution, and reported paths anchored at the repo root (`--subdir`, repeatable), e.g. `src,crates/foo`. `..` segments are rejected. Empty = scan the whole root. |
 | `ENABLED_LANGUAGES` | _(all)_ | Comma-separated language filter, e.g. `rust,python`. |
 | `INCLUDE_GLOBS` | _(all)_ | Comma-separated include glob patterns, e.g. `src/**/*.py`. |
 | `EXCLUDE_GLOBS` | _(none)_ | Comma-separated exclude glob patterns, e.g. `vendor/**`. |
 | `REPORT_HTML` | true | Write HTML report and publish as the `OxideSLOC_CI_Report_<proj-slug>` sidebar link (`<proj-slug>` = `oxide-sloc_<short-sha>`; project-level, so the URL changes each commit). Requires HTML Publisher plugin. |
-| `REPORT_PDF` | true | Write PDF report alongside the HTML report. Pure-Rust generation — no browser or external tool required on the agent. When enabled, the "View PDF" button in the HTML report opens the archived PDF directly. |
-| `RUN_QUALITY_GATES` | false | **Off by default** — a standard scan skips the fmt / clippy / unit-test stage entirely. Check it to run the quality gates; this also implies a source build (`BUILD_MODE=source`, since the toolchain is needed to compile and lint). |
-| `RUN_WEB_HEALTHCHECK` | false | **Off by default** — the web UI health-check stage is skipped. Check it to run the check. Enable only on agents with loopback access where port 4317 is available. |
-| `RUN_ANALYZE_SELFTEST` | false | **Off by default** — skips the extra analyzer self-test passes (per-file breakdown + the four mixed-line policies) that re-scan the whole repo without producing artifacts. Leave off for normal metrics scans; check it to smoke-test every analyzer mode when release-verifying the scanner itself. |
-| `RUN_ATTRIBUTION` | true | **On by default** — compute per-author code-ownership metrics via `git blame` (`--attribution`) so the git-user metrics render in the report. Blame walks full history, so the pipeline pins a non-shallow clone (`CloneOption shallow:false, depth:0`). Uncheck to actually skip the blame pass (`--no-attribution`) on very large repos. |
+| `REPORT_PDF` | true | Write PDF report alongside the HTML report. Pure-Rust generation - no browser or external tool required on the agent. When enabled, the "View PDF" button in the HTML report opens the archived PDF directly. |
+| `RUN_QUALITY_GATES` | false | **Off by default** - a standard scan skips the fmt / clippy / unit-test stage entirely. Check it to run the quality gates; this also implies a source build (`BUILD_MODE=source`, since the toolchain is needed to compile and lint). |
+| `RUN_WEB_HEALTHCHECK` | false | **Off by default** - the web UI health-check stage is skipped. Check it to run the check. Enable only on agents with loopback access where port 4317 is available. |
+| `RUN_ANALYZE_SELFTEST` | false | **Off by default** - skips the extra analyzer self-test passes (per-file breakdown + the four mixed-line policies) that re-scan the whole repo without producing artifacts. Leave off for normal metrics scans; check it to smoke-test every analyzer mode when release-verifying the scanner itself. |
+| `RUN_ATTRIBUTION` | true | **On by default** - compute per-author code-ownership metrics via `git blame` (`--attribution`) so the git-user metrics render in the report. Blame walks full history, so the pipeline pins a non-shallow clone (`CloneOption shallow:false, depth:0`). Uncheck to actually skip the blame pass (`--no-attribution`) on very large repos. |
 | `RUN_EXCLUDE_DUPLICATES` | false | Exclude duplicate (identical-content) files from SLOC totals (`--no-duplicates`). Duplicate groups are still reported regardless of this setting. |
 | `NOTIFY_WEBHOOK_URL` | _(skip)_ | POST JSON result here after scan. Add `SLOC_WEBHOOK_TOKEN` Secret Text credential for Bearer auth. |
 | `NOTIFY_EMAIL` | _(skip)_ | Comma-separated recipients. Requires `SLOC_SMTP_HOST`, `SLOC_SMTP_USER`, `SLOC_SMTP_PASS` credentials. |
-| `POOL_INGEST_URL` | _(disabled)_ | Base URL of a central oxide-sloc `serve` instance (e.g. `https://sloc.corp.internal:4317`). When set, the verified `result.json` is POSTed to `<URL>/api/ingest` so this run's report pools with reports from every other environment (local, other CI agents) and shows up in that server's View Reports / Compare / Trend. Best-effort — a failed push logs a warning and never fails the build. Blank = disabled. |
-| `POOL_INGEST_TOKEN_CREDENTIAL` | _(empty)_ | Jenkins Secret Text credential ID holding the pool server's API key (`SLOC_API_KEY`). Bound to `SLOC_WEBHOOK_TOKEN` in the environment only — never placed on the command line. Leave empty for an unauthenticated pool server. |
+| `POOL_INGEST_URL` | _(disabled)_ | Base URL of a central oxide-sloc `serve` instance (e.g. `https://sloc.corp.internal:4317`). When set, the verified `result.json` is POSTed to `<URL>/api/ingest` so this run's report pools with reports from every other environment (local, other CI agents) and shows up in that server's View Reports / Compare / Trend. Best-effort - a failed push logs a warning and never fails the build. Blank = disabled. |
+| `POOL_INGEST_TOKEN_CREDENTIAL` | _(empty)_ | Jenkins Secret Text credential ID holding the pool server's API key (`SLOC_API_KEY`). Bound to `SLOC_WEBHOOK_TOKEN` in the environment only - never placed on the command line. Leave empty for an unauthenticated pool server. |
 | `ARTIFACT_REPO_TYPE` | `none` | Artifact repository backend: `none` / `artifactory` / `nexus` / `nexus2` / `s3` / `minio` / `azure-blob` / `gcs` / `gitlab-packages` / `github-packages` / `generic-http`. |
 | `ARTIFACT_REPO_URL` | _(empty)_ | Base URL of the artifact repository (see [Artifact Repository Integration](#artifact-repository-integration)). |
 | `ARTIFACT_REPO_PATH` | `oxide-sloc/${JOB_NAME}/${BUILD_NUMBER}` | Path prefix for uploaded artifacts. Tokens `${JOB_NAME}` and `${BUILD_NUMBER}` are substituted at runtime. |
@@ -574,20 +574,20 @@ The first build runs with no parameters — Jenkins uses it to discover the `par
 | `ARTIFACT_PUSH_HTML` | true | Include `report.html` in the push (only when `REPORT_HTML` is checked). |
 | `ARTIFACT_PUSH_PDF` | false | Include `report.pdf` in the push (only when `REPORT_PDF` is checked). |
 
-> **JSON is always generated** regardless of parameters — it is required for build-over-build trend plots, the build description summary, and the `send` delivery subcommand.
+> **JSON is always generated** regardless of parameters - it is required for build-over-build trend plots, the build description summary, and the `send` delivery subcommand.
 
-> **Cross-environment report pooling.** Reports produced anywhere — a local Windows run, a
-> Linux `serve` instance, or this Jenkins job — carry their own environment attribution (OS,
+> **Cross-environment report pooling.** Reports produced anywhere - a local Windows run, a
+> Linux `serve` instance, or this Jenkins job - carry their own environment attribution (OS,
 > host/CI, user) inside `result.json`, and pool into one place through either transport:
-> **(1) central push** — set `POOL_INGEST_URL` here so each build POSTs to a shared `serve`
-> instance's `/api/ingest`; or **(2) shared folder** — point the app's "watched directories"
+> **(1) central push** - set `POOL_INGEST_URL` here so each build POSTs to a shared `serve`
+> instance's `/api/ingest`; or **(2) shared folder** - point the app's "watched directories"
 > at a common/synced folder that every environment writes its `result.json` into. Either way
 > the pooled reports appear side-by-side in **View Reports**, **Compare Scans**, and **Trend
 > Reports**, with an **Environment** column / "Scanned by" chip showing which environment and
 > user produced each one. The push path is the robust choice when machines do not share a
 > filesystem (Windows can't read the Linux Jenkins agent's local disk).
 
-#### Optional — registering Secret Text credentials
+#### Optional - registering Secret Text credentials
 
 The pipeline's webhook and email delivery features read credentials from the Jenkins store by specific IDs. Register the following Secret Text credentials before triggering a build if you plan to use those features:
 
@@ -641,8 +641,8 @@ See `ci/jenkins/plugins.txt` for the full list. Minimum required:
 
 After at least two successful builds, the job page shows two charts under **SLOC Trends**:
 
-- **SLOC totals over time** — code, comment, blank lines, and file count across builds (`summary.csv`)
-- **Per-language code lines** — bar chart of code lines by language for recent builds (`per_language.csv`)
+- **SLOC totals over time** - code, comment, blank lines, and file count across builds (`summary.csv`)
+- **Per-language code lines** - bar chart of code lines by language for recent builds (`per_language.csv`)
 
 The build description on each run is also set automatically, e.g.: `code=4821  files=38  comments=312  blank=890`
 
@@ -692,12 +692,12 @@ For push-side triggering from another CI system (rather than a repo webhook), an
 credential.** The published HTML report renders under Jenkins' default CSP because
 `ci/jenkins/extract-report-assets.py` externalises the report's inline CSS/JS into
 sidecar files, and from Jenkins 2.387.x LTS onward (including the 2.555.x series) the
-artifact viewer serves a `Content-Security-Policy-Report-Only` header — non-blocking.
+artifact viewer serves a `Content-Security-Policy-Report-Only` header - non-blocking.
 CSP relaxation only affects the interactive artifact-viewer styling on very old
 (pre-2.387.x) controllers, where the default CSP was enforcing and blocked inline scripts.
 
-When the in-pipeline relaxation cannot apply (Groovy sandbox active — the default for
-SCM-defined pipelines — and no `jenkins-api-token`), the Setup stage logs a single calm
+When the in-pipeline relaxation cannot apply (Groovy sandbox active - the default for
+SCM-defined pipelines - and no `jenkins-api-token`), the Setup stage logs a single calm
 INFO line and continues. Nothing fails.
 
 **Recommended default for corporate / locked-down / sandboxed controllers:** drop the
@@ -718,13 +718,13 @@ header directly on that service instead.
 > **Windows agents:** every stage runs POSIX `.sh` scripts. On a Linux agent they run
 > natively; on a **Windows agent** the pipeline runs them through **Git Bash** (which
 > also supplies the MinGW `gcc`/`ld` the `x86_64-pc-windows-gnu` build links against).
-> A **system-wide install of Git for Windows is often blocked on locked-down agents —
+> A **system-wide install of Git for Windows is often blocked on locked-down agents -
 > you do not need it.** Choose whichever option below fits (the `Admin?` column shows
 > which require elevation):
 >
 > | Option | Admin? | How |
 > |---|---|---|
-> | **Portable Git Bash (recommended)** | No | Download `PortableGit-*.7z.exe` once on any machine, copy it to the air-gapped agent, then run `powershell -ExecutionPolicy Bypass -File ci\jenkins\stage-portable-git.ps1 <PortableGit-*.7z.exe>`. It extracts into `<workspace>\.tools\PortableGit`, which the pipeline auto-detects — no env var needed. Stage it in a shared dir instead and set `SLOC_PORTABLE_GIT` to that folder. |
+> | **Portable Git Bash (recommended)** | No | Download `PortableGit-*.7z.exe` once on any machine, copy it to the air-gapped agent, then run `powershell -ExecutionPolicy Bypass -File ci\jenkins\stage-portable-git.ps1 <PortableGit-*.7z.exe>`. It extracts into `<workspace>\.tools\PortableGit`, which the pipeline auto-detects - no env var needed. Stage it in a shared dir instead and set `SLOC_PORTABLE_GIT` to that folder. |
 > | **Per-user Git install** | No | Git for Windows' installer supports a per-user install into `%LOCALAPPDATA%\Programs\Git`. The pipeline auto-detects that location. |
 > | **Point at an existing bash** | No | Set `SLOC_BASH` to any `bash.exe` (or `SLOC_PORTABLE_GIT` to a PortableGit folder root). |
 > | **Pin to Linux** | n/a | Set the **`AGENT_LABEL`** build parameter to a Linux node label to skip Windows entirely. |
@@ -736,7 +736,7 @@ header directly on that service instead.
 > whichever bash it finds, so a portable folder of **any** name works.
 >
 > **Fully bash-free backup:** if you cannot get *any* bash onto the host, build with
-> the native-PowerShell installer instead — it reproduces the whole offline flow
+> the native-PowerShell installer instead - it reproduces the whole offline flow
 > (checksum-verify → reassemble split parts → extract with the built-in `tar.exe` →
 > bootstrap the bundled toolchain → `cargo build --release --offline`) using only
 > tools that ship with Windows 10/11, no Git Bash:
@@ -749,7 +749,7 @@ header directly on that service instead.
 > targets `x86_64-pc-windows-gnu`, which links with MinGW `gcc`/`ld`. The installer
 > auto-locates it from a staged PortableGit's `mingw64\bin` (or `-MingwBin <dir>` /
 > `$env:SLOC_MINGW_BIN`, or a `gcc` already on PATH). So a single staged PortableGit
-> folder covers *both* the pipeline's bash path and this native path's linker — you
+> folder covers *both* the pipeline's bash path and this native path's linker - you
 > never need a system/admin install of Git for Windows.
 
 #### Adapting to your own project
@@ -828,7 +828,7 @@ oxide-sloc does not have a native Confluence connector, but the JSON and HTML ou
 - A Confluence API token (Cloud) or Personal Access Token (Data Center)
 - `curl` or `python3` available on the Jenkins agent
 
-#### Step 1 — Run the scan and generate JSON + HTML
+#### Step 1 - Run the scan and generate JSON + HTML
 
 ```groovy
 stage('Scan') {
@@ -839,15 +839,15 @@ stage('Scan') {
                 --csv-out   out/report.csv \
                 --xlsx-out  out/report.xlsx \
                 --html-out  out/report.html \
-                --report-title "SLOC report — ${BUILD_TAG}"
+                --report-title "SLOC report - ${BUILD_TAG}"
         '''
     }
 }
 ```
 
-#### Step 2 — Push the HTML report as a Confluence page
+#### Step 2 - Push the HTML report as a Confluence page
 
-Use the Confluence REST API to create or update a page. The HTML report is a fully self-contained document — embed it inside a Confluence storage-format body.
+Use the Confluence REST API to create or update a page. The HTML report is a fully self-contained document - embed it inside a Confluence storage-format body.
 
 > **Note (Cloud):** the `html` macro is admin-gated on Confluence Cloud. If you cannot enable it, use the "attach the HTML as a Confluence page attachment" alternative below.
 
@@ -858,7 +858,7 @@ stage('Publish to Confluence') {
         CONFLUENCE_SPACE = 'ENG'
         CONFLUENCE_USER  = credentials('confluence-user-email')
         CONFLUENCE_TOKEN = credentials('confluence-api-token')
-        PAGE_TITLE       = "OxideSLOC — Jenkins CI Report"  // renamed from "SLOC Report — ${env.JOB_NAME}" in f96f53d; kept as example
+        PAGE_TITLE       = "OxideSLOC - Jenkins CI Report"  // renamed from "SLOC Report - ${env.JOB_NAME}" in f96f53d; kept as example
     }
     steps {
         sh '''
@@ -926,7 +926,7 @@ EOF
 }
 ```
 
-#### Alternative — attach the HTML as a Confluence page attachment
+#### Alternative - attach the HTML as a Confluence page attachment
 
 If you prefer to keep the HTML as an artifact and link to it from a Confluence page:
 
@@ -985,7 +985,7 @@ print(table)
 
 ---
 
-## Atlassian Suite (Confluence + Bitbucket) — built-in CI integration
+## Atlassian Suite (Confluence + Bitbucket) - built-in CI integration
 
 The roll-your-own recipes above still work, but the Jenkins pipeline **ships with
 a first-party Atlassian integration** that needs no Marketplace app and no
@@ -994,7 +994,7 @@ mandatory Jenkins plugin. After every build, `post { always }` calls
 
 1. optionally fires the `bitbucketStatusNotify(...)` plugin step **if the plugin
    is installed** (wrapped in `catch (Throwable)` so an absent plugin can never
-   fail the build — see [Plugin-optional design](#plugin-optional-design-tier-3-fallback)),
+   fail the build - see [Plugin-optional design](#plugin-optional-design-tier-3-fallback)),
 2. posts a commit build-status via `ci/jenkins/notify-bitbucket.sh` (plugin-independent REST), and
 3. upserts a Confluence summary page and attaches the full HTML + PDF report via
    `ci/jenkins/notify-confluence.py`.
@@ -1012,16 +1012,16 @@ Atlassian target **never** turns the build red.
 ### The two surfaces
 
 oxide-sloc talks to Atlassian over **two independent surfaces**, both plain REST
-with a bearer/basic token — neither needs a Connect/Forge app:
+with a bearer/basic token - neither needs a Connect/Forge app:
 
 | Surface | Confluence | Bitbucket | Code |
 |---|---|---|---|
 | **Application** (`sloc-web`) | Native REST client: create/update page, versioning, HTML+PDF attachments, **SSRF guard** | report hosted by the app | `crates/sloc-web/src/confluence.rs`, `integrations.rs` |
-| **Jenkins CI** | `notify-confluence.py` — upsert page + attach HTML/PDF | `notify-bitbucket.sh` — POST commit build-status | `ci/jenkins/`, wired at `Jenkinsfile` `post{always}` → `runBitbucketNotify()` |
+| **Jenkins CI** | `notify-confluence.py` - upsert page + attach HTML/PDF | `notify-bitbucket.sh` - POST commit build-status | `ci/jenkins/`, wired at `Jenkinsfile` `post{always}` → `runBitbucketNotify()` |
 
 **SSRF note:** the web app enforces an SSRF allow/deny policy on user-supplied
 URLs (blocks loopback/link-local/cloud-metadata; **allows** RFC-1918 so
-self-hosted Server on a LAN works). The **CI scripts do not** — they run in a
+self-hosted Server on a LAN works). The **CI scripts do not** - they run in a
 trusted CI context where the base URL is an operator-set job parameter, not
 attacker input. This is by design and documented in each script's header.
 
@@ -1033,9 +1033,9 @@ install the optional plugins and to provision spaces/repos/tokens.
 
 | Tier | Who | What still works |
 |---|---|---|
-| **1 — system/site admin** | can install anything | everything, incl. the optional plugin path |
-| **2 — project/space admin** | manages one space/repo, cannot install apps | everything via REST; plugin path not required |
-| **3 — no admin** | plain user, content/repo perms only, **no Jenkins plugin** | everything via REST fallback — this is the path the P0 `catch (Throwable)` fix keeps green |
+| **1 - system/site admin** | can install anything | everything, incl. the optional plugin path |
+| **2 - project/space admin** | manages one space/repo, cannot install apps | everything via REST; plugin path not required |
+| **3 - no admin** | plain user, content/repo perms only, **no Jenkins plugin** | everything via REST fallback - this is the path the P0 `catch (Throwable)` fix keeps green |
 
 **Minimum permission per REST call:**
 
@@ -1057,13 +1057,13 @@ parameters** (declared in `Jenkinsfile parameters{}`, auto-exposed as env vars):
 | `CONFLUENCE_USER` | Cloud basic auth (blank ⇒ Server PAT/Bearer) | `ci-bot@acme.com` |
 | `CONFLUENCE_SPACE_KEY` | required to publish | `DEV` |
 | `CONFLUENCE_PARENT_ID` | optional nesting | `65601` |
-| `CONFLUENCE_PAGE_TITLE` | optional (blank ⇒ `oxide-sloc — <JOB_NAME>`) | `oxide-sloc — payments-api` |
+| `CONFLUENCE_PAGE_TITLE` | optional (blank ⇒ `oxide-sloc - <JOB_NAME>`) | `oxide-sloc - payments-api` |
 | `BITBUCKET_BASE_URL` | both | `https://bitbucket.corp.com` or `https://api.bitbucket.org` |
 | `BITBUCKET_WORKSPACE` | Cloud only | `acme` |
 | `BITBUCKET_REPO` | Cloud only | `payments-api` |
 | `BITBUCKET_USER` | Cloud **app-password** basic auth (blank ⇒ Bearer token) | `ci-bot@acme.com` |
 
-**Tokens are NOT parameters** — add them as Jenkins **Secret Text** credentials
+**Tokens are NOT parameters** - add them as Jenkins **Secret Text** credentials
 so they are masked in the log:
 
 | Credential ID | Value |
@@ -1082,8 +1082,8 @@ status lands on the commit that was actually analyzed.
 |---|---|---|---|---|
 | Base URL | `https://acme.atlassian.net/wiki` | `https://confluence.corp.com` | `https://api.bitbucket.org` | `https://bitbucket.corp.com` |
 | Auth | Basic (`email:api-token`) → set `CONFLUENCE_USER` | Bearer PAT → leave `CONFLUENCE_USER` blank | Basic (`user:app_password`) → set `BITBUCKET_USER`; **or** Bearer access token | Bearer PAT/HTTP token → leave `BITBUCKET_USER` blank |
-| Build-status success code | — | — | **201 Created** | **204 No Content** |
-| Content REST | v1 today (`/rest/api/content`); **v2 is the future** (`/wiki/api/v2`) — see the TODO in `notify-confluence.py` | v1 (`/rest/api/content`) | — | — |
+| Build-status success code | - | - | **201 Created** | **204 No Content** |
+| Content REST | v1 today (`/rest/api/content`); **v2 is the future** (`/wiki/api/v2`) - see the TODO in `notify-confluence.py` | v1 (`/rest/api/content`) | - | - |
 
 `notify-bitbucket.sh` treats **any 2xx** as success and prints the actual code,
 so both 201 and 204 log as `→ Bitbucket (2xx)`.
@@ -1111,7 +1111,7 @@ basic** credential; leave it blank for a **bearer token / PAT**:
 The two Bitbucket Jenkins plugins (`bitbucket`,
 `bitbucket-build-status-notifier`) are **optional**. When
 `bitbucketStatusNotify` is undefined (plugin absent), Jenkins throws
-`java.lang.NoSuchMethodError` — a `java.lang.Error`, **not** an `Exception`. The
+`java.lang.NoSuchMethodError` - a `java.lang.Error`, **not** an `Exception`. The
 call is therefore wrapped in `catch (Throwable e)` (not `catch (Exception)`), so
 the error is swallowed, `post { always }` continues, and the plugin-independent
 `notify-bitbucket.sh` REST path posts the status. This is what makes the
@@ -1130,13 +1130,13 @@ and the test plan §1.
 | `notify-confluence: not configured …` | base URL / space / token missing | set `CONFLUENCE_BASE_URL`, `CONFLUENCE_SPACE_KEY`, and the `confluence-api-token` credential |
 | `notify-confluence: Confluence unreachable (air-gapped?) …` | network/DNS/connection failure | expected on air-gapped controllers; non-fatal. Check base URL + reachability |
 | `notify-confluence: create/update failed (401/403) …` | auth/permission problem | Cloud: set `CONFLUENCE_USER` (Basic). Server: use a PAT (Bearer). Ensure **Add Page** permission |
-| `notify-confluence: warning — no scan result JSON found …` | result file name drifted from the slug | non-fatal; the page publishes with an empty table. Check `OUTPUT_SUBDIR`/naming (P1 glob fallback covers most cases) |
-| `notify-confluence: attachment '…' upload returned 400 …` | strict Server/DC rejected a same-name re-POST | handled automatically — the script retries via the per-attachment `/data` endpoint |
+| `notify-confluence: warning - no scan result JSON found …` | result file name drifted from the slug | non-fatal; the page publishes with an empty table. Check `OUTPUT_SUBDIR`/naming (P1 glob fallback covers most cases) |
+| `notify-confluence: attachment '…' upload returned 400 …` | strict Server/DC rejected a same-name re-POST | handled automatically - the script retries via the per-attachment `/data` endpoint |
 | `notify-bitbucket: not configured …` | base URL / token / commit missing | set `BITBUCKET_BASE_URL`, `bitbucket-build-token`, and ensure `GIT_COMMIT` resolves |
 | `notify-bitbucket: Cloud needs BITBUCKET_WORKSPACE + BITBUCKET_REPO …` | Cloud target without ws/repo | set both Cloud parameters |
 | `notify-bitbucket: Bitbucket returned HTTP 401 …` | auth problem | Cloud app password → set `BITBUCKET_USER` (Basic). Token/PAT → leave it blank (Bearer) |
 | `Bitbucket direct notify skipped (no 'bitbucket-build-token' credential) …` | credential not defined | add the `bitbucket-build-token` Secret Text credential |
-| `Bitbucket status notify via plugin skipped (plugin not installed) …` | expected on Tier 3 | none — the REST path posts the status |
+| `Bitbucket status notify via plugin skipped (plugin not installed) …` | expected on Tier 3 | none - the REST path posts the status |
 
 ---
 
@@ -1144,14 +1144,14 @@ and the test plan §1.
 
 The Jenkins helpers above are Jenkins-specific shell/Python. The **binary itself**
 also ships first-party commands so the *same* integrations work identically from
-GitHub Actions, GitLab CI, Bitbucket Pipelines, or a plain shell — no plugin, no
+GitHub Actions, GitLab CI, Bitbucket Pipelines, or a plain shell - no plugin, no
 Marketplace app. All three target **on-premises Server/Data Center** (built-in
 REST) first and auto-detect Atlassian **Cloud** as a fallback. All three route
 every outbound request through the same SSRF guard the webhook/`send` paths use
 (blocks loopback/link-local/cloud-metadata; RFC-1918 on-prem hosts require the
 explicit `--allow-private-net` / `SLOC_ALLOW_PRIVATE_WEBHOOK=1` opt-in).
 
-### `jira` — post an SLOC summary to a Jira issue
+### `jira` - post an SLOC summary to a Jira issue
 
 ```bash
 # Server/DC (REST v2, wiki-markup comment; Bearer PAT)
@@ -1160,7 +1160,7 @@ export SLOC_JIRA_TOKEN=<personal-access-token>
 export SLOC_JIRA_ISSUE=ENG-1234
 oxide-sloc jira result.json --mode comment --report-url https://reports.corp/r/42.html
 
-# Cloud (REST v3, ADF comment; Basic email+token) — auto-detected from *.atlassian.net
+# Cloud (REST v3, ADF comment; Basic email+token) - auto-detected from *.atlassian.net
 oxide-sloc jira result.json \
   --jira-url https://acme.atlassian.net --jira-username ci-bot@acme.com \
   --jira-token <api-token> --issue-key ENG-1234
@@ -1174,10 +1174,10 @@ oxide-sloc jira result.json \
 
 Auth mirrors Confluence: **set `--jira-username`** (email/username) for Basic
 (Cloud API token / Server password); **leave it blank** for a Bearer PAT.
-`--dry-run` prints the method, URL, and body without any network call — the
+`--dry-run` prints the method, URL, and body without any network call - the
 recommended CI smoke hook.
 
-### Native Bitbucket — `pr-comment --provider bitbucket` and `bitbucket-status`
+### Native Bitbucket - `pr-comment --provider bitbucket` and `bitbucket-status`
 
 The Jenkins `notify-bitbucket.sh` still works, but the binary now speaks
 Bitbucket natively too, consistent with GitHub/GitLab:
@@ -1206,13 +1206,13 @@ leave it blank for a Bearer access token / Server PAT.
 
 ### Cross-CI integration matrix
 
-Every CI system reaches the same set of integrations — via native binary
+Every CI system reaches the same set of integrations - via native binary
 commands (portable), the shared `ci/artifact-push.sh`, or (Jenkins) its bundled
 helpers. Each is opt-in and skips cleanly when unconfigured.
 
 | Integration | Jenkins | GitLab CI | GitHub Actions | Native command |
 |---|---|---|---|---|
-| Artifact repo (Nexus/Artifactory/S3/MinIO/Azure/HTTP) | ✅ `artifact-push.sh` | ✅ `artifact-push` | ✅ `integrations.yml` | — (shell) |
+| Artifact repo (Nexus/Artifactory/S3/MinIO/Azure/HTTP) | ✅ `artifact-push.sh` | ✅ `artifact-push` | ✅ `integrations.yml` | - (shell) |
 | Confluence page | ✅ `notify-confluence.py` | ✅ `notify:confluence` | ✅ `integrations.yml` | `oxide-sloc send --confluence-*` |
 | Jira issue comment | ✅ `notify:jira`¹ | ✅ `notify:jira` | ✅ `integrations.yml` | `oxide-sloc jira` |
 | Bitbucket build status | ✅ `notify-bitbucket.sh` | ✅ `notify:bitbucket` | ✅ `integrations.yml` | `oxide-sloc bitbucket-status` |
@@ -1235,7 +1235,7 @@ Workflows ship in `.github/workflows/`:
 | `release.yml`       | push a `v*` tag                | cross-compile for 5 platforms → GPG + cosign sign → VirusTotal scan → publish release |
 | `vt-scan.yml`       | manual (`workflow_dispatch`)   | on-demand VirusTotal scan against a release tag or HEAD build                        |
 
-### `integrations.yml` — external-system parity
+### `integrations.yml` - external-system parity
 
 This workflow brings GitHub Actions level with the Jenkins and GitLab pipelines.
 A `scan` job builds the binary and analyzes the repo (uploading the reports **and
@@ -1270,7 +1270,7 @@ Configure under **Settings → Secrets and variables → Actions**:
       --csv-out   out/report.csv \
       --xlsx-out  out/report.xlsx \
       --html-out  out/report.html \
-      --report-title "SLOC — ${{ github.ref_name }}"
+      --report-title "SLOC - ${{ github.ref_name }}"
 
 - name: Upload SLOC report
   uses: actions/upload-artifact@v4
@@ -1306,7 +1306,7 @@ Configure under **Settings → Secrets and variables → Actions**:
 
 The `virustotal` job in `release.yml` submits every release binary to VirusTotal for malware scanning and embeds the results table in the GitHub Release body. It runs automatically on every `v*` tag push when `VT_API_KEY` is set.
 
-**Setup:** Go to **Settings → Secrets and variables → Actions** and add a repository secret named `VT_API_KEY` containing your VirusTotal v3 API key. Free accounts support 4 requests/minute and 500/day — sufficient for a 5-binary release.
+**Setup:** Go to **Settings → Secrets and variables → Actions** and add a repository secret named `VT_API_KEY` containing your VirusTotal v3 API key. Free accounts support 4 requests/minute and 500/day - sufficient for a 5-binary release.
 
 The job:
 1. Downloads all cross-compiled binaries from the `build` job
@@ -1412,7 +1412,7 @@ posts the delta with `oxide-sloc pr-comment --provider gitlab` (using
 
 Confluence publishing uses the native `oxide-sloc send --confluence-*` path
 (reads `SLOC_CONFLUENCE_*`). For a richer page layout, call the shared
-`ci/jenkins/notify-confluence.py` instead — it is plugin-independent and reads
+`ci/jenkins/notify-confluence.py` instead - it is plugin-independent and reads
 pure env vars. Bitbucket commit statuses reuse `ci/jenkins/notify-bitbucket.sh`
 verbatim; the `notify:bitbucket` job maps GitLab variables onto the script's
 inputs:
@@ -1448,7 +1448,7 @@ inputs:
 | Web UI health check | `smoke:web-ui` | equivalent |
 | Downstream chaining | `trigger-downstream` (`trigger:`) | native |
 | Air-gap vendor / offline | default `before_script` | equivalent |
-| CSP relax / plugin install / disk preflight / Groovy badges | — | not needed on GitLab |
+| CSP relax / plugin install / disk preflight / Groovy badges | - | not needed on GitLab |
 
 ---
 
@@ -1472,7 +1472,7 @@ oxide-sloc can push build artifacts to an external artifact repository at the en
 | Diff comparison | `diff.json`, `diff.csv` | When GIT_REF comparison runs |
 | SHA-256 manifest | `checksums.sha256` | When `ARTIFACT_GENERATE_MANIFEST=true` |
 
-`<proj-slug>` is the project slug `<repo-name>_<short-sha>` (e.g. `oxide-sloc_2eb74e9`) — the same
+`<proj-slug>` is the project slug `<repo-name>_<short-sha>` (e.g. `oxide-sloc_2eb74e9`) - the same
 value published as the `OxideSLOC_CI_Report_<proj-slug>` sidebar link, derived in
 `ci/jenkins/pipeline-helpers.groovy`.
 
@@ -1480,7 +1480,7 @@ All configuration is passed via `ARTIFACT_REPO_*` environment variables. The scr
 
 ### Dry-run mode
 
-Set `ARTIFACT_DRY_RUN=true` to print exactly what would be uploaded without making any network calls — useful for verifying path and credential configuration before a real push.
+Set `ARTIFACT_DRY_RUN=true` to print exactly what would be uploaded without making any network calls - useful for verifying path and credential configuration before a real push.
 
 ### Checksum manifest
 
@@ -1543,7 +1543,7 @@ Uses the Nexus 3 REST API for **raw-format** repositories (`POST /service/rest/v
 | `SLOC_ARTIFACT_REPO_USER` | Nexus username |
 | `SLOC_ARTIFACT_REPO_PASS` | Nexus password or user token |
 
-**Standalone example — push all artifact types:**
+**Standalone example - push all artifact types:**
 
 ```bash
 # Stage everything into one directory first
@@ -1667,14 +1667,14 @@ Uses the Azure CLI (`az storage blob upload`). Derives the storage account name 
 
 | Jenkins credential ID | Content |
 |-----------------------|---------|
-| `SLOC_ARTIFACT_REPO_USER` | _(unused — auth is key or SAS-token based)_ |
+| `SLOC_ARTIFACT_REPO_USER` | _(unused - auth is key or SAS-token based)_ |
 | `SLOC_ARTIFACT_REPO_PASS` | Storage account key **or** SAS token (starting with `?sv=` or `sv=`) |
 
 ---
 
 ### Google Cloud Storage
 
-Uploads each artifact with `gcloud storage cp` (falling back to `gsutil cp` on older SDKs). Authentication comes entirely from the ambient gcloud credential chain — an activated service account, `GOOGLE_APPLICATION_CREDENTIALS`, or a workload-identity/metadata credential on a GCP runner — so no key material is read from `ARTIFACT_REPO_*`.
+Uploads each artifact with `gcloud storage cp` (falling back to `gsutil cp` on older SDKs). Authentication comes entirely from the ambient gcloud credential chain - an activated service account, `GOOGLE_APPLICATION_CREDENTIALS`, or a workload-identity/metadata credential on a GCP runner - so no key material is read from `ARTIFACT_REPO_*`.
 
 **Build parameters:**
 
@@ -1707,7 +1707,7 @@ Uploads each artifact with `curl -X PUT` to the generic Package Registry API: `<
 
 ### GitHub Packages
 
-GitHub Packages has no generic/raw file store, so reports are published to the repo's **Maven** registry — the one GitHub Packages surface that accepts arbitrary file uploads over a plain HTTP PUT: `<ARTIFACT_REPO_URL>/<ARTIFACT_REPO_PATH>/<file>`.
+GitHub Packages has no generic/raw file store, so reports are published to the repo's **Maven** registry - the one GitHub Packages surface that accepts arbitrary file uploads over a plain HTTP PUT: `<ARTIFACT_REPO_URL>/<ARTIFACT_REPO_PATH>/<file>`.
 
 **Build parameters:**
 
@@ -1720,7 +1720,7 @@ GitHub Packages has no generic/raw file store, so reports are published to the r
 
 **Auth:** HTTP Basic with `SLOC_ARTIFACT_REPO_USER` (GitHub username; defaults to `x-access-token` when omitted) and `SLOC_ARTIFACT_REPO_PASS` (a PAT or the Actions `GITHUB_TOKEN` carrying `write:packages`).
 
-> **Azure Artifacts / Cloudsmith / other package feeds** are reachable today through the `generic-http` backend (both accept HTTP PUT uploads) — set `ARTIFACT_REPO_TYPE=generic-http` with the feed's upload URL and a Bearer token or Basic credentials.
+> **Azure Artifacts / Cloudsmith / other package feeds** are reachable today through the `generic-http` backend (both accept HTTP PUT uploads) - set `ARTIFACT_REPO_TYPE=generic-http` with the feed's upload URL and a Bearer token or Basic credentials.
 
 ---
 
@@ -1744,7 +1744,7 @@ Sends each artifact via `curl -X PUT` to `<ARTIFACT_REPO_URL>/<ARTIFACT_REPO_PAT
 ### Registering artifact repo credentials
 
 Register the following Secret Text credentials in Jenkins before triggering a push build.
-The pipeline wraps each credential binding in a `try/catch` — **not** `optional: true`,
+The pipeline wraps each credential binding in a `try/catch` - **not** `optional: true`,
 which is unsupported in credentials-binding 719.x and generates "Unknown parameter" log noise.
 Builds with absent credentials log a warning and fall back to an unauthenticated push rather
 than aborting.
@@ -1795,18 +1795,18 @@ as a manual action.
 |---|---|---|
 | `ARTIFACT_REPO_TYPE` | Yes | One of `artifactory` / `nexus` / `nexus2` / `s3` / `minio` / `azure-blob` / `gcs` / `gitlab-packages` / `github-packages` / `generic-http` |
 | `ARTIFACT_REPO_URL` | Yes | Base URL of the repository service |
-| `ARTIFACT_REPO_USER` | Backend-dependent — mask it | Username / access-key ID |
-| `ARTIFACT_REPO_PASS` | Backend-dependent — mask it | Password / API token / secret key |
+| `ARTIFACT_REPO_USER` | Backend-dependent - mask it | Username / access-key ID |
+| `ARTIFACT_REPO_PASS` | Backend-dependent - mask it | Password / API token / secret key |
 | `ARTIFACT_REPO_PATH` | No | Upload path prefix (default: `oxide-sloc/<project>/<pipeline-iid>`) |
 | `ARTIFACT_REPO_EXTRA` | No | Provider-specific (Nexus repo name, Azure container, MinIO endpoint, S3 flags) |
 | `ARTIFACT_GENERATE_MANIFEST` | No | `true` to upload a `checksums.sha256` manifest alongside |
 
 The job stages every artifact produced by the pipeline (binary, `result.json`,
 `report.{html,pdf,csv,xlsx}`, `junit.xml`, `lcov.info`, `sonar-coverage.xml`,
-`diff.{json,csv}` — each skipped if absent).
+`diff.{json,csv}` - each skipped if absent).
 
 **Nexus back-compatibility:** the older `NEXUS_REPO_URL` / `NEXUS_USER` /
-`NEXUS_PASS` / `NEXUS_REPO_NAME` variables are still honored — if set (and the
+`NEXUS_PASS` / `NEXUS_REPO_NAME` variables are still honored - if set (and the
 generic `ARTIFACT_REPO_*` are not), the job pushes to Nexus 3 exactly as the
 former `nexus:push` job did.
 
@@ -1828,7 +1828,7 @@ The `testing/examples/bitbucket/bitbucket-pipelines.yml` file includes a **Publi
 |---|---|---|
 | `NEXUS_REPO_URL` | No | Base URL, e.g. `https://nexus.example.com` |
 | `NEXUS_USER` | No | Nexus username |
-| `NEXUS_PASS` | **Yes** | Nexus password or user token — mark as secured |
+| `NEXUS_PASS` | **Yes** | Nexus password or user token - mark as secured |
 | `NEXUS_REPO_NAME` | No | Raw repository name (default: `sloc-raw-hosted`) |
 | `NEXUS_REPO_PATH` | No | Upload path prefix (default: `oxide-sloc/<repo-slug>/<build-number>`) |
 | `NEXUS_VERSION` | No | `nexus2` for NRM 2 (default: `nexus` for NRM 3) |
@@ -1855,11 +1855,11 @@ The step stages the compiled binary and scan reports (`result.json`, `report.htm
 | `SLOC_GIT_REQUIRE_ALLOWLIST` | All modes | `1`/`true` to fail-closed unless the host is allowlisted          |
 | `SLOC_GIT_SSL_NO_VERIFY` | All modes | Last-resort: disable TLS verification (self-signed CA not in any trust store) |
 | `SLOC_GIT_TIMEOUT`    | All modes   | Per-git-subprocess wall-clock ceiling in seconds (default 300)         |
-| `RUN_WEB_HEALTHCHECK` | Jenkins     | Web UI health-check stage build parameter; **off by default** — check it to run the check |
-| `RUN_ANALYZE_SELFTEST` | Jenkins    | Analyzer self-test passes (per-file + mixed-line matrix) build parameter; **off by default** — check it only to smoke-test the scanner |
+| `RUN_WEB_HEALTHCHECK` | Jenkins     | Web UI health-check stage build parameter; **off by default** - check it to run the check |
+| `RUN_ANALYZE_SELFTEST` | Jenkins    | Analyzer self-test passes (per-file + mixed-line matrix) build parameter; **off by default** - check it only to smoke-test the scanner |
 | `SLOC_SMTP_HOST`      | `send`      | SMTP host (alternative to `--smtp-host`)                               |
 | `SLOC_SMTP_USER`      | `send`      | SMTP username (alternative to `--smtp-user`)                           |
-| `SLOC_SMTP_PASS`      | `send`      | SMTP password — prefer this over `--smtp-pass` to keep creds out of process listings |
+| `SLOC_SMTP_PASS`      | `send`      | SMTP password - prefer this over `--smtp-pass` to keep creds out of process listings |
 | `SLOC_WEBHOOK_TOKEN`  | `send`      | Bearer token for webhook delivery (alternative to `--webhook-token`)   |
 | `SLOC_ALLOW_PRIVATE_WEBHOOK` | `send`, `jira`, `bitbucket-status`, `pr-comment` | `1`/`true` to allow HTTP + RFC-1918 targets (self-hosted / on-prem hosts) |
 | `SLOC_CONFLUENCE_URL/USER/TOKEN/SPACE` | `send` | Confluence base URL, account email/username, API token/PAT, space key |
@@ -1939,15 +1939,15 @@ oxide-sloc pr-comment out/result.json \
 ```
 
 `jira` and `bitbucket-status` accept `--dry-run` (print method + URL + body, no
-network) — use it as a pipeline smoke test.
+network) - use it as a pipeline smoke test.
 
 ### CI config presets
 
 | File                       | Use case                                          |
 |----------------------------|---------------------------------------------------|
-| `ci/sloc-ci-default.toml`  | Balanced defaults — mirrors web UI out of the box |
-| `ci/sloc-ci-strict.toml`   | Fail-fast — pipeline errors if binary files found |
-| `ci/sloc-ci-full-scope.toml` | Audit mode — counts everything including vendor |
+| `ci/sloc-ci-default.toml`  | Balanced defaults - mirrors web UI out of the box |
+| `ci/sloc-ci-strict.toml`   | Fail-fast - pipeline errors if binary files found |
+| `ci/sloc-ci-full-scope.toml` | Audit mode - counts everything including vendor |
 
 ---
 

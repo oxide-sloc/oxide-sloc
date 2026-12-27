@@ -1,4 +1,4 @@
-// oxide-sloc — Jenkins Job DSL seed job
+// oxide-sloc - Jenkins Job DSL seed job
 //
 // Creates (or updates) the oxide-sloc pipeline job via the Job DSL plugin.
 //
@@ -7,7 +7,7 @@
 //   2. Create a Freestyle project named "oxide-sloc-seed" (or similar).
 //   3. Under Build Steps → Process Job DSLs, point it at this file
 //      (using "Look on filesystem" or paste the content).
-//   4. Run the seed job once — it creates the oxide-sloc pipeline job.
+//   4. Run the seed job once - it creates the oxide-sloc pipeline job.
 //   5. Run the generated job once with no parameters to seed the form;
 //      the full "Build with Parameters" form appears from build #2 onward.
 //
@@ -17,7 +17,7 @@
 // Script-security caveat: with Job DSL script-security ON (the default), the
 //   System.getenv(...) fallback below is a sandboxed call and is REJECTED. Run this
 //   via the Script Console (admin, unsandboxed) OR pass JOB_NAME/REPO_URL/REPO_BRANCH
-//   as String parameters on the seed job — with those bindings present the script uses
+//   as String parameters on the seed job - with those bindings present the script uses
 //   binding.hasVariable(...) and never reaches System.getenv, so it runs under the sandbox.
 //
 // Job name: defaults to 'oxide-sloc'. To override, set JOB_NAME before running:
@@ -25,19 +25,19 @@
 //   - Script Console: pass a binding variable, e.g. -DJOB_NAME=oxide-sloc-manual.
 //   Use 'oxide-sloc-manual' if 'oxide-sloc' already exists in this Jenkins instance.
 //
-// Repo URL: REQUIRED — no hardcoded internet default, so this works on an
+// Repo URL: REQUIRED - no hardcoded internet default, so this works on an
 //   air-gapped controller. Set REPO_URL to the tooling repo (or your fork/mirror):
 //   - Job DSL seed job: add a String parameter named REPO_URL to the seed job.
 //   - Script Console: set an env var or pass a binding variable.
 //   Air-gapped? Use your local mirror, e.g. file:///srv/git/oxide-sloc.git or
-//   https://git.internal.example/oxide-sloc/oxide-sloc.git — never the public github.com URL.
+//   https://git.internal.example/oxide-sloc/oxide-sloc.git - never the public github.com URL.
 // Repo branch: optional; defaults to the concrete ref `main`. Override via REPO_BRANCH
-// (param or env). Use a concrete ref, NOT the wildcard */main — lightweight (jgit)
+// (param or env). Use a concrete ref, NOT the wildcard */main - lightweight (jgit)
 // checkout resolves via findRef() and NPEs on a wildcard at Jenkinsfile load.
 //
 // Build parameters: this seed defines a Pipeline-from-SCM (cpsScm) job, so the
-// job's build parameters — including AGENT_LABEL, which pins the build to a node
-// (set it to a Linux label to avoid the Windows Git-Bash requirement) — are
+// job's build parameters - including AGENT_LABEL, which pins the build to a node
+// (set it to a Linux label to avoid the Windows Git-Bash requirement) - are
 // DISCOVERED from the Jenkinsfile parameters{} block on the first build. They are
 // intentionally NOT declared here; the Jenkinsfile is the single source of truth.
 // Run the generated job once with no parameters to seed the "Build with
@@ -55,18 +55,18 @@ if (!repoUrl?.trim()) {
         '  - Job DSL seed job: add a String parameter named REPO_URL.\n' +
         '  - Script Console:   set the REPO_URL environment variable, or define a REPO_URL binding.\n' +
         'Air-gapped? Use your local mirror, e.g. file:///srv/git/oxide-sloc.git or ' +
-        'https://git.internal.example/oxide-sloc/oxide-sloc.git — never the public github.com URL.')
+        'https://git.internal.example/oxide-sloc/oxide-sloc.git - never the public github.com URL.')
 }
 
 pipelineJob(jobName) {
     description('''\
-oxide-sloc — SLOC analysis pipeline.
+oxide-sloc - SLOC analysis pipeline.
 
 Scans source repositories and produces HTML, JSON, CSV, XLSX, and PDF reports \
 with build-over-build trend data (Plot plugin), JUnit test results (cargo-nextest), \
 and code coverage (cargo-llvm-cov / cargo-tarpaulin).
 
-Feature tiers — all configurable via "Build with Parameters":
+Feature tiers - all configurable via "Build with Parameters":
   • 60-language SLOC analysis with 4 mixed-line policies and IEEE 1045-1992 options
   • HTML / PDF (pure-Rust) / CSV / XLSX report artifacts
   • JUnit test results: set TEST_RUNNER=cargo-nextest, PUBLISH_TEST_RESULTS=true
@@ -88,7 +88,7 @@ Full setup guide: docs/jenkins-manual-setup.md''')
 
     // Prevent concurrent builds on the same agent.  The pipeline writes to a
     // fixed binary path (target/release/oxide-sloc) and extracts the vendor.tar.gz.* parts
-    // into a shared vendor/ directory — simultaneous builds would collide.
+    // into a shared vendor/ directory - simultaneous builds would collide.
     properties {
         disableConcurrentBuilds()
     }
@@ -112,7 +112,7 @@ Full setup guide: docs/jenkins-manual-setup.md''')
                     }
                 }
 
-                // Bitbucket Server alternative — uncomment and set env vars to use:
+                // Bitbucket Server alternative - uncomment and set env vars to use:
                 // bitbucketServer {
                 //     serverUrl(System.getenv('BITBUCKET_URL') ?: 'https://bitbucket.example.com')
                 //     credentialsId('bitbucket-credentials')

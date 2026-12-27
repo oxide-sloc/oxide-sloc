@@ -51,7 +51,7 @@ fn require_host_allowlist() -> bool {
 /// When `SLOC_GIT_SSL_NO_VERIFY` is set (any value), TLS certificate verification is
 /// disabled for git network operations via `-c http.sslVerify=false`. This is the escape
 /// hatch for corporate networks whose VPN/proxy performs TLS inspection with a self-signed
-/// CA that is not in the machine's trust store — the common reason a Bitbucket/GitHub fetch
+/// CA that is not in the machine's trust store - the common reason a Bitbucket/GitHub fetch
 /// fails on an internal network. Off by default; a startup warning is printed when set.
 fn ssl_no_verify() -> bool {
     static NO_VERIFY: OnceLock<bool> = OnceLock::new();
@@ -91,7 +91,7 @@ enum GitCredential {
 /// uppercase, with every non-alphanumeric byte replaced by `_`
 /// (`bitbucket.instance2.com` → `BITBUCKET_INSTANCE2_COM`, `host:7990` → `HOST_7990`).
 ///
-/// Note: this is intentionally lossy — `a.b.com`, `a-b.com`, and `a_b.com` all map to
+/// Note: this is intentionally lossy - `a.b.com`, `a-b.com`, and `a_b.com` all map to
 /// `A_B_COM`. That collision is documented; keep instance hostnames distinct beyond
 /// punctuation, or use `SLOC_GIT_CRED_FILE` (which keys on the exact hostname).
 fn hostkey(host: &str) -> String {
@@ -110,9 +110,9 @@ fn hostkey(host: &str) -> String {
 /// to git's own credential resolution (OS credential helper, `~/.netrc`, ssh-agent).
 ///
 /// Resolution order for host `H` (first match wins):
-/// 1. `SLOC_GIT_CRED_<HOSTKEY>` = `username:token` — HTTPS PAT.
+/// 1. `SLOC_GIT_CRED_<HOSTKEY>` = `username:token` - HTTPS PAT.
 /// 2. `SLOC_GIT_SSHKEY_<HOSTKEY>` = path to an SSH private key.
-/// 3. `SLOC_GIT_CRED_FILE` — a bulk `host = "user:token"` map (see [`cred_from_file`]).
+/// 3. `SLOC_GIT_CRED_FILE` - a bulk `host = "user:token"` map (see [`cred_from_file`]).
 ///
 /// Not cached: env is read live so the value is correct under runtime changes and the
 /// unit tests can mutate it. Cheap relative to a network clone.
@@ -149,7 +149,7 @@ fn resolve_credential(host: &str, port: Option<u16>) -> Option<GitCredential> {
 ///
 /// Format: one `host = "user:token"` entry per line (`#` comments and blank lines are
 /// ignored); quotes optional; host match is case-insensitive on the exact hostname.
-/// The file is treated as a secret — its contents are never logged. On Unix a warning is
+/// The file is treated as a secret - its contents are never logged. On Unix a warning is
 /// emitted if it is group/world-readable.
 fn cred_from_file(host: &str) -> Option<GitCredential> {
     let path = std::env::var("SLOC_GIT_CRED_FILE").ok()?;
@@ -205,7 +205,7 @@ fn warn_if_world_readable(_path: &str) {}
 ///
 /// - HTTPS: an empty `credential.helper=` first (resets any inherited system/GCM helper
 ///   so it can't win or pop a GUI), then a shell-snippet helper that echoes the credential
-///   read from `$GIT_U`/`$GIT_P`. The helper text contains only the variable *names* — the
+///   read from `$GIT_U`/`$GIT_P`. The helper text contains only the variable *names* - the
 ///   secret is supplied via `env` and never appears in argv or on disk.
 /// - SSH: `GIT_SSH_COMMAND` pinning the key with `IdentitiesOnly=yes` (so an ssh-agent key
 ///   can't shadow it) and `BatchMode=yes` (fail fast, matching the non-interactive model).
@@ -245,7 +245,7 @@ fn cred_injection(host: &str, port: Option<u16>) -> CredInjection {
 
 /// Opt-in trust-on-first-use for SSH clones: when set, `StrictHostKeyChecking=accept-new`
 /// is added to the injected SSH command so a first contact with a host absent from
-/// `known_hosts` records its key instead of failing. Default OFF keeps strict checking —
+/// `known_hosts` records its key instead of failing. Default OFF keeps strict checking -
 /// pre-seed `known_hosts` (e.g. via `ssh-keyscan`) on a fresh agent otherwise.
 fn ssh_accept_new() -> bool {
     std::env::var("SLOC_GIT_SSH_ACCEPT_NEW")
@@ -262,7 +262,7 @@ fn allow_local() -> bool {
 }
 
 /// The directory local sources must resolve under, from `SLOC_GIT_LOCAL_ROOT`.
-/// Required whenever `allow_local()` is on (fail closed) — the filesystem analog of
+/// Required whenever `allow_local()` is on (fail closed) - the filesystem analog of
 /// `SLOC_GIT_HOST_ALLOWLIST`.
 fn local_root() -> Option<PathBuf> {
     std::env::var("SLOC_GIT_LOCAL_ROOT")
@@ -273,17 +273,17 @@ fn local_root() -> Option<PathBuf> {
 
 /// `-c key=value` config flags applied to every network-touching git invocation
 /// (clone/fetch). Makes internal/corporate repos work with zero configuration:
-/// - `http.sslBackend=schannel` (Windows only) — validate TLS against the Windows system
+/// - `http.sslBackend=schannel` (Windows only) - validate TLS against the Windows system
 ///   certificate store instead of Git for Windows' own bundled CA file. The system store
 ///   already holds the enterprise/proxy root CAs that IT deploys, so a TLS-inspecting
-///   corporate proxy or VPN is trusted automatically — the same reason the repo opens fine
+///   corporate proxy or VPN is trusted automatically - the same reason the repo opens fine
 ///   in a browser. This is why a fetch that used to need `SLOC_GIT_SSL_NO_VERIFY` now just
 ///   works, and it keeps certificate verification ON (no security downgrade). On Linux/macOS
 ///   git already uses the system trust store, so nothing extra is needed there.
-/// - `http.followRedirects=false` — never follow an HTTP redirect into an SSRF target.
-/// - `http.lowSpeedLimit`/`http.lowSpeedTime` — abort a transfer that drops below ~1 KB/s
+/// - `http.followRedirects=false` - never follow an HTTP redirect into an SSRF target.
+/// - `http.lowSpeedLimit`/`http.lowSpeedTime` - abort a transfer that drops below ~1 KB/s
 ///   for 30s, so a flaky VPN/proxy fails fast rather than hanging.
-/// - `http.sslVerify=false` — last-resort override, only when `SLOC_GIT_SSL_NO_VERIFY` is set
+/// - `http.sslVerify=false` - last-resort override, only when `SLOC_GIT_SSL_NO_VERIFY` is set
 ///   (a self-signed cert that isn't in any trust store). Rarely needed now.
 fn network_git_config() -> Vec<String> {
     let mut cfg = vec![
@@ -313,7 +313,7 @@ fn with_config<'a>(cfg: &'a [String], tail: &[&'a str]) -> Vec<&'a str> {
 
 /// Persist the network config into the freshly-cloned repo's local git config.
 /// Blobless clones fetch file contents lazily (the promisor kicks in when a ref is checked
-/// out into a worktree), and that implicit fetch reads the repo config — not our per-command
+/// out into a worktree), and that implicit fetch reads the repo config - not our per-command
 /// `-c` flags. Writing them here makes the SSL bypass and low-speed abort apply to those
 /// lazy fetches too, so scanning a ref works on the same corporate network the clone did.
 /// Best-effort: a failure here doesn't invalidate an otherwise-successful clone.
@@ -325,7 +325,7 @@ fn persist_repo_config(dest: &Path, cfg: &[String]) {
                 // `credential.helper` is a multi-valued key: we persist BOTH the empty
                 // reset (drops inherited system/GCM helpers so the promisor fetch can't
                 // fall back to a GUI prompt and hang) AND the env-reading helper. A plain
-                // `git config` would overwrite, clobbering the reset — so clear once, then
+                // `git config` would overwrite, clobbering the reset - so clear once, then
                 // `--add` each value in order. No secret is written: the helper text holds
                 // only `$GIT_U`/`$GIT_P` variable names.
                 if !helper_reset {
@@ -348,13 +348,13 @@ fn run_git(repo: &Path, args: &[&str]) -> Result<String> {
 
 /// Like [`run_git`], but sets additional child-process environment variables (e.g. the
 /// per-host credential secret `GIT_U`/`GIT_P`, or `GIT_SSH_COMMAND`). The secret lives
-/// only in the child env — never in argv, never on disk. All the spawn/drain/timeout
+/// only in the child env - never in argv, never on disk. All the spawn/drain/timeout
 /// logic is shared with `run_git` (which calls this with an empty `extra_env`).
 fn run_git_env(repo: &Path, args: &[&str], extra_env: &[(&str, &str)]) -> Result<String> {
     let mut cmd = std::process::Command::new("git");
     // Force non-interactive operation. Without this, a `clone`/`fetch` that hits an
     // authentication challenge (e.g. a rate-limited anonymous clone returning 401, or a
-    // private repo) blocks indefinitely waiting for input that never arrives — git asks on
+    // private repo) blocks indefinitely waiting for input that never arrives - git asks on
     // the terminal and Git Credential Manager pops a GUI dialog, neither of which a
     // background server subprocess can answer. The request then hangs forever and the web
     // UI spins on "Fetching repository…". These variables make git fail fast with an error
@@ -378,7 +378,7 @@ fn run_git_env(repo: &Path, args: &[&str], extra_env: &[(&str, &str)]) -> Result
 
     // Drain stdout/stderr on dedicated threads: a chatty git process (clone progress,
     // large logs) can otherwise fill a fixed-size OS pipe buffer and block on write while
-    // we poll for the timeout below — a deadlock that would look exactly like a hang.
+    // we poll for the timeout below - a deadlock that would look exactly like a hang.
     let mut out_pipe = child.stdout.take();
     let mut err_pipe = child.stderr.take();
     let out_handle = std::thread::spawn(move || {
@@ -407,7 +407,7 @@ fn run_git_env(repo: &Path, args: &[&str], extra_env: &[(&str, &str)]) -> Result
             let _ = child.kill();
             let _ = child.wait();
             bail!(
-                "git {} timed out after {}s — the remote did not respond in time. \
+                "git {} timed out after {}s - the remote did not respond in time. \
                  On a corporate network this usually means a proxy or VPN is slow or \
                  blocking the connection. Raise the ceiling with SLOC_GIT_TIMEOUT=<seconds>, \
                  or check your proxy/VPN configuration.",
@@ -564,7 +564,7 @@ fn validate_clone_url(url: &str) -> Result<()> {
 fn check_host_allowed(host: &str) -> Result<()> {
     // Positive allowlist (durable SSRF control): when SLOC_GIT_HOST_ALLOWLIST is
     // configured, only those hosts may be cloned. This closes the validate-vs-clone
-    // DNS TOCTOU — an attacker cannot point an *allowed name* at an internal IP and
+    // DNS TOCTOU - an attacker cannot point an *allowed name* at an internal IP and
     // have it accepted unless the name itself is allowlisted. Empty = denylist mode
     // (loopback/link-local/metadata blocking only), preserving prior behaviour.
     let allow = git_host_allowlist();
@@ -590,7 +590,7 @@ fn check_host_allowed(host: &str) -> Result<()> {
 /// Defence against DNS-rebinding: a hostname that is not itself an IP literal can
 /// still resolve to an SSRF-sensitive address. Resolve it now and reject if *any*
 /// resolved IP is blocked. A resolution failure is not fatal (the host may only be
-/// resolvable by git's own resolver in some air-gapped setups) — git will then fail
+/// resolvable by git's own resolver in some air-gapped setups) - git will then fail
 /// or succeed on its own; the residual is the documented validate-vs-clone TOCTOU.
 fn check_resolved_ips(host: &str, url: &str) -> Result<()> {
     let Some(port) = port_of_git_url(url) else {
@@ -668,7 +668,7 @@ fn host_of_git_url(url: &str) -> Option<String> {
 /// `None` only when no host/scheme can be determined.
 fn port_of_git_url(url: &str) -> Option<u16> {
     let u = url.trim();
-    // scp-like git@host:path — git over ssh, port 22 (path after ':' is not a port).
+    // scp-like git@host:path - git over ssh, port 22 (path after ':' is not a port).
     if u.starts_with("git@") {
         return Some(22);
     }
@@ -762,7 +762,7 @@ fn is_ssrf_blocked_v4(v4: std::net::Ipv4Addr) -> bool {
 /// broadcast, multicast, and the Alibaba metadata IP. Allows RFC 1918 / ULA.
 ///
 /// IPv4-mapped IPv6 literals (e.g. `::ffff:127.0.0.1`) are canonicalized to
-/// their embedded IPv4 address and run through the V4 rules — otherwise a
+/// their embedded IPv4 address and run through the V4 rules - otherwise a
 /// dual-stack socket would deliver the connection to the blocked IPv4 target
 /// while the V6 arm classified it as allowed.
 fn is_ssrf_blocked_ip(ip: std::net::IpAddr) -> bool {
@@ -783,14 +783,14 @@ fn is_ssrf_blocked_ip(ip: std::net::IpAddr) -> bool {
 /// How a clone source string should be treated. The four forms are NOT interchangeable
 /// under the blobless partial-clone flags, so each gets its own clone-arg construction.
 enum GitSource {
-    /// `https://`, `http://`, `git://`, `ssh://`, `git@host:` — network transport, SSRF-gated.
+    /// `https://`, `http://`, `git://`, `ssh://`, `git@host:` - network transport, SSRF-gated.
     Remote,
-    /// `file:///local/path` — regular git transport, so `--filter` / promisor work.
+    /// `file:///local/path` - regular git transport, so `--filter` / promisor work.
     FileUrl,
     /// A bare local filesystem path (`/path`, `C:\path`). git ignores `--filter` and
     /// hardlinks objects for these; we force `--no-local` for safety + partial-clone parity.
     LocalPath,
-    /// A `*.bundle` file (a static packfile) — verify then clone; `--filter` is meaningless.
+    /// A `*.bundle` file (a static packfile) - verify then clone; `--filter` is meaningless.
     Bundle,
 }
 
@@ -840,7 +840,7 @@ pub fn clone_or_fetch(url: &str, dest: &Path) -> Result<()> {
 /// injection, blobless fast path with a full-clone fallback for servers that reject filters.
 fn clone_or_fetch_remote(url: &str, dest: &Path) -> Result<()> {
     validate_clone_url(url)?;
-    // `network_git_config()` supplies `http.followRedirects=false` (SSRF hardening — a
+    // `network_git_config()` supplies `http.followRedirects=false` (SSRF hardening - a
     // redirect can't escape the validated host), the low-speed abort (a stalled VPN/proxy
     // fails fast), and optional `http.sslVerify=false` for TLS-inspecting corporate proxies.
     let mut cfg = network_git_config();
@@ -866,7 +866,7 @@ fn clone_or_fetch_remote(url: &str, dest: &Path) -> Result<()> {
     let parent = dest.parent().unwrap_or(dest);
 
     // Fast path: a blobless (`--filter=blob:none`), no-checkout clone. Only commit and tree
-    // metadata is downloaded — no file blobs, no working tree — which is all that ref
+    // metadata is downloaded - no file blobs, no working tree - which is all that ref
     // listing needs, and is dramatically faster than a full clone on large repos and slow
     // corporate links. File contents are fetched lazily by the promisor when a ref is later
     // scanned into a worktree. `--no-tags` is NOT passed: the Tags tab needs them.
@@ -884,7 +884,7 @@ fn clone_or_fetch_remote(url: &str, dest: &Path) -> Result<()> {
     if let Err(e) = run_git_env(parent, &fast, &env) {
         // A handful of older self-hosted servers (e.g. legacy Bitbucket Server) reject
         // object filtering outright instead of degrading to a full clone. Only in that
-        // specific case do we clean up the partial directory and retry without the filter —
+        // specific case do we clean up the partial directory and retry without the filter -
         // a genuine network/auth failure is surfaced directly rather than paying a second
         // timeout.
         let msg = e.to_string().to_lowercase();
@@ -925,7 +925,7 @@ fn clone_or_fetch_local(url: &str, dest: &Path, source: &GitSource) -> Result<()
     let parent = dest.parent().unwrap_or(dest);
 
     let tail: Vec<&str> = match source {
-        // A bundle is a self-contained packfile — a plain no-checkout clone. `git clone`
+        // A bundle is a self-contained packfile - a plain no-checkout clone. `git clone`
         // validates the bundle itself (a corrupt/incomplete bundle fails the clone), and
         // `git bundle verify` can't run here (it needs an existing repository). `--filter`
         // has no promisor remote to defer to, so it is intentionally omitted.
@@ -1016,7 +1016,7 @@ pub fn publish_dir(
     persist_repo_config(work_dir, &cfg);
 
     // Land on the target branch: base on its remote head when present (append), else create
-    // it fresh — including from an empty repo's unborn HEAD.
+    // it fresh - including from an empty repo's unborn HEAD.
     let origin_ref = format!("origin/{branch}");
     if run_git(work_dir, &["rev-parse", "--verify", "--quiet", &origin_ref]).is_ok() {
         run_git(work_dir, &["checkout", "-B", branch, &origin_ref])?;
@@ -1040,7 +1040,7 @@ pub fn publish_dir(
         .trim()
         .is_empty()
     {
-        return Ok(()); // nothing changed since the last publish — skip the empty commit/push
+        return Ok(()); // nothing changed since the last publish - skip the empty commit/push
     }
     run_git(
         work_dir,
@@ -1093,7 +1093,7 @@ fn validate_local_source(url: &str, source: &GitSource) -> Result<String> {
     }
     let Some(root) = local_root() else {
         bail!(
-            "SLOC_GIT_ALLOW_LOCAL is set but SLOC_GIT_LOCAL_ROOT is not — refusing local import \
+            "SLOC_GIT_ALLOW_LOCAL is set but SLOC_GIT_LOCAL_ROOT is not - refusing local import \
              (fail-closed). Point SLOC_GIT_LOCAL_ROOT at the directory holding your bundles/mirrors."
         );
     };
@@ -1103,7 +1103,7 @@ fn validate_local_source(url: &str, source: &GitSource) -> Result<String> {
         GitSource::FileUrl => file_url_to_path(raw)?,
         _ => raw.to_owned(),
     };
-    // UNC (`\\server\share` or `//server/share`) is an SMB fetch to an attacker-chosen host —
+    // UNC (`\\server\share` or `//server/share`) is an SMB fetch to an attacker-chosen host -
     // that is remote (SSRF + credential-leak), not local. Never accept it under the local gate.
     if path.starts_with("\\\\") || path.starts_with("//") {
         bail!("UNC path rejected: SMB shares are network sources, not local ({url:?})");
@@ -1125,7 +1125,7 @@ fn validate_local_source(url: &str, source: &GitSource) -> Result<String> {
 }
 
 /// Convert a `file://` URL to a local filesystem path, rejecting a non-empty host authority
-/// (`file://host/path` is an SMB/UNC fetch on Windows — treated as remote and refused).
+/// (`file://host/path` is an SMB/UNC fetch on Windows - treated as remote and refused).
 /// Handles `file:///home/x` → `/home/x` and `file:///C:/x` → `C:/x`.
 fn file_url_to_path(url: &str) -> Result<String> {
     let rest = &url.trim()[7..]; // strip "file://"
@@ -1161,7 +1161,7 @@ pub fn get_sha(repo: &Path, ref_name: &str) -> Result<String> {
 
 // ── local repository detection ────────────────────────────────────────────────
 
-/// True when `s` points at an existing local git repository — a directory containing a
+/// True when `s` points at an existing local git repository - a directory containing a
 /// `.git` entry (working tree or worktree/submodule pointer) or a bare repository dir.
 ///
 /// This is a cheap filesystem check (no subprocess, no network) used to branch the Git
@@ -1226,7 +1226,7 @@ pub fn open_local_repo(path: &Path) -> Result<PathBuf> {
 /// A clone only materialises a *local* branch for the repository's default branch;
 /// every other branch exists solely as a remote-tracking ref (`refs/remotes/origin/<name>`).
 /// Ref listing strips the `origin/` prefix for display, so a bare branch name like "test"
-/// won't resolve directly — we fall back to the remote-tracking form. Tags and raw SHAs
+/// won't resolve directly - we fall back to the remote-tracking form. Tags and raw SHAs
 /// resolve on the first candidate. Peeling with `^{commit}` also dereferences annotated tags.
 ///
 /// # Errors
@@ -1596,7 +1596,7 @@ mod tests {
     #[test]
     fn is_ssrf_blocked_ip_canonicalizes_ipv4_mapped_v6() {
         // IPv4-mapped IPv6 literals must be unmapped and run through the V4
-        // rules — a dual-stack socket delivers them to the embedded V4 target.
+        // rules - a dual-stack socket delivers them to the embedded V4 target.
         assert!(is_ssrf_blocked_ip("::ffff:127.0.0.1".parse().unwrap()));
         assert!(is_ssrf_blocked_ip(
             "::ffff:169.254.169.254".parse().unwrap()
@@ -1643,7 +1643,7 @@ mod tests {
     #[test]
     fn network_git_config_uses_schannel_on_windows() {
         // On Windows we validate against the system certificate store so corporate
-        // root CAs are trusted automatically — no SLOC_GIT_SSL_NO_VERIFY required.
+        // root CAs are trusted automatically - no SLOC_GIT_SSL_NO_VERIFY required.
         let cfg = network_git_config();
         assert!(cfg.iter().any(|c| c == "http.sslBackend=schannel"));
     }
@@ -1882,7 +1882,7 @@ mod tests {
 
     #[test]
     fn validate_ipv6_ula_fd_allowed() {
-        // IPv6 unique-local (fc00::/7) is the private-range equivalent — allowed.
+        // IPv6 unique-local (fc00::/7) is the private-range equivalent - allowed.
         assert!(validate_clone_url("https://[fd12:3456:789a::1]/repo").is_ok());
     }
 
@@ -1944,7 +1944,7 @@ mod tests {
     // ── host_of_git_url ───────────────────────────────────────────────────────
 
     // The URL embeds userinfo purely to prove the parser drops it and returns
-    // only the host — no real secret, this is a parsing fixture.
+    // only the host - no real secret, this is a parsing fixture.
     #[test]
     fn host_of_git_url_https_with_port_and_creds() {
         assert_eq!(
@@ -2756,7 +2756,7 @@ mod git_integration {
     #[test]
     fn list_branches_excludes_origin_head_symref() {
         // A fresh clone carries `origin/HEAD -> origin/main`. `%(refname:short)` shortens that
-        // symref to bare `origin`, which a name-based filter misses — it would surface as a
+        // symref to bare `origin`, which a name-based filter misses - it would surface as a
         // phantom branch duplicating the default branch. Verify it is dropped.
         let src = tempdir().unwrap();
         let inner = src.path().join("inner");
@@ -3020,7 +3020,7 @@ mod git_integration {
     fn create_worktree_resolves_non_default_remote_branch() {
         // A fresh clone only materialises a local branch for the default branch; every other
         // branch exists solely as origin/<name>. Ref listing shows the bare name, so scanning
-        // a non-default branch must still resolve — the regression the infra test caught.
+        // a non-default branch must still resolve - the regression the infra test caught.
         let src = tempdir().unwrap();
         let inner = src.path().join("inner");
         std::fs::create_dir_all(&inner).unwrap();
@@ -3150,7 +3150,7 @@ mod git_integration {
 
     #[test]
     fn submodule_url_is_safe_classification() {
-        // Relative URLs resolve against the superproject origin — always allowed.
+        // Relative URLs resolve against the superproject origin - always allowed.
         assert!(submodule_url_is_safe("../sibling.git"));
         assert!(submodule_url_is_safe("./nested/mod.git"));
         // Absolute local / file references are refused (a local super-repo uses relative URLs).
@@ -3175,7 +3175,7 @@ mod git_integration {
     #[test]
     fn populate_submodules_skips_ssrf_submodule() {
         // A .gitmodules that points a submodule at a metadata/loopback host must be skipped, not
-        // fetched — the whole point of validating submodule URLs against the SSRF gate.
+        // fetched - the whole point of validating submodule URLs against the SSRF gate.
         let dir = tempdir().unwrap();
         make_repo(dir.path());
         let gitmodules =

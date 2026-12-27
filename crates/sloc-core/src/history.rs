@@ -8,7 +8,7 @@ use anyhow::Result;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// Lightweight summary snapshot stored in the registry — avoids loading full JSON per entry.
+/// Lightweight summary snapshot stored in the registry - avoids loading full JSON per entry.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ScanSummarySnapshot {
     pub files_analyzed: u64,
@@ -68,7 +68,7 @@ impl From<&crate::SummaryTotals> for ScanSummarySnapshot {
     }
 }
 
-/// One entry in the scan registry — one per completed analysis run.
+/// One entry in the scan registry - one per completed analysis run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RegistryEntry {
     pub run_id: String,
@@ -254,7 +254,7 @@ impl ScanRegistry {
         before - self.entries.len()
     }
 
-    /// Keep only entries whose artifacts live under one of `roots` — the currently-watched
+    /// Keep only entries whose artifacts live under one of `roots` - the currently-watched
     /// folders plus the app's own output directory. Everything else (leftovers from folders
     /// that are no longer watched, or other external strays) is dropped. This enforces the
     /// invariant that the report list reflects exactly the watched folders and native scans.

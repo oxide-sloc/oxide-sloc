@@ -4,13 +4,13 @@
 //! Machine-readable interchange exports that let oxide-sloc slot into the code-scanning and
 //! line-counting ecosystems other tools already speak:
 //!
-//! * **SARIF 2.1.0** — ingested natively by GitHub code scanning and by GitLab SAST
+//! * **SARIF 2.1.0** - ingested natively by GitHub code scanning and by GitLab SAST
 //!   (`sast` report artifact). Findings surface as PR / MR inline annotations and in the
 //!   Security tab.
-//! * **Code Climate JSON** — GitLab's Code Quality widget format (MR quality diff).
-//! * **Bitbucket Code Insights** — a `{ report, annotations }` document ready to `PUT`/`POST`
+//! * **Code Climate JSON** - GitLab's Code Quality widget format (MR quality diff).
+//! * **Bitbucket Code Insights** - a `{ report, annotations }` document ready to `PUT`/`POST`
 //!   to the Bitbucket Code Insights REST API, rendering an inline report on pull requests.
-//! * **cloc-compatible JSON** — the de-facto `cloc --json` shape (`header` + `SUM` + per-language
+//! * **cloc-compatible JSON** - the de-facto `cloc --json` shape (`header` + `SUM` + per-language
 //!   objects) so existing cloc-consuming dashboards and scripts accept oxide-sloc output with no
 //!   changes.
 //!
@@ -87,7 +87,7 @@ fn collect_findings(run: &AnalysisRun, opts: CodeScanOptions) -> Vec<Finding> {
                     Severity::Warning
                 },
                 message: format!(
-                    "Approximate cyclomatic complexity {cc} exceeds threshold {} — \
+                    "Approximate cyclomatic complexity {cc} exceeds threshold {} - \
                      consider splitting this file.",
                     opts.complexity_threshold
                 ),

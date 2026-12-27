@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn mcp_request_notification_has_no_id() {
-        // A notification carries no `id` field — it must deserialize cleanly and
+        // A notification carries no `id` field - it must deserialize cleanly and
         // be recognised as a notification so the caller emits no response.
         let json_str = r#"{"method":"notifications/initialized"}"#;
         let req: McpRequest = serde_json::from_str(json_str).unwrap();

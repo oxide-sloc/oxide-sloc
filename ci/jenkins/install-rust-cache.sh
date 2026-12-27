@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pre-populate the Rust toolchain cache on a Jenkins agent (Docker or native).
 #
-# Run this ONCE on the agent host — or on any networked machine and then transfer
+# Run this ONCE on the agent host - or on any networked machine and then transfer
 # the resulting archive to an air-gapped host.  After running, every subsequent
 # Jenkins build finds the toolchain in place and skips all network access.
 #
@@ -17,12 +17,12 @@
 #   bash ci/jenkins/install-rust-cache.sh
 #   tar -czf rust-cache.tar.gz -C "${HOME}" .rust-cache
 #
-#   # On the air-gapped agent — Docker:
+#   # On the air-gapped agent - Docker:
 #   #   Copy rust-cache.tar.gz to the host, then:
 #   tar -xzf rust-cache.tar.gz \
 #       -C /var/lib/docker/volumes/<jenkins_home_volume>/_data
 #
-#   # On the air-gapped agent — native systemd (jenkins user home = /var/lib/jenkins):
+#   # On the air-gapped agent - native systemd (jenkins user home = /var/lib/jenkins):
 #   sudo -u jenkins tar -xzf rust-cache.tar.gz -C /var/lib/jenkins
 #   # Adjust the path if the jenkins user's home differs (check: getent passwd jenkins).
 #
@@ -42,9 +42,9 @@ echo "Installing Rust ${TOOLCHAIN} into ${CACHE_DIR}..."
 mkdir -p "${CARGO_HOME}" "${RUSTUP_HOME}"
 
 if rustup toolchain list 2>/dev/null | grep -q "${TOOLCHAIN}"; then
-    echo "Toolchain ${TOOLCHAIN} already present — skipping rustup install."
+    echo "Toolchain ${TOOLCHAIN} already present - skipping rustup install."
 else
-    # Download rustup-init to a file before executing — avoids the curl|sh pattern
+    # Download rustup-init to a file before executing - avoids the curl|sh pattern
     # flagged by OpenSSF Scorecard Pinned-Dependencies.
     _RUSTUP_INIT="$(mktemp)"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "${_RUSTUP_INIT}"
@@ -69,7 +69,7 @@ rustup component add llvm-tools 2>/dev/null || true
 install_ci_tool() {  # $1 = binary name, $2 = prebuilt tarball URL, $3 = crate name
     local bin="$1" url="$2" crate="$3"
     if command -v "${bin}" >/dev/null 2>&1 || [ -x "${CARGO_HOME}/bin/${bin}" ]; then
-        echo "${bin} already present — skipping."
+        echo "${bin} already present - skipping."
         return 0
     fi
     echo "Installing ${bin} (prebuilt binary)..."
@@ -79,7 +79,7 @@ install_ci_tool() {  # $1 = binary name, $2 = prebuilt tarball URL, $3 = crate n
         && tar -xzf "${tmp}" -C "${CARGO_HOME}/bin" 2>/dev/null; then
         echo "  ${bin} -> ${CARGO_HOME}/bin"
     else
-        echo "  prebuilt download failed — falling back to cargo install ${crate}."
+        echo "  prebuilt download failed - falling back to cargo install ${crate}."
         cargo install "${crate}" \
             || echo "  WARNING: ${crate} install failed (network required for a fresh install)."
     fi
@@ -101,9 +101,9 @@ echo ""
 echo "To bundle for transfer to an air-gapped host:"
 echo "  tar -czf rust-cache.tar.gz -C '${HOME}' .rust-cache"
 echo ""
-echo "Extract on the air-gapped agent — Docker:"
+echo "Extract on the air-gapped agent - Docker:"
 echo "  tar -xzf rust-cache.tar.gz \\"
 echo "      -C /var/lib/docker/volumes/<jenkins_home_volume>/_data"
 echo ""
-echo "Extract on the air-gapped agent — native (jenkins user home = ${JENKINS_HOME_GUESS}):"
+echo "Extract on the air-gapped agent - native (jenkins user home = ${JENKINS_HOME_GUESS}):"
 echo "  sudo -u jenkins tar -xzf rust-cache.tar.gz -C '${JENKINS_HOME_GUESS}'"

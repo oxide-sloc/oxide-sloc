@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
 #
-# trigger-oxide-sloc.sh — portable downstream trigger for oxide-sloc.
+# trigger-oxide-sloc.sh - portable downstream trigger for oxide-sloc.
 #
 # Drop this into the FINAL step of any upstream build so that, when the build
 # finishes, oxide-sloc runs a scan of the built repo. It is deliberately written
 # for the lowest common denominator: POSIX /bin/sh, curl, and either openssl or
-# python for the HMAC. No plugins, no bash-isms, no modern CI features required —
+# python for the HMAC. No plugins, no bash-isms, no modern CI features required -
 # it runs unchanged inside a 10-year-old Jenkins freestyle job, a GitLab shell
 # runner, a Bitbucket step, or a GitHub Actions run.
 #
@@ -19,12 +19,12 @@
 #
 # The guards live HERE, in the caller, so they hold no matter how old the
 # upstream pipeline is:
-#   * success gate  — only fires when the upstream result is a success
-#   * HMAC signing  — server mode signs the exact body with a shared secret
-#   * idempotency   — sends a stable <system>:<job>:<build_id> key; the server
+#   * success gate  - only fires when the upstream result is a success
+#   * HMAC signing  - server mode signs the exact body with a shared secret
+#   * idempotency   - sends a stable <system>:<job>:<build_id> key; the server
 #                     de-duplicates repeat deliveries of the same build
-#   * retry/backoff — survives a transient network blip or a downstream restart
-#   * fail-closed   — refuses to run with missing/blank required configuration
+#   * retry/backoff - survives a transient network blip or a downstream restart
+#   * fail-closed   - refuses to run with missing/blank required configuration
 #
 # Exit codes: 0 = triggered OR intentionally skipped (guard declined);
 #             2 = misconfiguration; 3 = trigger failed after all retries.
@@ -62,7 +62,7 @@ DRY_RUN=0
 
 usage() {
     cat <<EOF
-$PROG — trigger a downstream oxide-sloc scan when an upstream build finishes.
+$PROG - trigger a downstream oxide-sloc scan when an upstream build finishes.
 
 Usage: $PROG [options]
 
@@ -86,7 +86,7 @@ server mode (default):
   --mode server
   --url URL            base URL of the oxide-sloc server (required)
   --secret VALUE       shared HMAC secret matching a scan schedule (required)
-  --insecure           allow untrusted TLS (curl -k) — last resort only
+  --insecure           allow untrusted TLS (curl -k) - last resort only
 
 dispatch mode:
   --mode dispatch
@@ -140,7 +140,7 @@ case "$status_lc" in
     success|succeeded|passed|pass|ok|green|completed|0|true) is_success=1 ;;
 esac
 if [ "$is_success" -ne 1 ] && [ "$ALWAYS" -ne 1 ]; then
-    log "upstream status '$STATUS' is not a success — skipping downstream scan"
+    log "upstream status '$STATUS' is not a success - skipping downstream scan"
     exit 0
 fi
 
@@ -194,7 +194,7 @@ curl_retry() {
             echo "HTTP $_code"
             return 0
         fi
-        # 4xx (except 429) is a caller error — do not waste retries on it.
+        # 4xx (except 429) is a caller error - do not waste retries on it.
         if [ "$_code" -ge 400 ] 2>/dev/null && [ "$_code" -lt 500 ] && [ "$_code" -ne 429 ]; then
             log "downstream rejected the trigger (HTTP $_code):"
             cat /tmp/oxsloc_resp.$$ >&2 2>/dev/null || true

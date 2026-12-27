@@ -1,4 +1,4 @@
-# nFPM config — used by update-dist.yml to generate DEB and RPM packages.
+# nFPM config - used by update-dist.yml to generate DEB and RPM packages.
 # https://nfpm.goreleaser.com/configuration/
 #
 # The VERSION environment variable must be set before invoking nfpm (without the 'v' prefix):

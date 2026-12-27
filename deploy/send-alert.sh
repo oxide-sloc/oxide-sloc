@@ -3,7 +3,7 @@
 # Send an email alert about the oxide-sloc service.
 #
 # Transport: SMTP over TLS via curl (present on virtually every Linux host).
-# Configuration comes from the environment — see deploy/alert.env.example and the
+# Configuration comes from the environment - see deploy/alert.env.example and the
 # EnvironmentFile= line in the systemd units. Nothing here is oxide-sloc-specific,
 # so you can reuse an existing relay / the same SLOC_SMTP_* values you already have.
 #

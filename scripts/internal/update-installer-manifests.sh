@@ -4,7 +4,7 @@
 # workspace version. Invoked automatically by .github/workflows/update-dist.yml
 # after each release (commit-installer-manifests job), and runnable by hand.
 #
-# winget and the nfpm deb/rpm are NOT handled here — they are already drift-proof
+# winget and the nfpm deb/rpm are NOT handled here - they are already drift-proof
 # (winget is auto-submitted per tag; installer/nfpm.yaml uses ${VERSION} templating).
 #
 # Usage:
@@ -61,17 +61,17 @@ d["url"]     = f"{base}/releases/download/v{v}/oxide-sloc-windows-x64.zip"
 d["hash"]    = f"sha256:{zip_sha}"
 # autoupdate.url stays templated with scoop's $version placeholder. Fix the hash
 # source: there is no per-asset .zip.sha256 sidecar on the release, only the
-# aggregate SHA256SUMS-dist.txt — extract the hash from it by regex.
+# aggregate SHA256SUMS-dist.txt - extract the hash from it by regex.
 au = d.setdefault("autoupdate", {})
 au["url"]  = f"{base}/releases/download/v$version/oxide-sloc-windows-x64.zip"
 au["hash"] = {
     "url":   f"{base}/releases/download/v$version/SHA256SUMS-dist.txt",
     "regex": r"$sha256\s+$basename",
 }
-# ensure_ascii=False keeps the em-dash in the description literal (not —).
+# ensure_ascii=False keeps the em-dash in the description literal (not -).
 p.write_text(json.dumps(d, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
 
-# ── homebrew (Ruby formula) — builds from the GitHub source tarball ─────────
+# ── homebrew (Ruby formula) - builds from the GitHub source tarball ─────────
 p = pathlib.Path("installer/homebrew/oxide-sloc.rb")
 t = p.read_text(encoding="utf-8")
 t = re.sub(r'(^\s*url\s+")[^"]*(")',
@@ -87,7 +87,7 @@ t = re.sub(r"<version>[^<]*</version>", f"<version>{v}</version>", t, count=1)
 t = re.sub(r"(releases/tag/v)[0-9][^<]*", rf"\g<1>{v}", t)
 p.write_text(t, encoding="utf-8")
 
-# ── chocolatey install script — downloads the windows zip ───────────────────
+# ── chocolatey install script - downloads the windows zip ───────────────────
 p = pathlib.Path("installer/chocolatey/tools/chocolateyinstall.ps1")
 t = p.read_text(encoding="utf-8")
 t = re.sub(r"(\$version\s*=\s*')[^']*(')",  rf"\g<1>{v}\g<2>",      t, count=1)

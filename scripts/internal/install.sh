@@ -10,7 +10,7 @@
 #
 # Environment variables:
 #   SLOC_RELEASE_BASE_URL  Base URL for pre-built binary downloads, without trailing slash
-#                          and without the version segment.  No default — must be set
+#                          and without the version segment.  No default - must be set
 #                          explicitly by an administrator to enable network downloads.
 #                          Typically an internal artifact server (Nexus, Artifactory, JFrog):
 #                            export SLOC_RELEASE_BASE_URL=https://nexus.example.com/oxide-sloc
@@ -20,7 +20,7 @@
 # Behavior:
 #   default:  uses dist/ archive if present.  If SLOC_RELEASE_BASE_URL is set and curl is
 #             available and cargo is not on PATH, silently downloads from the configured
-#             server.  Otherwise stops with instructions — use --build to opt in to
+#             server.  Otherwise stops with instructions - use --build to opt in to
 #             bundled toolchain extraction, or place a binary in dist/.
 #   --online: downloads explicitly from SLOC_RELEASE_BASE_URL (falls back to GitHub Releases
 #             if that variable is not set).  The user has opted in to a network fetch.
@@ -106,14 +106,14 @@ print_log_link() {
 
 # Import sloc-ca.crt into CurrentUser\Root via a direct registry write.
 # The standard X509Store API always triggers a Windows Security Warning dialog for root
-# certificates; writing the backing registry key directly bypasses it — no dialog, no Admin.
+# certificates; writing the backing registry key directly bypasses it - no dialog, no Admin.
 trust_ca_cert() {
     [[ "$PLATFORM" != windows ]] && return 0
     # The public root CA that signed the dist exe is committed at deploy/certs/.
-    # (gen-signing-cert.sh writes it there; only the public .crt is committed —
+    # (gen-signing-cert.sh writes it there; only the public .crt is committed -
     # private key material stays in the gitignored _signing/.) Importing it into
     # the current user's Root store makes the signed binary a TRUSTED publisher on
-    # a fresh corporate clone — otherwise it shows as "unknown publisher" and
+    # a fresh corporate clone - otherwise it shows as "unknown publisher" and
     # SmartScreen/AppLocker/EDR publisher allow-rules can't match it. Fall back to
     # a repo-root certs/ layout for older checkouts.
     local cert=""
@@ -152,7 +152,7 @@ Write-Output 'IMPORTED'
 
     case "$ps_result" in
         ALREADY_TRUSTED)
-            echo " [OK] Certificate already trusted — skipping."
+            echo " [OK] Certificate already trusted - skipping."
             ;;
         IMPORTED)
             echo " [OK] Certificate trusted silently. Authenticode verification enabled."
@@ -183,7 +183,7 @@ build_with_progress() {
     # that isn't installed. Clearing it lets cargo pick the right linker for the
     # active target (MSVC cl.exe, MinGW gcc, or the system cc on Linux).
     if [[ -n "${CC:-}" ]] && ! command -v "$CC" &>/dev/null; then
-        echo " [WARN] Ignoring CC='$CC' — not found on PATH; using the target's default compiler." >&2
+        echo " [WARN] Ignoring CC='$CC' - not found on PATH; using the target's default compiler." >&2
         unset CC CXX
     fi
 
@@ -233,7 +233,7 @@ build_with_progress() {
 
         local bar="" fill=0 i
         if [[ "$compiled" -eq 0 ]]; then
-            # Phase 1: bouncing scanner — cargo is silent during resolution so we can't
+            # Phase 1: bouncing scanner - cargo is silent during resolution so we can't
             # track real progress; use an indeterminate animation to show activity.
             local scanner_w=5
             local bounce_range=$(( bar_w - scanner_w ))
@@ -380,7 +380,7 @@ build_with_progress() {
     return 0
 }
 
-# Version this checkout expects (workspace Cargo.toml — the single source of truth).
+# Version this checkout expects (workspace Cargo.toml - the single source of truth).
 WORKSPACE_VERSION="$(grep '^version' "$REPO_ROOT/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/')"
 
 # Print the semver an installed binary reports, or empty if it can't be determined.
@@ -417,7 +417,7 @@ if [[ -f "$EXE" ]] && [[ "$FORCE_REBUILD" == false ]]; then
     if [[ -n "$WORKSPACE_VERSION" && -n "$_installed_ver" && "$_installed_ver" != "$WORKSPACE_VERSION" ]]; then
         if reinstall_source_available; then
             echo ""
-            echo " [WARN] Installed oxide-sloc is OUT OF DATE — reinstalling."
+            echo " [WARN] Installed oxide-sloc is OUT OF DATE - reinstalling."
             echo "        Installed:      v${_installed_ver}"
             echo "        This checkout:  v${WORKSPACE_VERSION}"
             echo ""
@@ -459,16 +459,16 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
         # unpacked with whatever offline tool a locked-down host has. Try them in order
         # of reliability. Crucially, GNU tar (bundled with Git for Windows) and the
         # built-in Windows tar.exe (bsdtar in System32) both work when `unzip` is absent
-        # and PowerShell is restricted (Constrained Language Mode / AllSigned) — the
+        # and PowerShell is restricted (Constrained Language Mode / AllSigned) - the
         # exact combination that made older installs dead-end at "download or build".
         DIST_ZIP="$REPO_ROOT/dist/oxide-sloc-windows-x64.zip"
         DIST_TGZ="$REPO_ROOT/dist/oxide-sloc-windows-x64.tar.gz"
         if [[ -f "$DIST_ZIP" ]] || [[ -f "$DIST_TGZ" ]]; then
-            echo " Pre-built binary found in dist/ — extracting (offline, no build needed)..."
+            echo " Pre-built binary found in dist/ - extracting (offline, no build needed)..."
             _DIST_TMP="$(mktemp -d)"
             _DIST_OK=false
 
-            # 1. GNU tar on the committed .tar.gz — always present in Git Bash.
+            # 1. GNU tar on the committed .tar.gz - always present in Git Bash.
             if [[ "$_DIST_OK" != true ]] && [[ -f "$DIST_TGZ" ]] && command -v tar &>/dev/null; then
                 tar --no-same-owner -xzf "$DIST_TGZ" -C "$_DIST_TMP" 2>/dev/null || true
                 [[ -f "$_DIST_TMP/oxide-sloc.exe" ]] && _DIST_OK=true
@@ -478,14 +478,14 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
                 unzip -q "$DIST_ZIP" -d "$_DIST_TMP" 2>/dev/null || true
                 [[ -f "$_DIST_TMP/oxide-sloc.exe" ]] && _DIST_OK=true
             fi
-            # 3. Windows built-in bsdtar (tar.exe) — extracts .zip too; no PowerShell needed.
+            # 3. Windows built-in bsdtar (tar.exe) - extracts .zip too; no PowerShell needed.
             if [[ "$_DIST_OK" != true ]] && [[ -f "$DIST_ZIP" ]] && [[ -x /c/Windows/System32/tar.exe ]]; then
                 _ZIP_W="$(cygpath -w "$DIST_ZIP" 2>/dev/null || echo "$DIST_ZIP")"
                 _TMP_W="$(cygpath -w "$_DIST_TMP" 2>/dev/null || echo "$_DIST_TMP")"
                 /c/Windows/System32/tar.exe -xf "$_ZIP_W" -C "$_TMP_W" 2>/dev/null || true
                 [[ -f "$_DIST_TMP/oxide-sloc.exe" ]] && _DIST_OK=true
             fi
-            # 4. PowerShell Expand-Archive — last, since a hardened host may block it.
+            # 4. PowerShell Expand-Archive - last, since a hardened host may block it.
             if [[ "$_DIST_OK" != true ]] && [[ -f "$DIST_ZIP" ]] && command -v powershell.exe &>/dev/null; then
                 _ZIP_W="$(cygpath -w "$DIST_ZIP" 2>/dev/null || echo "$DIST_ZIP")"
                 _TMP_W="$(cygpath -w "$_DIST_TMP" 2>/dev/null || echo "$_DIST_TMP")"
@@ -511,12 +511,12 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
             # problem and give a copy-paste offline extract, unless a compiler is on PATH
             # and a build is genuinely viable here.
             if command -v cargo &>/dev/null; then
-                echo " [WARN] dist/ extraction failed — cargo detected, falling back to source build." >&2
+                echo " [WARN] dist/ extraction failed - cargo detected, falling back to source build." >&2
             else
                 echo "" >&2
                 echo " [ERROR] A pre-built oxide-sloc.exe is present in dist/ but no available tool" >&2
                 echo "         could extract it. This is an extraction-tooling gap, NOT a missing" >&2
-                echo "         binary — no download and no compiler are required." >&2
+                echo "         binary - no download and no compiler are required." >&2
                 echo "" >&2
                 echo "         Unpack it by hand (any ONE of these) from the repo root, then re-run" >&2
                 echo "         bash scripts/run.sh :" >&2
@@ -526,7 +526,7 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
                 echo "           tar -xf  dist/oxide-sloc-windows-x64.zip    -C .   # Windows/Git-Bash tar" >&2
                 echo "" >&2
                 echo "         If the unpacked oxide-sloc.exe disappears immediately, antivirus/EDR" >&2
-                echo "         quarantined it — allow-list the repo folder or the .exe and retry." >&2
+                echo "         quarantined it - allow-list the repo folder or the .exe and retry." >&2
                 echo "" >&2
                 exit 1
             fi
@@ -534,7 +534,7 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
     else
         _DIST_LINUX="$REPO_ROOT/dist/oxide-sloc-linux-${LINUX_ARCH}.tar.gz"
         if [[ -f "$_DIST_LINUX" ]]; then
-            echo " Pre-built binary found in dist/ — extracting..."
+            echo " Pre-built binary found in dist/ - extracting..."
             # --no-same-owner: as root or under a uid-remapped userns (rootless
             # containers, CI agents), GNU tar defaults to --same-owner and its
             # chown to the archive's original uid/gid fails with EINVAL, making
@@ -551,21 +551,21 @@ if [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]]; then
 
             # Archive present but extraction produced no binary. Don't steer an
             # air-gapped user toward a network download or a source build (slow,
-            # trips AV/EDR) unless a compiler is genuinely on PATH — explain the
+            # trips AV/EDR) unless a compiler is genuinely on PATH - explain the
             # real problem and give a copy-paste offline extract.
             if command -v cargo &>/dev/null; then
-                echo " [WARN] dist/ extraction failed — cargo detected, falling back to source build." >&2
+                echo " [WARN] dist/ extraction failed - cargo detected, falling back to source build." >&2
             else
                 echo "" >&2
                 echo " [ERROR] A pre-built oxide-sloc is present in dist/ but it could not be" >&2
                 echo "         extracted. This is an extraction-tooling gap, NOT a missing" >&2
-                echo "         binary — no download and no compiler are required." >&2
+                echo "         binary - no download and no compiler are required." >&2
                 echo "" >&2
                 echo "         Unpack it by hand from the repo root, then re-run bash scripts/run.sh :" >&2
                 echo "           tar --no-same-owner -xzf dist/oxide-sloc-linux-${LINUX_ARCH}.tar.gz -C ." >&2
                 echo "" >&2
                 echo "         If the unpacked oxide-sloc disappears immediately, antivirus/EDR" >&2
-                echo "         quarantined it — allow-list the repo folder or the binary and retry." >&2
+                echo "         quarantined it - allow-list the repo folder or the binary and retry." >&2
                 echo "" >&2
                 exit 1
             fi
@@ -576,7 +576,7 @@ fi
 # ── 3. Download pre-built binary from GitHub Releases ────────────────────────
 # When --online is set, download verbosely and fall back on any error.
 # When cargo is not on PATH (no local build environment), attempt a silent
-# download first — short timeouts ensure air-gapped machines fall through quickly.
+# download first - short timeouts ensure air-gapped machines fall through quickly.
 _do_download() {
     local _verbose="$1"
     local _OV _BASE _ASSET _TMP _OK=false _SUMS_OK=false _SUMS_FILE
@@ -638,14 +638,14 @@ _do_download() {
                     fi
                 fi
             elif [[ "$_verbose" == true ]]; then
-                echo " [WARN] Checksum mismatch — falling back to source build." >&2
+                echo " [WARN] Checksum mismatch - falling back to source build." >&2
             fi
             cd "$REPO_ROOT"
         elif [[ "$_verbose" == true ]]; then
-            echo " [WARN] Could not fetch checksum file — falling back to source build." >&2
+            echo " [WARN] Could not fetch checksum file - falling back to source build." >&2
         fi
     elif [[ "$_verbose" == true ]]; then
-        echo " [WARN] Download failed — falling back to source build." >&2
+        echo " [WARN] Download failed - falling back to source build." >&2
     fi
 
     rm -rf "$_TMP"
@@ -666,7 +666,7 @@ elif [[ "$FORCE_REBUILD" == false ]] && [[ "$BUILD_MODE" == false ]] \
     && ! command -v cargo &>/dev/null \
     && command -v curl &>/dev/null \
     && [[ -n "${SLOC_RELEASE_BASE_URL:-}" ]]; then
-    # SLOC_RELEASE_BASE_URL is set — an administrator has configured a trusted artifact
+    # SLOC_RELEASE_BASE_URL is set - an administrator has configured a trusted artifact
     # server.  Silently attempt a download before falling through to toolchain extraction.
     _do_download false && exit 0
 fi
@@ -678,10 +678,10 @@ if ! command -v cargo &>/dev/null; then
         echo "" >&2
         echo " [ERROR] No pre-built binary found and no Rust toolchain on PATH." >&2
         echo "" >&2
-        echo " Option 1 — compile from the bundled sources (no network required):" >&2
+        echo " Option 1 - compile from the bundled sources (no network required):" >&2
         echo "   bash scripts/internal/install.sh --build" >&2
         echo "" >&2
-        echo " Option 2 — download a pre-built binary:" >&2
+        echo " Option 2 - download a pre-built binary:" >&2
         if [[ -n "${SLOC_RELEASE_BASE_URL:-}" ]]; then
         echo "   From your configured server: ${SLOC_RELEASE_BASE_URL}/v${_OV}/" >&2
         else
@@ -689,7 +689,7 @@ if ! command -v cargo &>/dev/null; then
         fi
         echo "   bash scripts/internal/install.sh --online" >&2
         echo "" >&2
-        echo " Option 3 — place the pre-built archive in dist/ and re-run:" >&2
+        echo " Option 3 - place the pre-built archive in dist/ and re-run:" >&2
         if [[ "$PLATFORM" == windows ]]; then
         echo "   dist/oxide-sloc-windows-x64.zip" >&2
         else
@@ -715,7 +715,7 @@ if ! command -v cargo &>/dev/null; then
     [[ -f "$TOOLCHAIN_ARCHIVE" ]]         && HAVE_TOOLCHAIN=true
 
     if [[ "$HAVE_TOOLCHAIN" == true ]]; then
-        echo " No Rust toolchain detected — bootstrapping from bundled archive..."
+        echo " No Rust toolchain detected - bootstrapping from bundled archive..."
         echo " (one-time extract → ~300-500 MB on disk)"
         echo ""
         # Verify checksum of each part or the single archive
@@ -733,7 +733,7 @@ if ! command -v cargo &>/dev/null; then
                 if [[ -n "$_EXPECTED" ]]; then
                     _ACTUAL="$(sha256sum "$_vf" | awk '{print $1}')"
                     if [[ "$_EXPECTED" != "$_ACTUAL" ]]; then
-                        echo " [ERROR] Toolchain checksum mismatch — ${_VF_NAME} may be corrupt." >&2
+                        echo " [ERROR] Toolchain checksum mismatch - ${_VF_NAME} may be corrupt." >&2
                         echo "         Expected: $_EXPECTED" >&2
                         echo "         Actual:   $_ACTUAL" >&2
                         exit 1
@@ -793,7 +793,7 @@ try {
             grep -v "Cannot create symlink" "$_tar_stderr" >&2 || true
             rm -f "$_tar_stderr"
             # Patch missing proxy binaries: every file in cargo/bin/ that tar
-            # couldn't create is a hardlink alias of rustup.exe — copy it there.
+            # couldn't create is a hardlink alias of rustup.exe - copy it there.
             _rustup_proxy="$TOOLS_DIR/cargo/bin/rustup.exe"
             if [[ -f "$_rustup_proxy" ]]; then
                 for _proxy in cargo.exe rustc.exe rustdoc.exe; do
@@ -823,7 +823,7 @@ try {
 
         # Pin rustup to the EXACT bundled toolchain. rust-toolchain.toml requests
         # channel "1.97" (an x.y shorthand), which the rustup proxy tries to resolve
-        # against the ONLINE channel manifest — fatal on a sealed network. The bundle
+        # against the ONLINE channel manifest - fatal on a sealed network. The bundle
         # installs "1.97.0-<target>"; naming it explicitly makes rustup use the local
         # toolchain and never reach the network. TC_BIN is …/toolchains/<name>/bin.
         if [[ -n "${TC_BIN:-}" ]]; then
@@ -869,14 +869,14 @@ if command -v cargo &>/dev/null; then
     # clap 4.6.6 → 4.6.7) and the committed vendor.tar.gz.* parts carry the new
     # sources, but the previously-extracted vendor/ still holds the old crate.
     # Vendored sources are trusted as-is and never re-fetched, so cargo never sees
-    # the version the lockfile pins and the build dies — even under --rebuild,
+    # the version the lockfile pins and the build dies - even under --rebuild,
     # which previously only removed the binary and left vendor/ untouched.
     #
     # Re-extract when any of these hold:
     #   • vendor/ does not exist yet, or
     #   • --rebuild was requested (force a pristine tree), or
     #   • the committed archive changed since vendor/ was last extracted
-    #     (detected via the stamp written after a successful extract — an older
+    #     (detected via the stamp written after a successful extract - an older
     #      vendor/ produced by a previous install.sh has no stamp and so refreshes
     #      exactly once).
     _NEED_VENDOR_EXTRACT=false
@@ -890,7 +890,7 @@ if command -v cargo &>/dev/null; then
         _HAVE_SIG=""
         [[ -f "$VENDOR_STAMP" ]] && _HAVE_SIG="$(cat "$VENDOR_STAMP" 2>/dev/null || true)"
         if [[ -n "$_WANT_SIG" && "$_WANT_SIG" != "$_HAVE_SIG" ]]; then
-            echo " Committed vendor archive changed since the last extract — refreshing vendor/..."
+            echo " Committed vendor archive changed since the last extract - refreshing vendor/..."
             _NEED_VENDOR_EXTRACT=true
         fi
     fi
@@ -905,7 +905,7 @@ if command -v cargo &>/dev/null; then
                 if [[ -n "$_EXPECTED" ]]; then
                     _ACTUAL="$(sha256sum "$_vf" | awk '{print $1}')"
                     if [[ "$_EXPECTED" != "$_ACTUAL" ]]; then
-                        echo " [ERROR] Vendor checksum mismatch — ${_VF_NAME} may be corrupt." >&2
+                        echo " [ERROR] Vendor checksum mismatch - ${_VF_NAME} may be corrupt." >&2
                         echo "         Expected: $_EXPECTED" >&2
                         echo "         Actual:   $_ACTUAL" >&2
                         exit 1
@@ -926,12 +926,12 @@ if command -v cargo &>/dev/null; then
         echo " [OK] Vendor sources ready."
     elif [[ ! -d "$VENDOR_DIR" ]]; then
         echo " [ERROR] Neither vendor/ nor vendor.tar.gz.* parts found." >&2
-        echo "         The vendor archive is committed to the repository — ensure you have" >&2
+        echo "         The vendor archive is committed to the repository - ensure you have" >&2
         echo "         the complete repository, not just source files." >&2
         exit 1
     fi
 
-    echo " Rust toolchain found — building from vendored sources..."
+    echo " Rust toolchain found - building from vendored sources..."
     # Create the cargo offline config that redirects to vendor/
     mkdir -p "$REPO_ROOT/.cargo"
     cat > "$REPO_ROOT/.cargo/config.toml" <<'EOF'
@@ -949,7 +949,7 @@ EOF
     # launched from Git Bash (that dir is on PATH) but fails with "the code execution
     # cannot proceed because libwinpthread-1.dll was not found" from cmd.exe, PowerShell,
     # Explorer, or a service. Statically link the GNU runtime so the source-built exe is
-    # self-contained — matching the MSVC dist binary's zero-external-DLL behaviour.
+    # self-contained - matching the MSVC dist binary's zero-external-DLL behaviour.
     if [[ "$PLATFORM" == windows ]]; then
         cat >> "$REPO_ROOT/.cargo/config.toml" <<'EOF'
 
@@ -970,7 +970,7 @@ EOF
         echo " Start the web UI:  bash scripts/run.sh"
         exit 0
     fi
-    echo " [ERROR] Build failed — binary not found after build." >&2
+    echo " [ERROR] Build failed - binary not found after build." >&2
     exit 1
 fi
 

@@ -10,14 +10,14 @@ the known-bad forms so the pattern cannot recur.
 Rules (see ci-integration docs / commit history):
   1. A top-level pipe (`|`, not `||`, not inside `$(...)`/backticks) in an `sh`
      step, when the pipe can mask the status the pipeline actually cares about:
-       (a) any top-level pipe in a `returnStatus:`/`returnStdout:` step — the
+       (a) any top-level pipe in a `returnStatus:`/`returnStdout:` step - the
            captured value is the last command's, so the check always sees 0; or
-       (b) a top-level pipe into `tail`/`head`/`tee` in any `sh` step — the
+       (b) a top-level pipe into `tail`/`head`/`tee` in any `sh` step - the
            truncation/duplication idioms silently swallow the upstream failure.
            A bare `… | tee out.txt` is the defect that let a compile error with
            no junit.xml produce a green build.
      Exempt when the step begins with a `#!/bin/bash` shebang and sets pipefail.
-  2. `set -o pipefail` in an `sh` step that does NOT begin with `#!/bin/bash` —
+  2. `set -o pipefail` in an `sh` step that does NOT begin with `#!/bin/bash` -
      Jenkins `sh` is dash, which aborts with "set: Illegal option -o pipefail".
   3. Any `ci/**/*.sh` whose `set` options omit `pipefail`.
 
@@ -34,7 +34,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root (ci/..)
 
 # Groovy files that contain Jenkins `sh` steps. The SLOC test corpus
-# (crates/**/tests/corpus) is intentionally excluded — it is analyzer input,
+# (crates/**/tests/corpus) is intentionally excluded - it is analyzer input,
 # not pipeline code.
 GROOVY_GLOBS = ["Jenkinsfile", "testing/examples/jenkins/Jenkinsfile"]
 MASKING_FILTERS = {"tail", "head", "tee"}
@@ -161,7 +161,7 @@ def _is_subshell_open(script: str, i: int, n: int) -> bool:
 def _pipe_word_at(script: str, i: int, n: int, sub: int):
     """Filter word for a top-level `|` at index i, or None.
 
-    Returns None for `||` (either bar — `_is_double_pipe` catches both) and for a
+    Returns None for `||` (either bar - `_is_double_pipe` catches both) and for a
     `|` inside a `$(...)` substitution (sub > 0).
     """
     if _is_double_pipe(script, i, n) or sub != 0:

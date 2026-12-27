@@ -3,7 +3,7 @@
 #
 # Run once (as the maintainer) on any machine with OpenSSL installed.
 # The generated files land in _signing/ (gitignored).
-# Only sloc-ca.crt is safe to commit — everything else must stay secret.
+# Only sloc-ca.crt is safe to commit - everything else must stay secret.
 #
 # Usage:
 #   bash scripts/internal/gen-signing-cert.sh           # normal
@@ -175,7 +175,7 @@ echo ""
 echo "  PUBLIC (safe to commit):"
 echo "    deploy/certs/sloc-ca.crt   copied to deploy/certs/ ← git add this"
 echo ""
-echo "  SECRET (never commit — keep these offline):"
+echo "  SECRET (never commit - keep these offline):"
 echo "    _signing/sloc-ca.key          root CA private key"
 echo "    _signing/sloc-sign.key        leaf signing key"
 echo "    _signing/sloc-sign.pfx        PFX bundle"
@@ -198,7 +198,7 @@ echo "       WINDOWS_CERTIFICATE          <- paste content of _signing/sloc-sign
 echo "       WINDOWS_CERTIFICATE_PASSWORD <- the password you just entered"
 echo ""
 echo "  3. On each air-gapped Windows endpoint:"
-echo "       # No admin needed (current user) — this is what install.sh does automatically:"
+echo "       # No admin needed (current user) - this is what install.sh does automatically:"
 echo "       certutil -user -addstore Root deploy\certs\sloc-ca.crt"
 echo "       # Or machine-wide (requires Admin):"
 echo "       Import-Certificate -FilePath deploy\certs\sloc-ca.crt -CertStoreLocation Cert:\LocalMachine\Root"

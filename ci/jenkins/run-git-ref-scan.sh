@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Scan the repository at a specific git ref using a temporary worktree.
 # Environment variables required (set by the Jenkinsfile withEnv block):
-#   GIT_REF        — the ref to scan (branch, tag, or commit SHA)
-#   OUTPUT_SUBDIR  — artifact output directory (relative to WORKSPACE)
-#   BINARY         — path to compiled oxide-sloc binary (set in Jenkinsfile environment{})
-#   WORKSPACE      — Jenkins workspace root (set by Jenkins)
-#   SCAN_ROOT      — repo whose history holds GIT_REF: workspace root for a self-scan,
+#   GIT_REF        - the ref to scan (branch, tag, or commit SHA)
+#   OUTPUT_SUBDIR  - artifact output directory (relative to WORKSPACE)
+#   BINARY         - path to compiled oxide-sloc binary (set in Jenkinsfile environment{})
+#   WORKSPACE      - Jenkins workspace root (set by Jenkins)
+#   SCAN_ROOT      - repo whose history holds GIT_REF: workspace root for a self-scan,
 #                    or ./_target when TARGET_REPO_URL was checked out. Defaults to WORKSPACE.
 set -euo pipefail
 

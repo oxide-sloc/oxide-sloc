@@ -10,7 +10,7 @@
 # Output (default $HOME/.oxide-sloc/tls/, never the repo):
 #   server.crt   leaf certificate (what SLOC_TLS_CERT points at)
 #   server.key   leaf private key (0600; what SLOC_TLS_KEY points at)
-#   ca.crt       root CA certificate — distribute this to clients to trust
+#   ca.crt       root CA certificate - distribute this to clients to trust
 #
 # Usage:
 #   bash scripts/internal/gen-tls-cert.sh                 # auto-detect SANs

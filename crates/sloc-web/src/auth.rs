@@ -43,13 +43,13 @@ fn parse_trusted_proxies(trust_flag: Option<&str>, ip_list: Option<&str>) -> Vec
 }
 
 /// Trusted reverse-proxy addresses parsed once. Only when the direct peer is one
-/// of these do we believe the `X-Forwarded-For` header — never trust XFF from an
+/// of these do we believe the `X-Forwarded-For` header - never trust XFF from an
 /// arbitrary client.
 ///
 /// Reads the SAME variables the rate limiter and startup warnings use
 /// (`SLOC_TRUST_PROXY` + `SLOC_TRUSTED_PROXY_IPS`). An earlier version read a
 /// phantom `SLOC_TRUSTED_PROXIES` that appeared nowhere else, so lockout/audit
-/// keyed every request to the shared proxy IP — one anonymous client could lock
+/// keyed every request to the shared proxy IP - one anonymous client could lock
 /// out everyone behind the proxy.
 fn trusted_proxies() -> &'static [IpAddr] {
     static TP: OnceLock<Vec<IpAddr>> = OnceLock::new();
@@ -116,7 +116,7 @@ fn unconfigured_server_mode_response(req: &Request<Body>) -> Response {
             StatusCode::SERVICE_UNAVAILABLE,
             Html(
                 r#"<!doctype html><html><head><meta charset="utf-8">
-<title>Authentication Required — OxideSLOC</title>
+<title>Authentication Required - OxideSLOC</title>
 <style>body{font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 24px;color:#2f241c}
 h1{color:#b85d33}p{line-height:1.6}code{background:#f3e9e0;padding:2px 6px;border-radius:4px}</style>
 </head><body>
@@ -133,7 +133,7 @@ to enable access.</p>
     (
         StatusCode::SERVICE_UNAVAILABLE,
         [(header::WWW_AUTHENTICATE, "Bearer realm=\"oxide-sloc\"")],
-        "503 Service Unavailable — set SLOC_API_KEY to enable server-mode access\n",
+        "503 Service Unavailable - set SLOC_API_KEY to enable server-mode access\n",
     )
         .into_response()
 }
@@ -156,7 +156,7 @@ const fn is_safe_method(method: &axum::http::Method) -> bool {
 /// Paths that are state-changing even though they are served over GET: they
 /// clone/fetch attacker-supplied repo URLs, create worktrees, run scans, and
 /// write persistent registry entries. They must be treated like a mutating
-/// method — denied to read-only credentials and subject to CSRF origin checks —
+/// method - denied to read-only credentials and subject to CSRF origin checks -
 /// so a safe-method classification does not wave them through.
 pub(crate) fn is_state_changing_get_path(path: &str) -> bool {
     matches!(
@@ -258,7 +258,7 @@ pub(crate) async fn require_api_key(
 ) -> Response {
     if state.api_keys.is_empty() {
         // In server mode with no API key configured every protected route would
-        // be publicly accessible. Fail closed so operators must opt in — unless they
+        // be publicly accessible. Fail closed so operators must opt in - unless they
         // explicitly accepted an open server via SLOC_ALLOW_UNAUTHENTICATED=1.
         // Desktop mode (server_mode = false) keeps the open-by-default behaviour.
         if state.server_mode && !state.allow_unauthenticated {
@@ -288,7 +288,7 @@ pub(crate) async fn require_api_key(
     // A session cookie is NOT counted as "a credential provided". A stale or
     // expired cookie (the in-memory session store is cleared on restart while
     // the browser cookie lives for hours) must fall through to the login
-    // redirect and must never increment the lockout counter — otherwise a user
+    // redirect and must never increment the lockout counter - otherwise a user
     // locks out their own IP just by reloading a page. Only explicit Bearer /
     // X-API-Key values count as a credential guess.
     let any_credential_provided = auth_header.is_some() || x_api_key.is_some();
@@ -320,7 +320,7 @@ pub(crate) async fn require_api_key(
         );
         return (
             StatusCode::FORBIDDEN,
-            "403 Forbidden — read-only credential cannot perform this action\n",
+            "403 Forbidden - read-only credential cannot perform this action\n",
         )
             .into_response();
     }
@@ -344,7 +344,7 @@ pub(crate) async fn require_api_key(
             .into_response();
     }
 
-    // No credential — redirect browsers, plain 401 for API clients.
+    // No credential - redirect browsers, plain 401 for API clients.
     if is_browser_request(req.headers()) {
         let next_path = req.uri().path_and_query().map_or("/", |pq| pq.as_str());
         let next_path = sanitize_next(next_path);
@@ -405,7 +405,7 @@ fn auth_lockout_response(
         let s = if minutes == 1 { "" } else { "s" };
         let body = format!(
             r#"<!doctype html><html><head><meta charset="utf-8">
-<title>Locked Out — OxideSLOC</title>
+<title>Locked Out - OxideSLOC</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 24px;color:#2f241c}}
 h1{{color:#b85d33}}p{{line-height:1.6}}code{{background:#f3e9e0;padding:2px 6px;border-radius:4px}}</style>
 </head><body>
@@ -423,7 +423,7 @@ threshold via <code>SLOC_AUTH_LOCKOUT_FAILS</code> / <code>SLOC_AUTH_LOCKOUT_SEC
     }
     let mut resp = (
         StatusCode::TOO_MANY_REQUESTS,
-        format!("429 Too Many Requests — locked out, retry in {remaining}s\n"),
+        format!("429 Too Many Requests - locked out, retry in {remaining}s\n"),
     )
         .into_response();
     resp.headers_mut().insert(header::RETRY_AFTER, retry_after);
@@ -462,9 +462,9 @@ fn is_browser_request(headers: &HeaderMap) -> bool {
 fn sanitize_next(raw: &str) -> &str {
     // A post-login redirect must stay same-origin under every browser URL
     // normalization rule. Besides `//` and `://`, reject:
-    //   * any backslash — WHATWG browsers normalize `\` to `/`, so `/\evil.com`
+    //   * any backslash - WHATWG browsers normalize `\` to `/`, so `/\evil.com`
     //     resolves to the scheme-relative `//evil.com`;
-    //   * any ASCII control byte (< 0x20 or 0x7f) — e.g. a tab in `/<TAB>/evil.com`
+    //   * any ASCII control byte (< 0x20 or 0x7f) - e.g. a tab in `/<TAB>/evil.com`
     //     (reachable via a percent-decoded `%09`) is stripped by browsers,
     //     again yielding `//evil.com`.
     if raw.starts_with('/')
@@ -640,7 +640,7 @@ pub(crate) async fn auth_login_post(
 
 // ── Logout handler ────────────────────────────────────────────────────────────
 
-/// POST /auth/logout — invalidates the current session cookie immediately.
+/// POST /auth/logout - invalidates the current session cookie immediately.
 /// Redirects to /auth/login (or / when no API key is configured).
 pub(crate) async fn auth_logout(State(state): State<AppState>, req: Request<Body>) -> Response {
     // Remove the session from the server-side store so the token is dead instantly.
@@ -688,7 +688,7 @@ pub(crate) struct ConsentQuery {
     next: Option<String>,
 }
 
-/// GET /auth/consent — records acknowledgement of the notice-and-consent banner in
+/// GET /auth/consent - records acknowledgement of the notice-and-consent banner in
 /// a session-scoped cookie and returns the user to their original destination.
 /// Reachable without authentication and exempt from the consent gate itself.
 pub(crate) async fn auth_consent_accept(

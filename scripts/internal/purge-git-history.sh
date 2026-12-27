@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# purge-git-history.sh — shrink .git by purging superseded large binary blobs
+# purge-git-history.sh - shrink .git by purging superseded large binary blobs
 # =============================================================================
 #
 # WHY THIS EXISTS
@@ -17,20 +17,20 @@
 #   versions are re-added unchanged at HEAD, so a fresh clone still builds fully
 #   offline (the air-gap guarantee is preserved). It does NOT touch source history.
 #
-# THE COST (unavoidable — this rewrites history)
+# THE COST (unavoidable - this rewrites history)
 #   Every commit SHA changes; requires a force-push of main + all tags. Old commit
 #   permalinks 404, past build-provenance attestations orphan, anyone with a clone
 #   must re-clone. GitHub Releases survive (assets are stored separately by tag name).
 #
 # USAGE
 #   bash scripts/internal/purge-git-history.sh            # backup + rewrite + verify
-#                                                         # (LOCAL ONLY — stops before push)
+#                                                         # (LOCAL ONLY - stops before push)
 #   bash scripts/internal/purge-git-history.sh --push     # also do the guarded force-push
 #                                                         # + sync this working repo
 #
 # REQUIREMENTS: git, git-filter-repo, gh (authenticated) for --push.
 # SAFE TO RE-RUN. Without --push, nothing on the remote or in this working repo
-# changes — everything happens in a throwaway clone and a backup dir.
+# changes - everything happens in a throwaway clone and a backup dir.
 # =============================================================================
 set -euo pipefail
 
@@ -45,7 +45,7 @@ STRIP_DIRS=( vendor/ dist/ )          # vendor/ is purged entirely (gitignored a
 READD_FILES=( vendor.tar.gz.aa vendor.tar.gz.ab vendor.tar.gz.ac vendor.checksums.sha256 )
 READD_GLOBS=( 'toolchain/rust-toolchain-*' )     # toolchain/checksums.sha256 is NOT stripped
 READD_DIR_FILES=( 'dist/*' )          # whatever dist files are tracked at HEAD
-# Workflows that fire on tag/any push — disabled during the tag force-push:
+# Workflows that fire on tag/any push - disabled during the tag force-push:
 STORM_WORKFLOWS=( release.yml docker.yml codeql.yml )
 # -----------------------------------------------------------------------------
 
@@ -64,16 +64,16 @@ TMP="$(mktemp -d -t oxide-purge-XXXX)/clone"
 
 # ---- preconditions ----------------------------------------------------------
 log "Preconditions"
-[[ -z "$(git status --porcelain)" ]] || die "working tree not clean — commit/stash first"
+[[ -z "$(git status --porcelain)" ]] || die "working tree not clean - commit/stash first"
 git fetch origin --quiet
 LOCAL="$(git rev-parse @)"; REMOTE="$(git rev-parse @{u} 2>/dev/null || echo none)"
-[[ "$LOCAL" == "$REMOTE" ]] || die "local main not in sync with origin — reconcile first"
+[[ "$LOCAL" == "$REMOTE" ]] || die "local main not in sync with origin - reconcile first"
 echo "  origin: $ORIGIN_URL"
 echo "  backups dir: $BK"
 echo "  .git size before: $(git count-objects -vH | awk '/size-pack/{print $2,$3}')"
 
 # ---- Phase 0: backups -------------------------------------------------------
-log "Phase 0 — backups (bundle + stashes + HEAD assets)"
+log "Phase 0 - backups (bundle + stashes + HEAD assets)"
 mkdir -p "$BK/head-assets"
 git bundle create "$BK/full.bundle" --all >/dev/null
 git bundle verify "$BK/full.bundle" >/dev/null && echo "  full.bundle OK"
@@ -91,7 +91,7 @@ mkdir -p "$BK/head-assets/dist"; for g in "${READD_DIR_FILES[@]}"; do cp $g "$BK
 ( cd "$BK/head-assets" && sha256sum -c vendor.checksums.sha256 >/dev/null && echo "  head-assets checksum OK" )
 
 # ---- Phase 1: rewrite on a throwaway clone ----------------------------------
-log "Phase 1 — filter-repo on a throwaway clone (working repo untouched)"
+log "Phase 1 - filter-repo on a throwaway clone (working repo untouched)"
 git clone --no-local "$REPO_ROOT" "$TMP" >/dev/null 2>&1
 cd "$TMP"
 git remote remove origin                      # drop backup/stash-* tracking refs
@@ -109,7 +109,7 @@ git add -f "${READD_FILES[@]}" toolchain/ dist/ 2>/dev/null || git add -f .
 git commit -q -m "chore: purge superseded vendor/toolchain/dist blobs from history; re-add current at HEAD"
 
 # ---- Phase 2: verify locally ------------------------------------------------
-log "Phase 2 — verify (size + checksum + HEAD assets)"
+log "Phase 2 - verify (size + checksum + HEAD assets)"
 git reflog expire --expire=now --all; git gc --prune=now >/dev/null 2>&1
 echo "  .git size after: $(git count-objects -vH | awk '/size-pack/{print $2,$3}')"
 sha256sum -c vendor.checksums.sha256 >/dev/null && echo "  checksum invariant OK"
@@ -129,10 +129,10 @@ EOF
 fi
 
 # ---- Phase 3-5: guarded force-push ------------------------------------------
-log "Phase 3 — disable storm workflows"
+log "Phase 3 - disable storm workflows"
 for wf in "${STORM_WORKFLOWS[@]}"; do gh workflow disable "$wf" --repo "$REPO_SLUG" 2>/dev/null && echo "  disabled $wf" || true; done
 
-log "Phase 4 — force-push (temporarily allow force pushes on protected main)"
+log "Phase 4 - force-push (temporarily allow force pushes on protected main)"
 PROT="$(gh api "repos/$REPO_SLUG/branches/main/protection" 2>/dev/null || echo '')"
 HAD_PROT=0; [[ -n "$PROT" ]] && HAD_PROT=1
 if [[ $HAD_PROT -eq 1 ]]; then
@@ -159,11 +159,11 @@ if [[ $HAD_PROT -eq 1 ]]; then
   gh api -X PUT "repos/$REPO_SLUG/branches/main/protection" --input /tmp/bp-off.json >/dev/null && echo "  branch protection restored"
 fi
 
-log "Phase 5 — re-enable workflows"
+log "Phase 5 - re-enable workflows"
 for wf in "${STORM_WORKFLOWS[@]}"; do gh workflow enable "$wf" --repo "$REPO_SLUG" 2>/dev/null && echo "  enabled $wf" || true; done
 
 # ---- Phase 6: sync the working repo -----------------------------------------
-log "Phase 6 — sync working repo + reclaim local space"
+log "Phase 6 - sync working repo + reclaim local space"
 cd "$REPO_ROOT"
 git fetch origin --prune --prune-tags --force --tags --quiet
 git reset --hard origin/main
@@ -176,6 +176,6 @@ cat <<EOF
 
 DONE. Remote history rewritten and working repo synced.
 Follow-ups to check manually:
-  * A force-push may spuriously trigger bundle-toolchain (auto-PR) + Docs — close/re-run as needed.
+  * A force-push may spuriously trigger bundle-toolchain (auto-PR) + Docs - close/re-run as needed.
   * Backups kept at: $BK  (delete once confident, e.g. >= 2 weeks).
 EOF

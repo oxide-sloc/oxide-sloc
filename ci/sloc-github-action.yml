@@ -13,7 +13,7 @@
 #   See ci/artifact-push.sh and docs/ci-integrations.md for full details.
 #
 # How it works:
-#   1. oxide-sloc analyze runs inside the CI runner — no network call to the server.
+#   1. oxide-sloc analyze runs inside the CI runner - no network call to the server.
 #   2. oxide-sloc send POSTs the result JSON to /api/ingest on your server.
 #   3. (optional) ci/artifact-push.sh pushes JSON/HTML to the artifact repository.
 #   4. The server renders HTML, stores the artifact, and the scan appears in /view-reports.

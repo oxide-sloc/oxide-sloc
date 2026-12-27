@@ -6,15 +6,15 @@ air-gapped controller the job points at a LOCAL MIRROR and a no-parameter build
 has to succeed without ever touching github.com. These static + functional guards
 lock that in so it cannot silently regress during unrelated CI edits:
 
-  1. Jenkinsfile — the REPO_URL build parameter has an EMPTY default (no baked-in
+  1. Jenkinsfile - the REPO_URL build parameter has an EMPTY default (no baked-in
      internet URL) and the Checkout stage resolves
      param -> env.REPO_URL -> `checkout scm` (the job's own SCM). REPO_BRANCH is
      resolvable the same way.
-  2. seed-job.groovy — no hardcoded github fallback; REPO_URL is REQUIRED (the
+  2. seed-job.groovy - no hardcoded github fallback; REPO_URL is REQUIRED (the
      script throws when it is unset) and the branch comes from a repoBranch var.
-  3. render-job-config.sh — no silent github default; it ERRORS when REPO_URL is
+  3. render-job-config.sh - no silent github default; it ERRORS when REPO_URL is
      unset and substitutes both __REPO_URL__ and __REPO_BRANCH__.
-  4. job-config.xml + job-config.xml.tmpl — carry the __REPO_URL__ / __REPO_BRANCH__
+  4. job-config.xml + job-config.xml.tmpl - carry the __REPO_URL__ / __REPO_BRANCH__
      placeholders and contain NO hardcoded oxide-sloc github URL.
   5. Functional: render-job-config.sh actually exits non-zero with REPO_URL unset,
      and renders a placeholder-free XML (with the given URL + branch) when set.
@@ -39,7 +39,7 @@ JOB_XML = os.path.join(ROOT, "ci", "jenkins", "job-config.xml")
 JOB_TMPL = os.path.join(ROOT, "ci", "jenkins", "job-config.xml.tmpl")
 
 # Any occurrence of the upstream github repo as a functional default is a
-# regression — an air-gapped build must not depend on it.
+# regression - an air-gapped build must not depend on it.
 GITHUB_HARDCODE = re.compile(r"github\.com/oxide-sloc/oxide-sloc")
 
 RESULTS = []
@@ -88,7 +88,7 @@ def test_seed():
     check("seed-job.groovy: no hardcoded github.com/oxide-sloc default",
           GITHUB_HARDCODE.search(src) is None,
           "found github.com/oxide-sloc in seed-job.groovy")
-    # REPO_URL is required — the script throws when unset.
+    # REPO_URL is required - the script throws when unset.
     check("seed-job.groovy: REPO_URL is required (throws when unset)",
           "throw new IllegalStateException" in src and "repoUrl?.trim()" in src)
     # Branch comes from a variable, not a bare literal.
@@ -122,7 +122,7 @@ def test_render_functional():
     """Actually run render-job-config.sh with and without REPO_URL."""
     bash = shutil.which("bash")
     if not bash:
-        check("render-job-config.sh: functional run (SKIPPED — no bash)", True,
+        check("render-job-config.sh: functional run (SKIPPED - no bash)", True,
               "bash not on PATH; static checks still enforce the invariants")
         return
 

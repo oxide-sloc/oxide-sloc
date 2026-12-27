@@ -6,10 +6,10 @@ Chrome and Brave **block downloads of archives** (`.zip`, `.xlsx`, …) that are
 served over plain **HTTP**. When Jenkins runs on `http://<host>:8080`, clicking
 the htmlpublisher **"Zip"** button on a published report shows:
 
-> Insecure download blocked — This site isn't using a secure connection and the
+> Insecure download blocked - This site isn't using a secure connection and the
 > file may have been tampered with.
 
-This is a browser security policy tied to the **HTTP origin** — it is not caused
+This is a browser security policy tied to the **HTTP origin** - it is not caused
 by the report's contents or filename, and no change inside oxide-sloc can lift it
 for the Zip button. The only complete fix is to serve Jenkins over **HTTPS**.
 
@@ -17,11 +17,11 @@ for the Zip button. The only complete fix is to serve Jenkins over **HTTPS**.
 
 1. **In-page workaround (already shipped, no setup needed).** The oxide-sloc CI
    dashboard's **Report & Exports** card downloads each artifact through a
-   `blob:` URL, which the browser treats as a first-party origin — so those
+   `blob:` URL, which the browser treats as a first-party origin - so those
    downloads work even over plain HTTP. **Use those links instead of the
    top-right "Zip" button.** This needs nothing from you.
 
-2. **HTTPS (this folder) — the durable fix.** Put Jenkins behind a TLS reverse
+2. **HTTPS (this folder) - the durable fix.** Put Jenkins behind a TLS reverse
    proxy. Once Jenkins is an `https://` origin, *every* download works, including
    the Zip button, with no warning.
 

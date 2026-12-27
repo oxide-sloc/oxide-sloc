@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tests for `classify_physical_lines` — the physical-line-aligned coarse classifier that
+// Tests for `classify_physical_lines` - the physical-line-aligned coarse classifier that
 // powers per-author code-ownership attribution in sloc-core. It must return exactly one
 // category per physical line so the result zips one-to-one with `git blame` output.
 

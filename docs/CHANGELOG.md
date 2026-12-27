@@ -10,7 +10,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.35] — 2026-12-15
+## [1.6.35] - 2026-12-15
 
 ### Security
 
@@ -41,7 +41,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - **Scan Delta** thousands-separates the "work since last scan" chip counts, and the language-delta
   chart omits an `Unknown` category whose net code delta is zero.
 - **Submodule scope controls** stay available on the Scan Delta page after an include/exclude
-  pattern is applied — a detected, checked-out submodule is preserved in the run even when the
+  pattern is applied - a detected, checked-out submodule is preserved in the run even when the
   filters leave it with zero analyzed files.
 - **Guided scan setup** subtitle no longer orphans a single word at desktop widths.
 - **Saved scan profiles** now show which profile is active, mark the form "customized" once edited
@@ -53,7 +53,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.34] — 2026-12-09
+## [1.6.34] - 2026-12-09
 
 ### Added
 
@@ -74,7 +74,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.33] — 2026-12-08
+## [1.6.33] - 2026-12-08
 
 ### Changed
 
@@ -82,8 +82,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   off-by-default tree-sitter adapter (`sloc-languages`) along with its optional
   `tree-sitter`, `tree-sitter-c`, and `tree-sitter-python` dependencies, and dropped an
   unused `tokio` dependency from `sloc-git`. The adapter was never reachable from a normal
-  build (no crate enabled the feature), yet its vendored grammar crates — including the large
-  generated C parser sources — were baked into the committed offline vendor archive. Dropping
+  build (no crate enabled the feature), yet its vendored grammar crates - including the large
+  generated C parser sources - were baked into the committed offline vendor archive. Dropping
   them shrinks the vendor archive and `Cargo.lock` with no change to analyzer output; the
   lexical state machine remains the sole, validated counting path. Accurate grammar-based
   parsing can be reintroduced later as a complete feature.
@@ -105,14 +105,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.32] — 2026-11-27
+## [1.6.32] - 2026-11-27
 
 ### Added
 
 - **Jenkins Bitbucket project discovery (opt-in).** New `ci/jenkins/discovery/`
   subsystem that discovers repositories from Bitbucket Server/DC or Cloud,
-  creates/updates bounded managed Jenkins trigger jobs (nightly, disabled — not
-  deleted — when a repo leaves the inventory), and dispatches approved push
+  creates/updates bounded managed Jenkins trigger jobs (nightly, disabled - not
+  deleted - when a repo leaves the inventory), and dispatches approved push
   events for `main`, `develop`, and `release/*` as SHA-pinned scans against the
   central `oxide-sloc` job. Stdlib-only, air-gap capable (offline inventory),
   and fully fixture-tested via `make jenkins-tests`. The central scan job's
@@ -129,7 +129,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - **Dependency & runtime refresh.** Bundled Rust toolchain 1.100, bundled Python
   3.14.10 (security), `printpdf` 0.13, `lettre` 0.11.24, `toml` 1.2, and `url`
   2.5.9 (RUSTSEC-2026-0592); the vendor archive was regenerated. No analyzer, CLI,
-  or web behaviour change — a plain `git clone` still builds fully offline.
+  or web behaviour change - a plain `git clone` still builds fully offline.
 
 ### Documentation
 
@@ -138,7 +138,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.31] — 2026-11-16
+## [1.6.31] - 2026-11-16
 
 ### Changed
 
@@ -150,7 +150,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.30] — 2026-11-15
+## [1.6.30] - 2026-11-15
 
 ### Added
 
@@ -174,7 +174,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.29] — 2026-11-11
+## [1.6.29] - 2026-11-11
 
 ### Added
 
@@ -186,7 +186,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   Jenkins-CSP-compatible report with externalized CSS/JS, and a local-import/compare bundle.
 - **Coverage-ingestion diagnostics.** Every run that supplies a coverage file now records the
   resolved path and a `matched` / `no_match` / `parsed_no_entries` / `read_error` outcome with
-  entry and match counts, surfaced in the HTML and PDF reports — so adopters can tell an
+  entry and match counts, surfaced in the HTML and PDF reports - so adopters can tell an
   oxide-sloc ingestion problem from a missing-coverage build config.
 
 ### Changed
@@ -202,7 +202,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   three separate PRs (Windows binaries, Linux binary, installer manifests); because `main`
   requires an up-to-date branch, each merge left the siblings BEHIND with no event to
   re-trigger auto-merge, so they could stall for hours. They are now collapsed into one
-  `commit-dist` PR — one Quality-gates run, one clean auto-merge, no sibling cascade. All
+  `commit-dist` PR - one Quality-gates run, one clean auto-merge, no sibling cascade. All
   existing gates (zip/tar.gz byte-equality, per-platform version asserts, digest recompute)
   are preserved.
 - Added a Windows Pester CI job exercising `analyze --ci-bundle` end-to-end (C++ GoogleTest
@@ -210,7 +210,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.28] — 2026-11-02
+## [1.6.28] - 2026-11-02
 
 ### Changed
 
@@ -227,7 +227,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.27] — 2026-10-30
+## [1.6.27] - 2026-10-30
 
 ### Added
 
@@ -253,7 +253,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.26] — 2026-10-25
+## [1.6.26] - 2026-10-25
 
 ### Added
 
@@ -273,7 +273,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.25] — 2026-10-22
+## [1.6.25] - 2026-10-22
 
 ### Added
 
@@ -301,7 +301,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.24] — 2026-10-16
+## [1.6.24] - 2026-10-16
 
 ### Added
 
@@ -311,7 +311,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   every push (`.github/workflows/ci.yml`) and the container image by digest on each GHCR push
   (`.github/workflows/docker.yml`); Grype scans the release SBOM (`.github/workflows/release.yml`).
   All three upload SARIF to GitHub code scanning (categories `trivy-fs`, `trivy-image`, `grype`)
-  and are report-only — `cargo-audit` / `cargo-deny` remain the hard gate. The air-gap kit carries
+  and are report-only - `cargo-audit` / `cargo-deny` remain the hard gate. The air-gap kit carries
   a `security/` folder with these reports so they travel with the offline bundle. New
   `docs/supply-chain.md` documents the layer and offline re-scan steps.
 - **API contract documentation** (`docs/api-contract.md`): a guide for embedding oxide-sloc,
@@ -331,7 +331,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.23] — 2026-10-11
+## [1.6.23] - 2026-10-11
 
 ### Fixed
 
@@ -355,12 +355,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.22] — 2026-09-29
+## [1.6.22] - 2026-09-29
 
 ### Added
 
 - **`--all-files` / `--scan-all` master switch** (`crates/sloc-cli`, `crates/sloc-config`): a single
-  flag that turns off every discovery and content filter at once — a superset of
+  flag that turns off every discovery and content filter at once - a superset of
   `--no-ignore-files` that also clears the excluded directories
   (`.git`/`node_modules`/`target`/`vendor`), scans hidden/dotfiles, lifts the max-file-size cap, and
   disables vendor/generated/minified/lockfile skipping. Only binaries and unsupported languages stay
@@ -388,7 +388,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.21] — 2026-09-28
+## [1.6.21] - 2026-09-28
 
 ### Added
 
@@ -400,7 +400,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - **Logical-line collapsing spans every multi-line statement** (`crates/sloc-languages`): when the
   continuation-line policy collapses to logical lines, it now merges any statement split across
-  physical lines — wrapped expressions and multi-line signatures — in every language, not just
+  physical lines - wrapped expressions and multi-line signatures - in every language, not just
   backslash continuations. A `code_line_continues_statement` helper uses the code-only mask and the
   language's logical-SLOC strategy to decide whether a line leaves its statement open.
 - **"Logical lines" metric relabel and placement** (`crates/sloc-report`, `crates/sloc-web`): the
@@ -418,7 +418,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.20] — 2026-09-07
+## [1.6.20] - 2026-09-07
 
 ### Changed
 
@@ -433,7 +433,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.19] — 2026-08-29
+## [1.6.19] - 2026-08-29
 
 ### Added
 
@@ -452,33 +452,33 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.18] — 2026-08-24
+## [1.6.18] - 2026-08-24
 
 ### Added
 
 - **Merge contributors from the run report**: the `/runs/result` page now carries a full,
-  server-backed Code Ownership panel — the per-contributor table plus the "Combine
-  contributors" merge UI — so identities can be merged (and unmerged) straight from the report
+  server-backed Code Ownership panel - the per-contributor table plus the "Combine
+  contributors" merge UI - so identities can be merged (and unmerged) straight from the report
   and the change is reflected in place, redirecting back to the same run.
 
 ### Changed
 
 - **Automatic no-reply identity folding**: GitHub `users.noreply.github.com` commit addresses
   now fold into the same person's real-email identity automatically (matched by display name,
-  keeping the real email), so a contributor no longer appears twice. Applied everywhere —
-  HTML/PDF reports, the web UI, JSON, and MCP — including previously-scanned runs at render
+  keeping the real email), so a contributor no longer appears twice. Applied everywhere -
+  HTML/PDF reports, the web UI, JSON, and MCP - including previously-scanned runs at render
   time, with no re-scan needed.
 
 ### Fixed
 
 - **`/runs/result` layout**: the COCOMO and Tests & Coverage stat strips no longer bunch into
-  the left half of their boxes — they fill the full width again (four columns).
+  the left half of their boxes - they fill the full width again (four columns).
 - **HTML report Code Style Analysis**: the "Style Guide Adherence by Language" block is now
   padded and carded instead of cramped against the summary chips and per-file table.
 
 ---
 
-## [1.6.17] — 2026-08-22
+## [1.6.17] - 2026-08-22
 
 ### Added
 
@@ -510,13 +510,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.16] — 2026-08-15
+## [1.6.16] - 2026-08-15
 
 ### Added
 
 - **Downstream build triggers**: a portable `ci/downstream-trigger/trigger-oxide-sloc.sh`
   (POSIX `/bin/sh`, curl + openssl/python HMAC) can be dropped into the final step of any
-  upstream build — Jenkins freestyle, GitLab shell runner, Bitbucket step, or GitHub Actions —
+  upstream build - Jenkins freestyle, GitLab shell runner, Bitbucket step, or GitHub Actions -
   to fire an oxide-sloc scan of the built repo when the build finishes, either by POSTing a
   signed build-complete event to a running `serve` instance or by dispatching a downstream
   pipeline.
@@ -539,7 +539,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.15] — 2026-08-12
+## [1.6.15] - 2026-08-12
 
 ### Added
 
@@ -547,7 +547,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   MCP protocol revision with version negotiation, and the web server exposes a richer health/API
   surface (`GET /api/health` structured health JSON, `GET /api/version` build provenance).
 - **Jenkins fast-by-default pipeline**: the pipeline now defaults to the prebuilt `dist` binary
-  (`BUILD_MODE=prebuilt`, ~2–3 min), bundles a portable Python runtime, supports multi-instance
+  (`BUILD_MODE=prebuilt`, ~2-3 min), bundles a portable Python runtime, supports multi-instance
   git credentials, and triggers on release/tag webhooks.
 
 ### Fixed
@@ -570,7 +570,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.14] — 2026-08-11
+## [1.6.14] - 2026-08-11
 
 ### Fixed
 
@@ -590,14 +590,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.13] — 2026-08-10
+## [1.6.13] - 2026-08-10
 
 ### Fixed
 
 - **Jenkins pipeline compilation**: reworded a comment in `pipeline-helpers.groovy` whose `\usr`
   path fragment was parsed as an invalid Unicode escape at lex time, which broke CPS compilation
   and failed every build at "Load helpers".
-- **Jenkins target checkout of tags**: `TARGET_REF` set to a tag (e.g. `v1.1`) now resolves — the
+- **Jenkins target checkout of tags**: `TARGET_REF` set to a tag (e.g. `v1.1`) now resolves - the
   target checkout fetches both heads and tags and offers both resolutions instead of branches only.
 - **Offline `--rebuild`**: the bundled-toolchain build pins `RUSTUP_TOOLCHAIN` to the exact
   installed toolchain, so a sealed-network rebuild no longer tries to fetch the `1.97` channel
@@ -613,7 +613,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - **Per-host credential ports**: `SLOC_GIT_CRED_<HOST>_<PORT>` is now honored (tried before the
   bare-host key), matching the documented `git.corp:7990 → GIT_CORP_7990` convention.
 - **Per-user clone cache**: the CLI git clone cache defaults to a per-user, `0700` directory
-  (honoring `XDG_CACHE_HOME`) and refuses to reuse a cache owned by another user — fixing
+  (honoring `XDG_CACHE_HOME`) and refuses to reuse a cache owned by another user - fixing
   cross-user collisions and a local cache-poisoning vector. `SLOC_GIT_CLONES_DIR` still overrides.
 - **`run.sh --host` messaging**: LAN server mode fails fast with the real choice (set `SLOC_API_KEY`
   or opt into `SLOC_ALLOW_UNAUTHENTICATED=1`) instead of printing "unauthenticated" and then
@@ -633,7 +633,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.12] — 2026-08-07
+## [1.6.12] - 2026-08-07
 
 ### Fixed
 
@@ -650,7 +650,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.11] — 2026-08-06
+## [1.6.11] - 2026-08-06
 
 ### Changed
 
@@ -676,7 +676,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.1] — 2026-07-29
+## [1.6.1] - 2026-07-29
 
 ### Added
 
@@ -697,7 +697,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
-- **Installer note**: Chromium is documented as a soft dependency — required only for
+- **Installer note**: Chromium is documented as a soft dependency - required only for
   PDF export, not for core analysis.
 
 ### Internal
@@ -707,7 +707,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.6.0] — 2026-07-24
+## [1.6.0] - 2026-07-24
 
 ### Added
 
@@ -737,7 +737,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   TLS-inspecting corporate proxy/VPN certificates are trusted with zero configuration.
 - **Git Browser scan/compare on non-default branches** (`crates/sloc-git`): a bare branch
   name that exists only as a remote-tracking ref now resolves correctly instead of failing
-  with "invalid reference", so scanning or comparing any branch works — not just the
+  with "invalid reference", so scanning or comparing any branch works - not just the
   default.
 - **Actionable Git Browser fetch errors** (`crates/sloc-web`): the fetch API now returns the
   real, classifiable git error (timeout / certificate / authentication / DNS) instead of a
@@ -748,11 +748,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   without extra flags.
 - **Release pipeline SBOM + dist artifacts** (`ci`): the CycloneDX SBOM step is pinned to
   `cargo-cyclonedx 0.5.9` and tolerates the tool's output filename, and dist artifacts are
-  built from the release tag with a version assertion — repairing the release workflow.
+  built from the release tag with a version assertion - repairing the release workflow.
 
 ---
 
-## [1.5.78] — 2026-07-22
+## [1.5.78] - 2026-07-22
 
 ### Added
 
@@ -785,7 +785,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.77] — 2026-07-18
+## [1.5.77] - 2026-07-18
 
 ### Added
 
@@ -829,7 +829,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.76] — 2026-07-12
+## [1.5.76] - 2026-07-12
 
 ### Added
 
@@ -851,7 +851,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.75] — 2026-07-05
+## [1.5.75] - 2026-07-05
 
 ### Security Hardening
 
@@ -884,7 +884,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.74] — 2026-06-28
+## [1.5.74] - 2026-06-28
 
 ### Added
 
@@ -928,7 +928,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.73] — 2026-06-25
+## [1.5.73] - 2026-06-25
 
 ### Added
 
@@ -960,7 +960,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.72] — 2026-06-17
+## [1.5.72] - 2026-06-17
 
 ### Added
 
@@ -1004,7 +1004,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - **Copy / Download config buttons** (`crates/sloc-report/src/lib.rs`): Buttons
   switched from `.header-button` to the shared `.export-btn` / `.code-copy-btn`
-  style — inline-flex with gap, hover accent colour, and matching dark-theme
+  style - inline-flex with gap, hover accent colour, and matching dark-theme
   colours.
 
 - **Style heuristic note banner** (`crates/sloc-report/src/lib.rs`): Converted
@@ -1037,7 +1037,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.71] — 2026-06-16
+## [1.5.71] - 2026-06-16
 
 ### Fixed
 
@@ -1075,7 +1075,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.70] — 2026-06-16
+## [1.5.70] - 2026-06-16
 
 ### Fixed
 
@@ -1089,13 +1089,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.69] — 2026-06-16
+## [1.5.69] - 2026-06-16
 
 ### Fixed
 
 - **`publish-crates` CI job** (`.github/workflows/release.yml`): The step that disables the
   vendor source redirect now guards against `.cargo/config.toml` not existing in a fresh CI
-  checkout (the file is gitignored — generated by `install.sh`). Previously the bare `mv`
+  checkout (the file is gitignored - generated by `install.sh`). Previously the bare `mv`
   exited non-zero immediately, failing the entire job and leaving crates.io unpublished.
 
 - **Latest Release badge** (`README.md`): Replaced the `img.shields.io/github/v/release`
@@ -1108,7 +1108,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.68] — 2026-06-16
+## [1.5.68] - 2026-06-16
 
 ### Fixed
 
@@ -1134,7 +1134,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.67] — 2026-06-15
+## [1.5.67] - 2026-06-15
 
 ### Fixed
 
@@ -1147,7 +1147,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.66] — 2026-06-04
+## [1.5.66] - 2026-06-04
 
 ### Improved
 
@@ -1164,7 +1164,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
     `McpResponse::ok`, and `const fn score_indent_*`.
   - Integer-to-float casts switched from `as f32` to `f64::from()` throughout
     `classify_indent`, `classify_brace`, `score_line80/n`, `classify_ptr`, and JS/C++
-    style analyzers — eliminates `clippy::cast_precision_loss` at the source.
+    style analyzers - eliminates `clippy::cast_precision_loss` at the source.
   - `.map(...).unwrap_or(...)` replaced with `.map_or(...)` across `sloc-cli`,
     `sloc-core`, `sloc-report`, and `sloc-languages`.
   - Let-else (`let Some(x) = … else { return }`) replaces match-on-option in
@@ -1178,7 +1178,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
     `too_many_lines`, `fn_params_excessive_bools`, `similar_names`).
 
 - **`McpConfig::from_env` simplified** (`crates/sloc-mcp/src/config.rs`): Method now
-  returns `Self` instead of `Result<Self>` — environment-variable parsing is infallible;
+  returns `Self` instead of `Result<Self>` - environment-variable parsing is infallible;
   the `Result` wrapper was misleading. Call sites updated accordingly; the unit test
   `from_env_does_not_panic` updated to match.
 
@@ -1200,7 +1200,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   rendering.
 
 - **`nsf` scoring logic corrected** (`sloc-languages/style/js.rs`): `nsf` (no-semicolons
-  score) was computed as `if !semis { 1.0 } else { 0.0 }` — rewritten as the cleaner
+  score) was computed as `if !semis { 1.0 } else { 0.0 }` - rewritten as the cleaner
   `if semis { 0.0 } else { 1.0 }` removing the negated-bool Clippy hint.
 
 - **Format string modernisation** (`sloc-git/tests/unit.rs`, `sloc-languages/src/lib.rs`):
@@ -1209,7 +1209,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.65] — 2026-06-02
+## [1.5.65] - 2026-06-02
 
 ### Added
 
@@ -1228,7 +1228,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Improved
 
 - **Expanded test coverage** (`sloc-core`, `sloc-git`, `sloc-languages`, `sloc-report`,
-  `sloc-web`): Significant new test coverage added across all major crates — ~2,100 lines of
+  `sloc-web`): Significant new test coverage added across all major crates - ~2,100 lines of
   new tests. `sloc-core/tests/unit.rs` gains 487 lines of unit tests; `sloc-git/tests/unit.rs`
   adds 228 lines; `sloc-languages/tests/golden.rs` adds 538 lines of golden tests; a new
   `sloc-report/tests/render.rs` module adds 196 lines of render tests; and
@@ -1248,7 +1248,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.64] — 2026-05-27
+## [1.5.64] - 2026-05-27
 
 ### Added
 
@@ -1257,7 +1257,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   Results are surfaced in the HTML report and JSON output as a `style_analysis` block with
   per-file violation counts and a workspace-level summary.
 - **`--scan-config-out` and `--sub-html-out-dir` CLI flags** (`sloc-cli`): `--scan-config-out
-  <path>` writes the resolved `AppConfig` as a TOML snapshot — useful for reproducing a scan
+  <path>` writes the resolved `AppConfig` as a TOML snapshot - useful for reproducing a scan
   exactly or auditing which options were active. `--sub-html-out-dir <dir>` writes individual
   per-submodule HTML reports into a named subdirectory when `--submodule-breakdown` is set.
 
@@ -1292,7 +1292,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.63] — 2026-05-25
+## [1.5.63] - 2026-05-25
 
 ### Fixed
 
@@ -1303,14 +1303,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Dependency bumps**: `prometheus` 0.13.4 → 0.14.0; GitHub Actions — `deploy-pages` 4 → 5,
+- **Dependency bumps**: `prometheus` 0.13.4 → 0.14.0; GitHub Actions - `deploy-pages` 4 → 5,
   `upload-pages-artifact` 3 → 5, `docker/metadata-action` 6.0.0 → 6.1.0,
   `ossf/scorecard-action` 2.4.1 → 2.4.3, `codecov/codecov-action` 4 → 6,
   `CodeQL` v3 → v4 with Rust autobuild.
 
 ---
 
-## [1.5.62] — 2026-05-25
+## [1.5.62] - 2026-05-25
 
 ### Added
 
@@ -1337,18 +1337,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Refactored
 
 - **Cognitive complexity reduction** (`sloc-core`, `sloc-languages`): Restructured several
-  analysis functions to satisfy the SonarQube S3776 cognitive complexity gate — no behaviour
+  analysis functions to satisfy the SonarQube S3776 cognitive complexity gate - no behaviour
   change, only structural simplification.
 
 ---
 
-## [1.5.61] — 2026-05-21
+## [1.5.61] - 2026-05-21
 
 ### Added
 
 - **Git remote URL in scan results** (`sloc-core`): `AnalysisRun` now includes a
   `git_remote_url` field populated by reading the `origin` remote URL directly from
-  `.git/config` — no `git` executable required. Surfaced in the result page as a
+  `.git/config` - no `git` executable required. Surfaced in the result page as a
   clickable commit link when the remote is a recognized GitHub/GitLab/Bitbucket host.
 - **Clickable commit link in result page** (`sloc-web`): When a scan captures a git
   remote URL and commit SHA, the result page now renders a hyperlink directly to the
@@ -1375,12 +1375,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
-- **"Built with Claude AI" badge** from README — removed authorship marketing claim
+- **"Built with Claude AI" badge** from README - removed authorship marketing claim
   from the project badge row and the "Built entirely by AI" prose section.
 
 ---
 
-## [1.5.6] — 2026-05-18
+## [1.5.6] - 2026-05-18
 
 ### Added
 
@@ -1392,7 +1392,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   manifest at the repo root enables auto-discovery by smithery.ai and other MCP registries.
 - **Pre-built JSON tool definitions** (`docs/mcp/`): `docs/mcp/tool-definitions.json`
   (Claude API `tool_use` array) and `docs/mcp/function-definitions.json`
-  (OpenAI `function_calling` array) — embed oxide-sloc analysis in agent prompts without
+  (OpenAI `function_calling` array) - embed oxide-sloc analysis in agent prompts without
   running an MCP host.
 - **OpenAPI 3.1 specification** (`docs/openapi.yaml`): Complete machine-readable REST API
   spec committed to the repository and served live at `GET /api/openapi.yaml`.
@@ -1411,8 +1411,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   scan included coverage data. `GET /api/metrics/history` includes a `coverage_line_pct`
   field per entry.
 - **CI install-path smoke tests** (`.github/workflows/install-paths.yml`): New workflow
-  exercises all `install.sh` paths — pre-built binary extraction, `--online` download, and
-  RPM — across Linux x86_64, Windows, and RHEL UBI9.
+  exercises all `install.sh` paths - pre-built binary extraction, `--online` download, and
+  RPM - across Linux x86_64, Windows, and RHEL UBI9.
 - **Settings modal template partials** (`crates/sloc-web/templates/`):
   `_settings_modal_css.html` and `_settings_modal_js.html` extracted from inline template
   code into reusable partials.
@@ -1444,11 +1444,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.5] — 2026-05-17
+## [1.5.5] - 2026-05-17
 
 ### Added
 
-- **Pure-Rust PDF generation** (`sloc-report`): Native PDF output via `printpdf` — zero external
+- **Pure-Rust PDF generation** (`sloc-report`): Native PDF output via `printpdf` - zero external
   tool dependencies. Chromium / wkhtmltopdf are no longer required for PDF export. The PDF
   report includes 8 stat chips, git/test/coverage metrics, a 7-column language table, a
   per-file page, full comma-formatted numbers in tables, and exact counts in chip badges.
@@ -1457,7 +1457,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - **Systemd installer** (`scripts/`): `serve-server.sh` installs and enables a `systemd` unit on
   Linux so the web UI survives reboots without a process manager.
 - **Browser-upload API for server mode** (`sloc-web`): Clients that cannot access the local
-  filesystem can upload a `tar.gz` archive for analysis — streaming upload with larger limits and
+  filesystem can upload a `tar.gz` archive for analysis - streaming upload with larger limits and
   a sample-path preview in the UI.
 - **Run-management APIs** (`sloc-web`): `POST /api/runs/:id/bundle` and
   `DELETE /api/runs/:id` let callers download or discard individual scan artefacts; the
@@ -1555,7 +1555,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.4] — 2026-05-15
+## [1.5.4] - 2026-05-15
 
 ### Added
 
@@ -1578,7 +1578,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Jenkins pipeline — SonarQube stage removed** (`Jenkinsfile`): `SKIP_SONAR`, `SONAR_URL`, and
+- **Jenkins pipeline - SonarQube stage removed** (`Jenkinsfile`): `SKIP_SONAR`, `SONAR_URL`, and
   `GENERATE_COVERAGE` pipeline parameters and the entire SonarQube scan stage are removed.
   SonarQube analysis is now run externally via `ci/sonar/` scripts driven by the `SONAR_URL` and
   `SONAR_TOKEN` environment variables. See `docs/sonarqube-manual-setup.md` for setup
@@ -1620,12 +1620,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   replaced with a note explaining that `sonarqube-oxide-sloc-token` is no longer consumed by the
   current Jenkinsfile. Troubleshooting section rewritten to reflect the external-script SonarQube
   path; `SKIP_SONAR` references removed.
-- **Jenkins README** (`ci/jenkins/README.md`): Job-name instructions clarified — `oxide-sloc` is
+- **Jenkins README** (`ci/jenkins/README.md`): Job-name instructions clarified - `oxide-sloc` is
   the single canonical SCM-driven job; the `oxide-sloc-manual` name carries no special meaning.
 
 ---
 
-## [1.5.1] — 2026-05-12
+## [1.5.1] - 2026-05-12
 
 ### Fixed
 
@@ -1638,7 +1638,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Windows CA cert trust — no Admin required** (`scripts/install.sh`): `install.sh`
+- **Windows CA cert trust - no Admin required** (`scripts/install.sh`): `install.sh`
   auto-detects the self-signed Authenticode CA certificate committed to `deploy/certs/` and
   offers to import it into the current user's certificate store using `certutil -addstore
   -user`, which requires no Administrator elevation.
@@ -1655,7 +1655,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.5.0] — 2026-05-12
+## [1.5.0] - 2026-05-12
 
 ### Added
 
@@ -1663,7 +1663,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   for Cobertura XML (`pytest-cov`, Maven Cobertura plugin), JaCoCo XML (Gradle, Maven JaCoCo plugin),
   and Istanbul/NYC JSON (`nyc --reporter=json-summary`, Jest) alongside existing LCOV. The new
   `parse_coverage_auto()` function dispatches to the correct parser by file extension and content
-  sniff — `.xml` files are distinguished by `<coverage` vs `<report` header, `.json` goes to the
+  sniff - `.xml` files are distinguished by `<coverage` vs `<report` header, `.json` goes to the
   Istanbul parser, and all other extensions fall back to LCOV.
 - **`/api/suggest-coverage` endpoint** (`sloc-web`): Returns the inferred coverage file path(s)
   and the recommended generation command for a given project root. `detect_coverage_tool()` examines
@@ -1708,7 +1708,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.4.3] — 2026-05-07
+## [1.4.3] - 2026-05-07
 
 ### Added
 
@@ -1762,7 +1762,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.4.2] — 2026-05-06
+## [1.4.2] - 2026-05-06
 
 ### Added
 
@@ -1795,7 +1795,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.4.1] — 2026-05-04
+## [1.4.1] - 2026-05-04
 
 ### Added
 
@@ -1851,7 +1851,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.4.0] — 2026-05-03
+## [1.4.0] - 2026-05-03
 
 ### Added
 
@@ -1879,7 +1879,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- **Docker hardening**: Multiple Dockerfile findings resolved — replaced `COPY . .` with explicit
+- **Docker hardening**: Multiple Dockerfile findings resolved - replaced `COPY . .` with explicit
   file copies, inlined `.cargo/config.toml` via `RUN`, split overlong `RUN` lines, and corrected
   Python security hotspot.
 - **crates.io packaging**: Logo assets (`logo-text.png`, `small-logo.png`) moved into
@@ -1889,7 +1889,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.3.7] — 2026-05-02
+## [1.3.7] - 2026-05-02
 
 ### Changed
 
@@ -1908,7 +1908,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.3.6] — 2026-05-02
+## [1.3.6] - 2026-05-02
 
 ### Fixed
 
@@ -1940,14 +1940,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   privilege).
 - **Dockerfile**: Removed unused `wget` from the runtime image; replaced the `wget`-based
   `HEALTHCHECK` with `oxide-sloc healthz`.
-- **docker-compose.yml**: Added container hardening — `cap_drop: ALL`,
+- **docker-compose.yml**: Added container hardening - `cap_drop: ALL`,
   `no-new-privileges: true`, `read_only: true`, and a 64 MiB `/tmp` tmpfs mount.
 - **Structured tracing**: Added `tracing::warn!` / `tracing::info!` events for auth
   failures, auth lockouts, rate-limit hits, path rejections, and completed scans.
 
 ---
 
-## [1.3.5] — 2026-05-02
+## [1.3.5] - 2026-05-02
 
 ### Fixed
 
@@ -1958,7 +1958,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.3.0] — 2026-05-01
+## [1.3.0] - 2026-05-01
 
 ### Added
 
@@ -1981,16 +1981,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.2.8] — 2026-05-01
+## [1.2.8] - 2026-05-01
 
 ### Changed
 
 - Resolved 162 remaining SonarQube findings (16 HIGH, 146 MEDIUM) from the v1.2.7 rescan:
-  - **Cognitive complexity (rust:S3776, 15 HIGH)**: Reduced cognitive complexity across 15 functions by extracting focused helper functions — `detect_by_shebang`, `detect_by_extension`, `scan_line`, `finalize_line_facts`, `process_string_char`, `process_block_comment_char`, `walk_root`, `process_submodules`, `assemble_run`, `check_metadata_policy`, `decode_file_contents`, `write_outputs`, `check_exit_conditions`, `build_browser_args`, `wait_for_pdf_stable`, `validate_server_scan_path`, `locate_report_error`, `build_run_registry_entry`, and others; `// NOSONAR` added to irreducibly complex state-machine functions
+  - **Cognitive complexity (rust:S3776, 15 HIGH)**: Reduced cognitive complexity across 15 functions by extracting focused helper functions - `detect_by_shebang`, `detect_by_extension`, `scan_line`, `finalize_line_facts`, `process_string_char`, `process_block_comment_char`, `walk_root`, `process_submodules`, `assemble_run`, `check_metadata_policy`, `decode_file_contents`, `write_outputs`, `check_exit_conditions`, `build_browser_args`, `wait_for_pdf_stable`, `validate_server_scan_path`, `locate_report_error`, `build_run_registry_entry`, and others; `// NOSONAR` added to irreducibly complex state-machine functions
   - **`too_many_lines` (30)**: Added `#[allow(clippy::too_many_lines)]` to `print_summary`, `compute_delta`, `analyze_text`, `write_xlsx`, `compare_handler`, `build_preview_html`, and all functions also addressed by cognitive-complexity extraction
-  - **`multiple_crate_versions` (68)**: Added `#![allow(clippy::multiple_crate_versions)]` at crate-root level in `sloc-cli`, `sloc-core`, `sloc-report`, and `sloc-web` — these are transitive dependency version conflicts outside project control
-  - **`similar_names` (30)**: Added `#[allow(clippy::similar_names)]` to `analyze_handler` — abbreviated metric names (`prev_fa`, `prev_cl`, etc.) are idiomatic and intentional
-  - **`struct_excessive_bools` (12)**: Added `#[allow(clippy::struct_excessive_bools)]` to `DiscoveryConfig`, `AnalysisConfig`, `ScanConfig` (both crates), `LineFacts`, and `AnalyzeArgs` — all booleans represent independent configuration flags
+  - **`multiple_crate_versions` (68)**: Added `#![allow(clippy::multiple_crate_versions)]` at crate-root level in `sloc-cli`, `sloc-core`, `sloc-report`, and `sloc-web` - these are transitive dependency version conflicts outside project control
+  - **`similar_names` (30)**: Added `#[allow(clippy::similar_names)]` to `analyze_handler` - abbreviated metric names (`prev_fa`, `prev_cl`, etc.) are idiomatic and intentional
+  - **`struct_excessive_bools` (12)**: Added `#[allow(clippy::struct_excessive_bools)]` to `DiscoveryConfig`, `AnalysisConfig`, `ScanConfig` (both crates), `LineFacts`, and `AnalyzeArgs` - all booleans represent independent configuration flags
   - **`trivially_copy_pass_by_ref` (2)**: Changed `ieee: &IeeeFlags` → `ieee: IeeeFlags` in `analyze_generic` (3-byte `Copy` struct); updated all 38 call sites
   - **`zero_sized_map_values` (2)**: Replaced `HashMap<&str, ()>` with `HashSet<&str>` in `compute_delta`
   - **`missing_panics_doc` (2)**: Added `# Panics` section to `serve()`
@@ -2009,7 +2009,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.2.7] — 2026-05-01
+## [1.2.7] - 2026-05-01
 
 ### Changed
 
@@ -2026,29 +2026,29 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.2.0] — 2026-04-29
+## [1.2.0] - 2026-04-29
 
 ### Added
 
 **IEEE 1045-1992 physical SLOC compliance**
 - The counting engine now implements all configurable parameters defined in IEEE Std 1045-1992 *Software Productivity Metrics*:
-  - `continuation_line_policy` / `--continuation-line-policy` (`each-physical-line` | `collapse-to-logical`) — IEEE §3: optionally collapse backslash-continued C macro / shell / Makefile lines into a single logical line count instead of counting each physical line
-  - `blank_in_block_comment_policy` / `--blank-in-block-comment-policy` (`count-as-comment` | `count-as-blank`) — IEEE §4: blank lines inside `/* ... */` blocks are classified as comment lines by default (IEEE aligned); `count-as-blank` restores legacy behaviour if needed
-  - `count_compiler_directives` / `--no-count-compiler-directives` — IEEE §4.2: `#include`, `#define`, `#ifdef`, and other C/C++/Objective-C preprocessor directive lines are now tracked separately as `compiler_directive_lines` in the raw JSON output; passing `--no-count-compiler-directives` (or setting `count_compiler_directives = false`) excludes them from effective code SLOC while keeping the raw count intact
+  - `continuation_line_policy` / `--continuation-line-policy` (`each-physical-line` | `collapse-to-logical`) - IEEE §3: optionally collapse backslash-continued C macro / shell / Makefile lines into a single logical line count instead of counting each physical line
+  - `blank_in_block_comment_policy` / `--blank-in-block-comment-policy` (`count-as-comment` | `count-as-blank`) - IEEE §4: blank lines inside `/* ... */` blocks are classified as comment lines by default (IEEE aligned); `count-as-blank` restores legacy behaviour if needed
+  - `count_compiler_directives` / `--no-count-compiler-directives` - IEEE §4.2: `#include`, `#define`, `#ifdef`, and other C/C++/Objective-C preprocessor directive lines are now tracked separately as `compiler_directive_lines` in the raw JSON output; passing `--no-count-compiler-directives` (or setting `count_compiler_directives = false`) excludes them from effective code SLOC while keeping the raw count intact
   - All three parameters are settable in `.oxide-sloc.toml` under `[analysis]` and via CLI flags on `analyze`
 
 **Web server hardening**
-- IP-based sliding-window rate limiter (60 requests / 60 seconds per client IP) across all routes — no external crate required; uses only `std` + `Instant`
-- Bearer-token authentication via `SLOC_API_KEY` env var — when set, all requests must supply a matching `Authorization: Bearer <key>` or `X-API-Key: <key>` header; startup warning logged when running in server mode without a key
+- IP-based sliding-window rate limiter (60 requests / 60 seconds per client IP) across all routes - no external crate required; uses only `std` + `Instant`
+- Bearer-token authentication via `SLOC_API_KEY` env var - when set, all requests must supply a matching `Authorization: Bearer <key>` or `X-API-Key: <key>` header; startup warning logged when running in server mode without a key
 - Native TLS termination via `SLOC_TLS_CERT` / `SLOC_TLS_KEY` PEM env vars (powered by `tokio-rustls` + `rustls`); startup warning logged when `--server` is used without TLS configured
 - CORS headers via `tower-http::CorsLayer`
 - Response headers middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, etc.)
 - Graceful shutdown on `Ctrl+C` (both local and server modes)
 
 **New web routes**
-- `GET /view-reports` — scan history browser
-- `GET /compare-scans` — side-by-side scan comparison UI
-- `GET /embed/summary` — embeddable summary widget (iframe-friendly)
+- `GET /view-reports` - scan history browser
+- `GET /compare-scans` - side-by-side scan comparison UI
+- `GET /embed/summary` - embeddable summary widget (iframe-friendly)
 
 **Webhook URL validation**
 - `validate_webhook_url()` now enforces HTTPS and blocks loopback, RFC-1918 private ranges, link-local, and cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`, `*.local`)
@@ -2057,7 +2057,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `--smtp-pass` on the `send` command now emits a visible warning when used directly; use `SLOC_SMTP_PASS` env var instead to keep credentials out of process listings
 
 **CI/CD build configuration**
-- Docker builder and runtime images pinned to SHA-256 digests (`rust:slim@sha256:…`, `debian:bookworm-slim@sha256:…`) — prevents silent base-image substitution
+- Docker builder and runtime images pinned to SHA-256 digests (`rust:slim@sha256:…`, `debian:bookworm-slim@sha256:…`) - prevents silent base-image substitution
 - GitLab CI pipeline switched from curl-piped rustup to the official `rust:slim` pinned image
 - `vendor.tar.xz` integrity verified via `sha256sum -c vendor.tar.xz.sha256` before extraction in Dockerfile, GitLab CI, and Jenkinsfile
 - Docker image signed with `cosign` (keyless OIDC) and SBOM attached via `docker/build-push-action`; `id-token: write` permission added to `docker.yml`
@@ -2065,20 +2065,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Jenkins CSP relaxation rationale documented inline; alternative of serving HTML from a separate origin noted for high-assurance environments
 
 **Docker**
-- `HEALTHCHECK` instruction added — polls `GET /healthz` every 30 s; 5 s timeout; 3 retries
-- `SLOC_BROWSER_NOSANDBOX=1` env var added to Docker image — bypasses Chromium kernel-namespace sandbox (required in most container runtimes without `SYS_ADMIN`); documented with guidance on when to disable it
+- `HEALTHCHECK` instruction added - polls `GET /healthz` every 30 s; 5 s timeout; 3 retries
+- `SLOC_BROWSER_NOSANDBOX=1` env var added to Docker image - bypasses Chromium kernel-namespace sandbox (required in most container runtimes without `SYS_ADMIN`); documented with guidance on when to disable it
 - `wget` added to runtime image (required by `HEALTHCHECK`)
 
 ---
 
-## [1.0.0-rc.1] — 2026-04-25
+## [1.0.0-rc.1] - 2026-04-25
 
 > Release candidate for 1.0.0. Core feature set is complete. Please test and
-> report issues — no breaking changes are expected between rc.1 and 1.0.0.
+> report issues - no breaking changes are expected between rc.1 and 1.0.0.
 
 ### Added
 
-**Language support — 30 new languages (41 total)**
+**Language support - 30 new languages (41 total)**
 - Assembly (`.asm`, `.s`)
 - Clojure (`.clj`, `.cljs`, `.cljc`, `.edn`)
 - CSS (`.css`)
@@ -2111,20 +2111,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Zig (`.zig`)
 
 **New output formats**
-- `--csv-out <path>` on `analyze` and `report` — two-section CSV (summary + per-file)
-- `--xlsx-out <path>` on `analyze` and `report` — multi-sheet Excel workbook (Summary, By Language, Per File, Skipped); self-contained ZIP+XML implementation, no external dependency
-- `--csv-out` / `--xlsx-out` on `diff` — export delta as spreadsheet
+- `--csv-out <path>` on `analyze` and `report` - two-section CSV (summary + per-file)
+- `--xlsx-out <path>` on `analyze` and `report` - multi-sheet Excel workbook (Summary, By Language, Per File, Skipped); self-contained ZIP+XML implementation, no external dependency
+- `--csv-out` / `--xlsx-out` on `diff` - export delta as spreadsheet
 
 **New CLI commands**
-- `oxide-sloc diff <baseline.json> <current.json>` — compare two saved scans; prints colored delta summary; supports `--json-out`, `--csv-out`, `--xlsx-out`, `--plain`, `--quiet`
-- `oxide-sloc init [PATH]` — generate a starter `.oxide-sloc.toml` with all options documented; `--force` to overwrite
+- `oxide-sloc diff <baseline.json> <current.json>` - compare two saved scans; prints colored delta summary; supports `--json-out`, `--csv-out`, `--xlsx-out`, `--plain`, `--quiet`
+- `oxide-sloc init [PATH]` - generate a starter `.oxide-sloc.toml` with all options documented; `--force` to overwrite
 
 **CLI improvements**
 - Short flag aliases: `-j` (`--json-out`), `-H` (`--html-out`), `-c` (`--csv-out`), `-x` (`--xlsx-out`), `-q` (`--quiet`)
-- `--open` on `analyze` and `report` — auto-opens the generated HTML in the system browser
-- `--quiet` / `-q` — suppress all output except errors (useful in CI pipelines)
-- `--fail-on-warnings` — exit with code 2 when warnings are present
-- `--fail-below <N>` — exit with code 3 when code lines fall below threshold
+- `--open` on `analyze` and `report` - auto-opens the generated HTML in the system browser
+- `--quiet` / `-q` - suppress all output except errors (useful in CI pipelines)
+- `--fail-on-warnings` - exit with code 2 when warnings are present
+- `--fail-below <N>` - exit with code 3 when code lines fall below threshold
 - Colored terminal output when stdout is a TTY; suppressed by `NO_COLOR` env var or `--plain`
 - Improved per-file and language-breakdown table formatting with aligned columns
 
@@ -2132,15 +2132,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `SHA256SUMS.txt` now included in every GitHub Release alongside the binaries
 
 **Documentation**
-- `CONTRIBUTING.md` — development workflow, vendor regeneration, PR checklist
-- `SECURITY.md` — vulnerability disclosure policy and scope
+- `CONTRIBUTING.md` - development workflow, vendor regeneration, PR checklist
+- `SECURITY.md` - vulnerability disclosure policy and scope
 - `CHANGELOG.md` (this file)
 
 **Shebang detection extended** to Ruby, Perl, PHP, and Node.js scripts
 
 ---
 
-## [0.2.0-beta.4] — 2026-04-24
+## [0.2.0-beta.4] - 2026-04-24
 
 ### Changed
 - Removed security commentary from source; pinned CI GitHub Actions to specific SHAs
@@ -2149,11 +2149,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [0.2.0-beta.3] — earlier
+## [0.2.0-beta.3] - earlier
 
 ### Added
 - `oxide-sloc serve --server` mode (binds `0.0.0.0`, suppresses browser auto-open)
-- `oxide-sloc send` — SMTP and webhook delivery of saved JSON results
+- `oxide-sloc send` - SMTP and webhook delivery of saved JSON results
 - Git metadata capture (`git_branch`, `git_commit_short/long`, `git_commit_author`, `git_tags`)
 - Submodule breakdown (`--submodule-breakdown`)
 - Delta computation in `sloc-core` (compare two `AnalysisRun` JSON files)
@@ -2167,7 +2167,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [0.1.0] — initial release
+## [0.1.0] - initial release
 
 - CLI with `analyze`, `report`, `serve` subcommands
 - JSON and HTML output formats

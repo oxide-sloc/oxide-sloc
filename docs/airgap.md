@@ -1,18 +1,18 @@
 # Air-Gap / Offline Deployment
 
-## TL;DR — what ships inside the repository
+## TL;DR - what ships inside the repository
 
 Every `git clone` includes everything needed to install and run oxide-sloc offline.
 
 | What | File | Size | Status |
 |---|---|---|---|
-| **Windows pre-built binary** | `dist/oxide-sloc-windows-x64.zip` (+ `.tar.gz`) | ~9 MB | **Always committed** — updated by CI after every release |
-| **Linux x86_64 pre-built binary** | `dist/oxide-sloc-linux-x86_64.tar.gz` | ~10 MB | **Always committed** — built in a UBI 8 container and updated by CI after every release |
+| **Windows pre-built binary** | `dist/oxide-sloc-windows-x64.zip` (+ `.tar.gz`) | ~9 MB | **Always committed** - updated by CI after every release |
+| **Linux x86_64 pre-built binary** | `dist/oxide-sloc-linux-x86_64.tar.gz` | ~10 MB | **Always committed** - built in a UBI 8 container and updated by CI after every release |
 | All Rust crate sources | `vendor.tar.gz.aa` / `.ab` / `.ac` | ~115 MB total (≤45 MB each) | **Always committed** |
-| Vendor checksums | `vendor.checksums.sha256` | — | **Always committed** (per-part SHA-256) |
-| Rust version pin | `rust-toolchain.toml` | — | **Always committed** |
-| Cargo offline config | `.cargo/config.toml` | — | Written by install.sh / CI at build time |
-| **Rust compiler + cargo (Linux)** | `toolchain/rust-toolchain-linux-*.tar.gz.aa` + `.ab` … | ≤45 MB per part | **Maintainer step** — only present after running `bundle-rust-toolchain.sh` and committing |
+| Vendor checksums | `vendor.checksums.sha256` | - | **Always committed** (per-part SHA-256) |
+| Rust version pin | `rust-toolchain.toml` | - | **Always committed** |
+| Cargo offline config | `.cargo/config.toml` | - | Written by install.sh / CI at build time |
+| **Rust compiler + cargo (Linux)** | `toolchain/rust-toolchain-linux-*.tar.gz.aa` + `.ab` … | ≤45 MB per part | **Maintainer step** - only present after running `bundle-rust-toolchain.sh` and committing |
 
 `bash scripts/run.sh` auto-invokes `install.sh` on first run and picks the right path
 automatically. No network calls are made by default.
@@ -21,7 +21,7 @@ automatically. No network calls are made by default.
 `dist/` and launches the web UI. No Rust toolchain required, no compilation.
 
 **Linux x86_64:** a plain `git clone` + `bash scripts/run.sh` extracts the committed
-`dist/oxide-sloc-linux-x86_64.tar.gz` — no Rust required, no compilation.
+`dist/oxide-sloc-linux-x86_64.tar.gz` - no Rust required, no compilation.
 
 **Linux arm64 (aarch64):** there is **no committed pre-built binary** for arm64, so
 `bash scripts/run.sh` builds from source offline using the committed arm64 toolchain
@@ -30,10 +30,10 @@ fully offline; it just compiles once (a few minutes) instead of extracting an in
 Pass `--build` to force compilation explicitly. (To ship an instant arm64 binary, build one on
 an arm64 host and commit it as `dist/oxide-sloc-linux-arm64.tar.gz`.)
 
-**Linux — Rust already installed:** a plain `git clone` + `bash scripts/run.sh` builds
+**Linux - Rust already installed:** a plain `git clone` + `bash scripts/run.sh` builds
 offline from the `vendor.tar.gz.*` parts with no extra steps.
 
-**Linux — Rust NOT installed:** a fully offline build additionally requires the maintainer to
+**Linux - Rust NOT installed:** a fully offline build additionally requires the maintainer to
 have committed the `toolchain/` archives (see
 [Populating the toolchain archive](#populating-the-toolchain-archive-maintainer-workflow)
 below). Without them, use [`--online`](#option-d--auto-download-linux-no-rust-has-internet)
@@ -45,11 +45,11 @@ below). Without them, use [`--online`](#option-d--auto-download-linux-no-rust-ha
 
 | Path | Platform | Prereqs on target machine | When to use |
 |---|---|---|---|
-| **[Option W — Pre-built Windows binary](#option-w--pre-built-windows-binary)** | Windows | Git Bash / `bash`, `unzip` | Default Windows path — no Rust required |
-| **[Option A — Bundled toolchain build](#option-a--build-from-bundled-rust-toolchain-linux)** | Linux | `bash`, `tar` | No Rust, no internet — requires toolchain committed to git by maintainer |
-| **[Option B — Vendor source build](#option-b--vendor-only-source-build)** | Linux / Windows | Rust ≥1.95 already installed | Rust is already on the machine |
-| **[Option C — Airgap kit (Linux, no Rust)](#option-c--airgap-kit-linux-no-rust)** | Linux | `bash`, `tar` (xz), `sha256sum` | Linux, no Rust — full self-contained kit |
-| **[Option D — Download from GitHub](#option-d--auto-download-linux-no-rust-has-internet)** | Linux | `bash`, `tar`, `curl` | Linux, no Rust, has internet |
+| **[Option W - Pre-built Windows binary](#option-w--pre-built-windows-binary)** | Windows | Git Bash / `bash`, `unzip` | Default Windows path - no Rust required |
+| **[Option A - Bundled toolchain build](#option-a--build-from-bundled-rust-toolchain-linux)** | Linux | `bash`, `tar` | No Rust, no internet - requires toolchain committed to git by maintainer |
+| **[Option B - Vendor source build](#option-b--vendor-only-source-build)** | Linux / Windows | Rust ≥1.95 already installed | Rust is already on the machine |
+| **[Option C - Airgap kit (Linux, no Rust)](#option-c--airgap-kit-linux-no-rust)** | Linux | `bash`, `tar` (xz), `sha256sum` | Linux, no Rust - full self-contained kit |
+| **[Option D - Download from GitHub](#option-d--auto-download-linux-no-rust-has-internet)** | Linux | `bash`, `tar`, `curl` | Linux, no Rust, has internet |
 
 In all cases, a single command does everything:
 
@@ -63,16 +63,16 @@ Use `--rebuild` or `--force` to force a fresh install even if a binary already e
 
 ---
 
-## Option W — Pre-built Windows binary
+## Option W - Pre-built Windows binary
 
 **Windows 10/11 only.** No Rust required. No compilation. No `.tools/` directory written.
 
 `dist/oxide-sloc-windows-x64.zip` is committed directly to the repository and updated
 automatically by the `update-dist.yml` CI workflow after every release. `install.sh` extracts
-it on the first run — no network call, no build step.
+it on the first run - no network call, no build step.
 
 ```bash
-# On the air-gapped Windows machine — after git clone:
+# On the air-gapped Windows machine - after git clone:
 bash scripts/run.sh   # extracts dist/oxide-sloc-windows-x64.zip → oxide-sloc.exe → launches
 ```
 
@@ -91,13 +91,13 @@ Actions. When the `WINDOWS_CERTIFICATE` GitHub Actions secret is set, the binary
 Authenticode-signed.
 
 > **Force re-extraction:** `bash scripts/run.sh --rebuild` re-extracts the zip even if the
-> binary already exists — useful after a `git pull` that updates `dist/`.
+> binary already exists - useful after a `git pull` that updates `dist/`.
 
 ---
 
-## Option A — Build from bundled Rust toolchain (Linux)
+## Option A - Build from bundled Rust toolchain (Linux)
 
-**Linux only. No Rust installed. No internet required — provided the maintainer has committed the
+**Linux only. No Rust installed. No internet required - provided the maintainer has committed the
 toolchain archive** (see [Populating the toolchain archive](#populating-the-toolchain-archive-maintainer-workflow) below).
 
 When `toolchain/` archives are present, `install.sh` detects them automatically,
@@ -108,7 +108,7 @@ If `toolchain/` is absent on a fresh clone (`git ls-files toolchain/` returns no
 the maintainer must run `bundle-rust-toolchain.sh` and commit the result first (see [Populating the toolchain archive](#populating-the-toolchain-archive-maintainer-workflow)).
 
 ```bash
-# On the air-gapped Linux machine — after git clone (toolchain/ must already be committed):
+# On the air-gapped Linux machine - after git clone (toolchain/ must already be committed):
 bash scripts/run.sh   # bootstraps Rust, builds from vendor.tar.gz.*, launches web UI
 ```
 
@@ -130,7 +130,7 @@ bash scripts/run.sh   # bootstraps Rust, builds from vendor.tar.gz.*, launches w
 | C linker | `gcc` (system package) |
 | Root / sudo | Not required |
 | Internet | Not required |
-| Rust | Not required — bootstrapped from `toolchain/` |
+| Rust | Not required - bootstrapped from `toolchain/` |
 
 > **GUI system libraries:** The default build is headless and requires no GUI system
 > libraries (`libwayland`, `libgtk`, `libxdo`). To enable native file-dialog support
@@ -148,14 +148,14 @@ bash scripts/run.sh   # bootstraps Rust, builds from vendor.tar.gz.*, launches w
 
 ### Populating the toolchain archive (maintainer workflow)
 
-Run `bundle-rust-toolchain.sh` to download and commit the Rust toolchain archive. (Windows users use `dist/oxide-sloc-windows-x64.zip` instead — no toolchain archive needed.)
+Run `bundle-rust-toolchain.sh` to download and commit the Rust toolchain archive. (Windows users use `dist/oxide-sloc-windows-x64.zip` instead - no toolchain archive needed.)
 
 ```bash
 # Requires internet access (run once, then commit the result):
 bash scripts/internal/bundle-rust-toolchain.sh linux-x86_64  # Linux x64
 bash scripts/internal/bundle-rust-toolchain.sh linux-arm64   # Linux arm64
 
-# Commit the parts directly — each part is ≤45 MB:
+# Commit the parts directly - each part is ≤45 MB:
 git add toolchain/
 git commit -m "chore: bundle Rust toolchain for offline builds"
 git push
@@ -167,11 +167,11 @@ SHA-256, and regenerates `toolchain/checksums.sha256`.
 
 ---
 
-## Option B — Vendor-only source build
+## Option B - Vendor-only source build
 
 Use this when the Rust toolchain (≥1.95) is already installed on the target machine.
 
-The `vendor.tar.gz.*` parts and `vendor.checksums.sha256` are **committed to the repository** —
+The `vendor.tar.gz.*` parts and `vendor.checksums.sha256` are **committed to the repository** -
 every `git clone` includes them. No separate download is needed. Gzip is used (not xz) so stock
 Git Bash on Windows, which has no `xz`, can extract them; the archive is split into ≤45 MB parts
 to stay under GitHub's 100 MB per-file limit.
@@ -193,13 +193,13 @@ bash scripts/run.sh
 `.cargo/config.toml`, and runs `cargo build --release --offline`.
 
 > **What the `vendor.tar.gz.*` parts cover:** all ~328 Rust crate sources needed for a fully offline
-> `cargo build`. The Rust toolchain itself is not included — for that, use
+> `cargo build`. The Rust toolchain itself is not included - for that, use
 > [Option A](#option-a--build-from-bundled-rust-toolchain) or
 > [Option C](#option-c--airgap-kit-linux-no-rust).
 
 ---
 
-## Option D — Download from GitHub (Linux, no Rust, has internet)
+## Option D - Download from GitHub (Linux, no Rust, has internet)
 
 When `curl` is available and no Rust toolchain is detected, pass `--online` to have
 `install.sh` fetch the matching release binary from GitHub Releases:
@@ -218,7 +218,7 @@ The default (without `--online`) makes no network calls.
 
 ---
 
-## Option C — Airgap kit (Linux, no Rust)
+## Option C - Airgap kit (Linux, no Rust)
 
 Use this when the target Linux machine has no internet access, no Rust installed, and
 you need a fully self-contained statically-linked binary kit.
@@ -237,7 +237,7 @@ the Rust toolchain, musl C toolchain, vendor sources, and the full source tree.
 | `oxide-sloc-src.tar.gz` | Full source tree |
 | `install.sh` | Wires everything together and builds |
 
-Result: a **fully static binary** — copy it anywhere on Linux with no runtime deps.
+Result: a **fully static binary** - copy it anywhere on Linux with no runtime deps.
 
 ### Generate the kit
 
@@ -264,7 +264,7 @@ bash install.sh
 | Tools | `bash`, `tar` (with xz/`-J` flag), `sha256sum` |
 | Root / sudo | **Not required** |
 | Internet | **Not required** |
-| Rust | **Not required** — bundled by the kit |
+| Rust | **Not required** - bundled by the kit |
 
 ---
 
@@ -275,8 +275,8 @@ called automatically and should not be invoked directly.
 
 | Script | Purpose | Notes |
 |---|---|---|
-| `bash scripts/run.sh` | **Primary entry point** — installs on first run, then launches web UI (localhost) | Accepts `--rebuild` / `--force` / `-f` to force a fresh install before launching |
-| `bash scripts/serve-server.sh` | Launch web UI as LAN server (no auth by default; add `--with-auth` to require a key) | Does not auto-install — run `scripts/run.sh` at least once first |
+| `bash scripts/run.sh` | **Primary entry point** - installs on first run, then launches web UI (localhost) | Accepts `--rebuild` / `--force` / `-f` to force a fresh install before launching |
+| `bash scripts/serve-server.sh` | Launch web UI as LAN server (no auth by default; add `--with-auth` to require a key) | Does not auto-install - run `scripts/run.sh` at least once first |
 
 | Internal script | Called by | Purpose |
 |---|---|---|
@@ -293,10 +293,10 @@ called automatically and should not be invoked directly.
 
 ### Jenkins
 
-The `vendor.tar.gz.*` parts are committed to the repo — Cargo crate sources are fully covered
+The `vendor.tar.gz.*` parts are committed to the repo - Cargo crate sources are fully covered
 after a `git clone`. The Rust toolchain is not in git; two options:
 
-**Option 1 — Rebuild `ci/jenkins/Dockerfile.agent` (recommended)**
+**Option 1 - Rebuild `ci/jenkins/Dockerfile.agent` (recommended)**
 
 The Dockerfile bakes the pinned toolchain into the image at build time:
 
@@ -305,7 +305,7 @@ docker build -t jenkins-oxide-sloc:latest -f ci/jenkins/Dockerfile.agent .
 docker compose down && docker compose up -d
 ```
 
-**Option 2 — Commit a toolchain bundle directly**
+**Option 2 - Commit a toolchain bundle directly**
 
 ```bash
 bash scripts/internal/bundle-rust-toolchain.sh linux-x86_64
@@ -320,7 +320,7 @@ so every committed file is well within GitHub's per-file limit.
 
 For internet-connected runners, cargo downloads crates normally via Swatinem/rust-cache.
 For air-gapped runners, the `vendor.tar.gz.*` parts are already in the workspace after
-`git clone` — add a verify + reassemble + extract step
+`git clone` - add a verify + reassemble + extract step
 (`sha256sum -c vendor.checksums.sha256 && cat vendor.tar.gz.* | tar -xzf -`) before `cargo build`.
 
 ---
@@ -332,9 +332,9 @@ For air-gapped runners, the `vendor.tar.gz.*` parts are already in the workspace
 | Web UI (`serve`) | No |
 | `analyze` command | No |
 | `report` command | No |
-| PDF export | No — uses locally installed Chromium |
-| `git-scan` / `git-compare` of a **remote** instance | Yes — a route to that git host |
-| `git-scan` of an **offline bundle / `file://` / local path** | No — see below |
+| PDF export | No - uses locally installed Chromium |
+| `git-scan` / `git-compare` of a **remote** instance | Yes - a route to that git host |
+| `git-scan` of an **offline bundle / `file://` / local path** | No - see below |
 | Email delivery (`--smtp-to`) | Yes |
 | Webhook delivery (`--webhook-url`) | Yes |
 
@@ -343,7 +343,7 @@ For air-gapped runners, the `vendor.tar.gz.*` parts are already in the workspace
 ## Scanning air-gapped git instances (offline import)
 
 The sections above cover installing oxide-sloc offline. To **scan** code from a git instance that
-is unreachable from the machine running the tool, bring the repository in as an offline copy — a
+is unreachable from the machine running the tool, bring the repository in as an offline copy - a
 git bundle is the simplest carrier:
 
 ```bash
@@ -360,6 +360,6 @@ oxide-sloc git-scan /srv/oxide-sloc/imports/widget.bundle \
 
 Offline import is **off by default** and fail-closed: it requires both `SLOC_GIT_ALLOW_LOCAL` and
 `SLOC_GIT_LOCAL_ROOT`, and rejects any source outside that root as well as UNC / `file://host` SMB
-fetches. If the instance *is* reachable on the internal network, no offline step is needed — clone
+fetches. If the instance *is* reachable on the internal network, no offline step is needed - clone
 it directly and supply a per-host credential. Full detail (per-host credentials, proxies, VLANs,
 all three run modes) is in **[Scanning multiple git instances](multi-instance.md)**.

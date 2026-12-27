@@ -180,7 +180,7 @@ impl McpServer {
     /// (messages with no `id`), which per JSON-RPC 2.0 must not be answered.
     pub async fn dispatch(&self, req: McpRequest) -> Option<McpResponse> {
         // Notifications (e.g. `notifications/initialized`, `notifications/cancelled`)
-        // are processed for side effects only — never answered with a response.
+        // are processed for side effects only - never answered with a response.
         if req.is_notification() {
             return None;
         }
@@ -594,7 +594,7 @@ mod tests {
             .dispatch(req)
             .await
             .expect("request must yield a response");
-        // Either Ok (server reachable) or Err — must not panic
+        // Either Ok (server reachable) or Err - must not panic
         assert!(resp.result.is_some() || resp.error.is_some());
     }
 
@@ -655,7 +655,7 @@ mod tests {
     async fn dispatch_ingest_result_no_json_returns_error() {
         let url = start_test_server().await;
         let srv = McpServer::new(server_cfg(&url));
-        // No json_path, no json_inline — ingest should error gracefully
+        // No json_path, no json_inline - ingest should error gracefully
         let req = crate::protocol::McpRequest {
             id: Some(json!(104)),
             method: "tools/call".into(),
@@ -702,7 +702,7 @@ mod tests {
 
     #[tokio::test]
     async fn dispatch_compare_runs_missing_current_returns_invalid_params() {
-        // baseline_path is present but current_path is absent — exercises the
+        // baseline_path is present but current_path is absent - exercises the
         // second string_arg guard in the compare_runs dispatch arm.
         let srv = test_server();
         let req = crate::protocol::McpRequest {

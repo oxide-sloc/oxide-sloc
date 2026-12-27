@@ -1,4 +1,4 @@
-# oxide-sloc — reusable GitLab CI include
+# oxide-sloc - reusable GitLab CI include
 #
 # Drop oxide-sloc SLOC analysis into any GitLab project with a one-line include.
 # Uses the modern typed `spec:inputs` interface (GitLab 15.11+, GA 16.0). For
@@ -150,7 +150,7 @@ sloc-analysis:
         oxide-sloc send "${OUT_DIR}/result.json" \
           --webhook-url "${SERVER}/api/ingest?label=${LABEL}"
       else
-        echo "server-url not set — skipping ingest."
+        echo "server-url not set - skipping ingest."
       fi
     # Optional: push artifacts to an external repository.
     - |
@@ -164,7 +164,7 @@ sloc-analysis:
         ARTIFACT_FILES="result.json report.html report.csv report.xlsx" \
         bash ci/artifact-push.sh || echo "artifact-push failed (non-fatal)."
       else
-        echo "artifact-repo-type not set — skipping artifact push."
+        echo "artifact-repo-type not set - skipping artifact push."
       fi
   artifacts:
     paths:

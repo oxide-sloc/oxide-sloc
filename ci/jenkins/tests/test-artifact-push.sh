@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Contract test for ci/artifact-push.sh — runs the REAL script with a stubbed `curl`
+# Contract test for ci/artifact-push.sh - runs the REAL script with a stubbed `curl`
 # on PATH so NO network is used, and asserts that each repository provider builds the
 # correct request (endpoint, HTTP verb, auth scheme, multipart/upload fields, MIME
 # type), that missing files are skipped (not failed), that dry-run makes zero calls,
@@ -67,7 +67,7 @@ run_push() {
     env "$@" bash "${PUSH}"
 }
 
-# ── 1. Nexus 3 — endpoint + multipart fields + Bearer auth + MIME ────────────
+# ── 1. Nexus 3 - endpoint + multipart fields + Bearer auth + MIME ────────────
 OUT="$(CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=nexus \
     ARTIFACT_REPO_URL=https://nexus.example.com \
@@ -99,7 +99,7 @@ fi
 CALLS="$(grep -c -- '--- curl call ---' "${WORK}/curl.log")"
 [ "${CALLS}" -eq 2 ] && pass "nexus3: one POST per file (2)" || fail "nexus3: expected 2 calls, got ${CALLS}"
 
-# ── 2. Nexus 3 — Basic auth when user+pass both set ──────────────────────────
+# ── 2. Nexus 3 - Basic auth when user+pass both set ──────────────────────────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=nexus \
     ARTIFACT_REPO_URL=https://nexus.example.com \
@@ -114,7 +114,7 @@ else
     fail "nexus3: expected -u deploy:secret"
 fi
 
-# ── 3. Nexus 2 — content-API PUT endpoint + Basic auth ───────────────────────
+# ── 3. Nexus 2 - content-API PUT endpoint + Basic auth ───────────────────────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=nexus2 \
     ARTIFACT_REPO_URL=https://nexus.example.com/nexus \
@@ -170,7 +170,7 @@ CURL_EXIT=22 run_push \
     ARTIFACT_FILES="result.json" >/dev/null 2>&1; RC=$?
 [ "${RC}" -eq 1 ] && pass "upload failure: overall exit 1" || fail "upload failure: expected exit 1, got ${RC}"
 
-# ── 7. Artifactory — PUT with -T <file> to <url>/<path>/<file> ───────────────
+# ── 7. Artifactory - PUT with -T <file> to <url>/<path>/<file> ───────────────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=artifactory \
     ARTIFACT_REPO_URL=https://repo.example.com/artifactory/sloc \
@@ -206,7 +206,7 @@ grep -qF 'result.json' "${ADIR}/checksums.sha256" 2>/dev/null \
 grep -qxF 'raw.asset1.filename=checksums.sha256' "${WORK}/curl.log" \
     && pass "manifest: uploaded alongside artifacts" || fail "manifest: not uploaded"
 
-# ── 10. GitLab Packages — generic Package Registry PUT + PRIVATE-TOKEN ───────
+# ── 10. GitLab Packages - generic Package Registry PUT + PRIVATE-TOKEN ───────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=gitlab-packages \
     ARTIFACT_REPO_URL=https://gitlab.example.com/api/v4 \
@@ -231,7 +231,7 @@ CURL_EXIT=0 run_push \
 [ "${RC}" -eq 1 ] && pass "gitlab-packages: missing project id -> exit 1" \
     || fail "gitlab-packages: expected exit 1 without project id, got ${RC}"
 
-# ── 11. GitHub Packages — Maven repo PUT + Basic auth (default user) ──────────
+# ── 11. GitHub Packages - Maven repo PUT + Basic auth (default user) ──────────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=github-packages \
     ARTIFACT_REPO_URL=https://maven.pkg.github.com/oxide-sloc/oxide-sloc \
@@ -256,7 +256,7 @@ CURL_EXIT=0 run_push \
 [ "${RC}" -eq 1 ] && pass "github-packages: missing token -> exit 1" \
     || fail "github-packages: expected exit 1 without token, got ${RC}"
 
-# ── 12. GCS — gcloud storage cp to gs://<bucket>/<path>/<file> ────────────────
+# ── 12. GCS - gcloud storage cp to gs://<bucket>/<path>/<file> ────────────────
 CURL_EXIT=0 run_push \
     ARTIFACT_REPO_TYPE=gcs \
     ARTIFACT_REPO_URL=gs://my-bucket \

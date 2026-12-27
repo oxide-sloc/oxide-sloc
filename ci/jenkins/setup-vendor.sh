@@ -14,7 +14,7 @@ STAMP=".vendor-stamp"
 # what the current checkout expects, so re-extraction is pure waste. Jenkins reuses the
 # workspace and `git checkout -f` leaves the untracked vendor/ dir in place, so on a
 # source build this skips thousands of small-file writes (each AV-scanned on a corporate
-# Windows agent) every run — historically the bulk of the Setup stage. The stamp changes
+# Windows agent) every run - historically the bulk of the Setup stage. The stamp changes
 # whenever a dependency bump rewrites vendor.checksums.sha256, which correctly forces a
 # fresh re-extract so cargo never resolves against a stale Cargo.lock-misaligned vendor/.
 want_stamp=""
@@ -24,9 +24,9 @@ fi
 
 if [ -d vendor ] && [ -n "${want_stamp}" ] \
         && [ "$(cat "${STAMP}" 2>/dev/null || true)" = "${want_stamp}" ]; then
-    echo "vendor/ already extracted and matches committed checksums — skipping re-extraction."
+    echo "vendor/ already extracted and matches committed checksums - skipping re-extraction."
 else
-    # Stale (recycled workspace) or absent vendor/ — wipe and (re-)extract from the
+    # Stale (recycled workspace) or absent vendor/ - wipe and (re-)extract from the
     # workspace parts, or fall back to the agent cache.
     rm -rf vendor
     if ls vendor.tar.gz.* >/dev/null 2>&1; then
@@ -35,14 +35,14 @@ else
         echo "Reassembling and decompressing vendor.tar.gz.*..."
         cat vendor.tar.gz.* | tar -xzf -
     elif ls "${CARGO_HOME}/.."/vendor.tar.gz.* >/dev/null 2>&1; then
-        echo "vendor.tar.gz.* not in workspace — falling back to agent cache..."
+        echo "vendor.tar.gz.* not in workspace - falling back to agent cache..."
         cp "${CARGO_HOME}/.."/vendor.tar.gz.* .
         if [ -f "${AGENT_CHECKSUMS}" ]; then
             cp "${AGENT_CHECKSUMS}" vendor.checksums.sha256
             echo "Verifying vendor.tar.gz.* integrity..."
             sha256sum -c vendor.checksums.sha256
         else
-            echo "WARNING: No vendor.checksums.sha256 in agent cache — skipping checksum verification."
+            echo "WARNING: No vendor.checksums.sha256 in agent cache - skipping checksum verification."
         fi
         echo "Reassembling and decompressing vendor.tar.gz.*..."
         cat vendor.tar.gz.* | tar -xzf -

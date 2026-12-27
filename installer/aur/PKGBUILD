@@ -20,7 +20,7 @@ conflicts=('oxide-sloc')
 options=('!strip')
 source=("oxide-sloc-${pkgver}-linux-x86_64.tar.gz::${url}/releases/download/v${pkgver}/oxide-sloc-linux-x86_64.tar.gz"
         "LICENSE-${pkgver}::${url}/raw/v${pkgver}/LICENSE")
-# Placeholder — run `updpkgsums` to fill in the real checksums before publishing.
+# Placeholder - run `updpkgsums` to fill in the real checksums before publishing.
 sha256sums=('SKIP'
             'SKIP')
 

@@ -11,7 +11,7 @@ services:
       # Set to 0 (or remove) only when running with --cap-add=SYS_ADMIN.
       SLOC_BROWSER_NOSANDBOX: "1"
       RUST_LOG: info
-      # Required — generate with: export SLOC_API_KEY=$(openssl rand -hex 32)
+      # Required - generate with: export SLOC_API_KEY=$(openssl rand -hex 32)
       SLOC_API_KEY: "${SLOC_API_KEY:?Set SLOC_API_KEY before running docker compose up}"
       SLOC_ALLOWED_ROOTS: /repo
     deploy:

@@ -10,7 +10,7 @@ license. For organisations that cannot accept this requirement, a commercial lic
 
 | Scenario | AGPL sufficient? | Commercial license needed? |
 |----------|-----------------|---------------------------|
-| Internal use — running oxide-sloc for your own team's analysis | Yes | No |
+| Internal use - running oxide-sloc for your own team's analysis | Yes | No |
 | Distributing oxide-sloc as part of an open-source product | Yes (if AGPL-compatible) | No |
 | Embedding oxide-sloc in a SaaS product served to third parties | No | Yes |
 | Shipping oxide-sloc inside a proprietary, closed-source product | No | Yes |
@@ -21,11 +21,11 @@ license. For organisations that cannot accept this requirement, a commercial lic
 
 ## What a commercial license covers
 
-- **Proprietary distribution rights** — embed or bundle oxide-sloc without AGPL obligations
-- **Enterprise features** — access to features not included in the AGPL release
-- **Support agreements** — guaranteed response SLAs, direct engineering contact
-- **Custom integrations** — bespoke connectors, report formats, or workflow automation
-- **Dual-licensed distribution** — distribute oxide-sloc to your customers under a separate license
+- **Proprietary distribution rights** - embed or bundle oxide-sloc without AGPL obligations
+- **Enterprise features** - access to features not included in the AGPL release
+- **Support agreements** - guaranteed response SLAs, direct engineering contact
+- **Custom integrations** - bespoke connectors, report formats, or workflow automation
+- **Dual-licensed distribution** - distribute oxide-sloc to your customers under a separate license
 
 ---
 

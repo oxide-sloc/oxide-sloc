@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Tests for sloc-report rendering functions.
 //
-// AnalysisRun is constructed directly (all fields pub) — no filesystem I/O needed
+// AnalysisRun is constructed directly (all fields pub) - no filesystem I/O needed
 // to exercise the HTML/CSV/XLSX/Confluence renderers.
 
 use chrono::Utc;
@@ -112,7 +112,7 @@ fn make_env() -> EnvironmentMetadata {
     }
 }
 
-/// Minimal valid run — one Rust file, basic totals, git metadata.
+/// Minimal valid run - one Rust file, basic totals, git metadata.
 fn make_run() -> AnalysisRun {
     let file = make_file_record("src/lib.rs", Language::Rust, 7);
     let lang = make_lang_summary(Language::Rust, 1, 7);
@@ -282,7 +282,7 @@ fn pdf_report_with_ownership_succeeds() {
 fn pdf_info_line_wraps_when_git_metadata_overflows() {
     // A very long branch name makes the packed git info strip exceed the usable page
     // width, forcing pdf_info_emit_line to wrap onto a fresh line (the overflow
-    // branch). Pure-Rust PDF path — no browser, fully deterministic.
+    // branch). Pure-Rust PDF path - no browser, fully deterministic.
     let mut run = make_run();
     run.git_branch = Some(format!("release/{}", "x".repeat(240)));
     run.git_commit_short = Some("abcdef1".into());
@@ -651,7 +651,7 @@ fn render_html_delta_shows_added_lines() {
     let run = make_run();
     let delta = make_delta();
     let html = render_html_with_delta(&run, Some(&delta)).unwrap();
-    // delta has 150 added lines — should appear somewhere in the delta panel
+    // delta has 150 added lines - should appear somewhere in the delta panel
     assert!(
         html.contains("150") || html.contains("+150"),
         "delta added lines should appear in report"
@@ -2119,7 +2119,7 @@ fn write_pdf_from_run_multi_language_succeeds() {
 
 #[test]
 fn write_pdf_from_run_with_cocomo_fits_page1() {
-    // Small COCOMO estimate — fits on page 1 (after_style_y - 3 > FOOTER_H + 20)
+    // Small COCOMO estimate - fits on page 1 (after_style_y - 3 > FOOTER_H + 20)
     let tmp = tempfile::NamedTempFile::new().unwrap();
     let mut run = make_run_with_cocomo();
     run.summary_totals.code_lines = 5_000;
@@ -2155,7 +2155,7 @@ fn write_pdf_from_run_with_hotspots_succeeds() {
 
 #[test]
 fn write_pdf_from_run_with_hotspots_and_many_files() {
-    // Hotspots page followed by multiple per-file pages — exercises the continuation threading.
+    // Hotspots page followed by multiple per-file pages - exercises the continuation threading.
     let tmp = tempfile::NamedTempFile::new().unwrap();
     let mut run = make_empty_run();
     for i in 0u32..40 {
@@ -2438,7 +2438,7 @@ fn write_pdf_from_run_with_custom_title_and_banner() {
     let mut run = make_run();
     run.effective_configuration.reporting.report_title = "My Custom Report".into();
     run.effective_configuration.reporting.report_header_footer =
-        Some("Confidential — Internal Use Only".into());
+        Some("Confidential - Internal Use Only".into());
     write_pdf_from_run(&run, tmp.path()).unwrap();
     let meta = std::fs::metadata(tmp.path()).unwrap();
     assert!(meta.len() > 0);

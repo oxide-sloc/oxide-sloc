@@ -14,13 +14,13 @@
 #
 # ── Fully offline pipeline runs ────────────────────────────────────────────────
 # The Rust toolchain (rustc, cargo, rustfmt, clippy) is baked into the image at
-# /opt/rust-toolchain during docker build — no internet access is needed during
+# /opt/rust-toolchain during docker build - no internet access is needed during
 # the pipeline run itself.  On first use the Jenkinsfile Setup stage copies the
 # toolchain into the persistent /var/jenkins_home/.rust-cache volume; every
 # subsequent build uses the cache directly.
 #
 # Cargo crate dependencies are covered by the vendor.tar.gz.* parts committed to
-# git — a plain `git clone` + extract is sufficient; crates.io is never contacted.
+# git - a plain `git clone` + extract is sufficient; crates.io is never contacted.
 #
 # Build and use:
 #   docker build -t jenkins-oxide-sloc:latest -f ci/jenkins/Dockerfile.agent .
@@ -60,11 +60,11 @@ RUN apt-get update \
     xz-utils \
     lcov \
     && rm -rf /var/lib/apt/lists/*
-# lcov — provides genhtml, used by the Coverage stage as an HTML report fallback
+# lcov - provides genhtml, used by the Coverage stage as an HTML report fallback
 # when cargo-llvm-cov is not available (e.g. cargo-tarpaulin path).
 
 # Install the pinned Rust toolchain at image build time so all pipeline runs are
-# fully offline — no sh.rustup.rs request during cargo build, fmt, or clippy.
+# fully offline - no sh.rustup.rs request during cargo build, fmt, or clippy.
 # The Jenkinsfile Setup stage copies cargo/ and rustup/ from /opt/rust-toolchain
 # into the persistent /var/jenkins_home/.rust-cache volume on first use; every
 # subsequent build hits the cache directly and skips this copy entirely.

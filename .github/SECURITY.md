@@ -29,5 +29,5 @@ oxide-sloc is a local code-metrics tool. Its attack surface is limited to:
 - Optional SMTP and webhook integrations (user-configured)
 
 Known non-issues: analysing a crafted source file cannot execute code or escalate
-privileges — the analyser is a read-only lexical state machine with no `eval`-equivalent
+privileges - the analyser is a read-only lexical state machine with no `eval`-equivalent
 behaviour.

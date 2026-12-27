@@ -3,12 +3,12 @@
 #
 # Run at the very start of a build (from runSetup). It:
 #   1. Reports free space + the big consumers (workspace, persistent Rust cache).
-#   2. FAILS FAST if free space is below the hard minimum — a clear error up front
+#   2. FAILS FAST if free space is below the hard minimum - a clear error up front
 #      is far better than an ENOSPC crash halfway through a 5-minute Rust build.
 #   3. Optionally prunes the persistent Rust cache's regeneratable download caches
 #      when it grows past a cap, so the cache that survives cleanWs() across builds
 #      cannot balloon unbounded. Installed tools and vendored sources are NOT
-#      touched — only cargo's re-downloadable registry caches.
+#      touched - only cargo's re-downloadable registry caches.
 #
 # Tunables (env):
 #   SLOC_DISK_MIN_GB    hard floor; build fails below this   (default 3)
@@ -47,7 +47,7 @@ echo "    Free on $(df -PBG "${WS}" 2>/dev/null | awk 'NR==2{print $6}'): ${free
 if [ "${CAP_GB}" -gt 0 ] && [ -d "${CARGO_HOME}" ]; then
     cache_gb="$(du_gb "${CARGO_HOME}")"
     if [[ "${cache_gb}" =~ ^[0-9]+$ ]] && [ "${cache_gb}" -gt "${CAP_GB}" ]; then
-        echo "==> Rust cache ${cache_gb} GiB exceeds cap ${CAP_GB} GiB — pruning download caches"
+        echo "==> Rust cache ${cache_gb} GiB exceeds cap ${CAP_GB} GiB - pruning download caches"
         rm -rf "${CARGO_HOME}/registry/cache" 2>/dev/null || true
         find "${CARGO_HOME}/registry/index" -type d -name '.cache' -exec rm -rf {} + 2>/dev/null || true
         rm -rf "${CARGO_HOME}/git/checkouts" 2>/dev/null || true

@@ -1,6 +1,6 @@
 // End-to-end coverage for the `oxide-sloc verify-audit` subcommand
 // (crates/sloc-cli/src/main.rs::run_verify_audit), driven through the real
-// compiled binary. Asserts the observable contract — exit codes and messages —
+// compiled binary. Asserts the observable contract - exit codes and messages -
 // for the argument-resolution and failure branches. The happy (intact-chain)
 // path is already covered by the audit-module unit tests; here we exercise the
 // CLI wiring that those cannot reach.

@@ -6,7 +6,7 @@
  * and is loaded after checkout so that each function compiles as a separate class,
  * keeping every generated method well under the JVM 64 KB bytecode limit.
  *
- * Do NOT add def functions or large sh-heredocs here — put them in pipeline-helpers.groovy
+ * Do NOT add def functions or large sh-heredocs here - put them in pipeline-helpers.groovy
  * or in a dedicated ci/jenkins/*.sh script and call it with sh 'bash ci/jenkins/script.sh'.
  *
  * Pipeline-of-Pipelines usage:
@@ -28,11 +28,11 @@ def h   // loaded after Checkout; all runXxx() calls below delegate here
 // ── Pipeline ───────────────────────────────────────────────────────────────
 pipeline {
     // Honour the AGENT_LABEL build parameter so an operator can pin the job to a
-    // specific node — most importantly a LINUX node, since the POSIX .sh scripts
+    // specific node - most importantly a LINUX node, since the POSIX .sh scripts
     // that drive every stage need a shell. On Windows agents the pipeline runs
     // them through Git Bash via the shx() helper (see pipeline-helpers.groovy),
     // but pinning to Linux via AGENT_LABEL avoids the Git-Bash requirement
-    // entirely. An empty label ('' — the default) means "any available agent",
+    // entirely. An empty label ('' - the default) means "any available agent",
     // preserving today's behaviour. params.AGENT_LABEL is safe to reference here:
     // Jenkins resolves the parameters block before selecting the agent.
     agent { label "${params.AGENT_LABEL ?: ''}" }
@@ -42,8 +42,8 @@ pipeline {
         disableConcurrentBuilds()
         // Bound server storage on BOTH count and age. Build records (logs +
         // published HTML reports) are capped at 20 builds / 30 days; the heavier
-        // archived artifacts (JSON/HTML/PDF/XLSX/sub-reports) are pruned harder —
-        // last 5 builds / 14 days — since only the latest matter for review and
+        // archived artifacts (JSON/HTML/PDF/XLSX/sub-reports) are pruned harder -
+        // last 5 builds / 14 days - since only the latest matter for review and
         // trend history is preserved separately in the persistent CSV.
         buildDiscarder(logRotator(
             numToKeepStr:         '20',
@@ -58,7 +58,7 @@ pipeline {
         // Dropping it lets the pipeline run on a controller where AnsiColor isn't
         // installed. To restore coloured logs, install AnsiColor and re-add it.
         // NOTE: timestamps() was intentionally removed for the same reason. It is a
-        // parse-time hard dependency on the non-default Timestamper plugin — on a
+        // parse-time hard dependency on the non-default Timestamper plugin - on a
         // minimal controller it fails the WHOLE pipeline at parse (it cannot be
         // try/catch'd), exactly like ansiColor above. Re-add it only after
         // confirming the Timestamper plugin is installed.
@@ -66,7 +66,7 @@ pipeline {
 
     // ── Build parameters ──────────────────────────────────────────────────────
     // All fields appear as form controls in Jenkins → "Build with Parameters".
-    // The first build of a Pipeline-from-SCM job is unparameterized — Jenkins
+    // The first build of a Pipeline-from-SCM job is unparameterized - Jenkins
     // only discovers the parameters{} block after running Jenkinsfile once.
     // Run the first build with no arguments to seed the form; from build #2
     // onward, "Build with Parameters" in the sidebar shows the full form.
@@ -77,7 +77,7 @@ pipeline {
     parameters {
 
         // ═══════════════════════════════════════════════════════════════════════
-        //  WHAT TO SCAN — point this at any existing repo and hit Build.
+        //  WHAT TO SCAN - point this at any existing repo and hit Build.
         //  GitHub / GitLab / Bitbucket / local all work (it's a plain git clone).
         //  Private repo? also set SCAN_CREDENTIALS_ID (single instance) or
         //  SCAN_GIT_CREDENTIALS (several instances in one run). Leave SCAN_REPO_URL
@@ -92,14 +92,14 @@ pipeline {
         string(
             name:         'SCAN_REPO_URL',
             defaultValue: '',
-            description:  'The repo to analyze — any Git URL (GitHub / GitLab / Bitbucket / ' +
+            description:  'The repo to analyze - any Git URL (GitHub / GitLab / Bitbucket / ' +
                           'file:///local, https:// or ssh://). Blank = scan this tooling repo itself. ' +
                           'Cloned into ./_target; SCAN_PATH is resolved inside it.'
         )
         string(
             name:         'SCAN_REF',
             defaultValue: '',
-            description:  'Branch, tag, or commit SHA to scan. BLANK defaults to "main" — set this ' +
+            description:  'Branch, tag, or commit SHA to scan. BLANK defaults to "main" - set this ' +
                           'explicitly for a repo whose default branch is not main (e.g. master). ' +
                           'A release/tag webhook (see ci/jenkins/INTEGRATION.md) sets this automatically. ' +
                           'e.g. main, master, develop, v2.1.0, a3f9d2c'
@@ -111,7 +111,7 @@ pipeline {
                           'Set e.g. "src" or "packages/api" for a subtree; absolute paths also work.'
         )
 
-        // ── Scan credentials — single instance, or many instances in one run ────
+        // ── Scan credentials - single instance, or many instances in one run ────
         string(
             name:         'SCAN_CREDENTIALS_ID',
             defaultValue: '',
@@ -123,7 +123,7 @@ pipeline {
         text(
             name:         'SCAN_GIT_CREDENTIALS',
             defaultValue: '',
-            description:  'Multi-instance credentials — one "host=jenkins-credentials-id" per line, ' +
+            description:  'Multi-instance credentials - one "host=jenkins-credentials-id" per line, ' +
                           'mapping each git host to a Jenkins Username/Password (or Secret Text ' +
                           '"user:token") credential. Each is exported to the app per host so a single ' +
                           'run can authenticate to several GitHub/Bitbucket/GitLab instances.\n' +
@@ -148,15 +148,15 @@ pipeline {
         )
 
         // ═══════════════════════════════════════════════════════════════════════
-        //  HOW TO BUILD THE SCANNER — prebuilt (fast, default) vs source.
+        //  HOW TO BUILD THE SCANNER - prebuilt (fast, default) vs source.
         // ═══════════════════════════════════════════════════════════════════════
         choice(
             name:    'BUILD_MODE',
             choices: ['prebuilt', 'source'],
             description: 'How to obtain the oxide-sloc scanner binary:\n' +
-                         '  prebuilt — extract the committed dist/ binary (no Rust toolchain, no vendor ' +
+                         '  prebuilt - extract the committed dist/ binary (no Rust toolchain, no vendor ' +
                          'compile, no network). Fast default; a couple of minutes end-to-end.\n' +
-                         '  source   — build from source with the air-gapped Rust toolchain + vendored ' +
+                         '  source   - build from source with the air-gapped Rust toolchain + vendored ' +
                          'crates. Slower; use for release verification. Automatically selected when ' +
                          'RUN_QUALITY_GATES or RUN_COVERAGE is checked (those need the toolchain).'
         )
@@ -173,17 +173,17 @@ pipeline {
         )
 
         // ═══════════════════════════════════════════════════════════════════════
-        //  OPTIONAL — everything below is pre-set to sensible defaults. For a
+        //  OPTIONAL - everything below is pre-set to sensible defaults. For a
         //  standard fast scan, ignore it all: set SCAN_REPO_URL above and hit Build.
         // ═══════════════════════════════════════════════════════════════════════
 
-        // ── Optional — tooling repo the scanner is built/sourced from ──────────
+        // ── Optional - tooling repo the scanner is built/sourced from ──────────
         string(
             name:         'TOOL_REPO_URL',
             defaultValue: '',
-            description:  '(optional) Tooling repo oxide-sloc itself comes from — NOT the project to scan ' +
+            description:  '(optional) Tooling repo oxide-sloc itself comes from - NOT the project to scan ' +
                           '(use SCAN_REPO_URL for that). BLANK = reuse the SCM this job was configured ' +
-                          'from (a local mirror on an air-gapped controller) — no internet URL is ever ' +
+                          'from (a local mirror on an air-gapped controller) - no internet URL is ever ' +
                           'assumed. Resolution order: this parameter → the TOOL_REPO_URL environment ' +
                           'variable (e.g. a Jenkins global property sourced from ci/jenkins/.env) → the ' +
                           'job\'s own SCM. Set this only to override with a fork/mirror URL.'
@@ -193,7 +193,7 @@ pipeline {
             defaultValue: '',
             description:  '(optional) Branch/ref spec used only when TOOL_REPO_URL is set (e.g. */main, ' +
                           '*/develop, refs/tags/v1.2.0). BLANK = the TOOL_REPO_BRANCH environment variable, ' +
-                          'else */main. Ignored when TOOL_REPO_URL is blank — the job\'s own SCM branch is used.'
+                          'else */main. Ignored when TOOL_REPO_URL is blank - the job\'s own SCM branch is used.'
         )
         string(
             name:         'REPORT_TITLE',
@@ -229,7 +229,7 @@ pipeline {
             defaultValue: false,
             description:  'Re-scan the repo in the extra analyzer modes (per-file breakdown + the ' +
                           'four mixed-line policies) to smoke-test every code path. These passes ' +
-                          'produce no artifacts — they only verify the binary. OFF by default: they ' +
+                          'produce no artifacts - they only verify the binary. OFF by default: they ' +
                           'add ~5 redundant full-repo walks on top of the artifact run, which is slow ' +
                           'on large repos and AV-scanned agents. Turn on for release verification of ' +
                           'the scanner itself.'
@@ -254,12 +254,12 @@ pipeline {
             choices: ['default', 'master', 'none', 'strict', 'full-scope'],
             description: 'CI configuration preset loaded from the ci/ directory. Per-job parameters ' +
                          'below (policies, globs, languages, ...) still layer on top and override it:\n' +
-                         '  default     — balanced defaults, mirrors web UI defaults  (ci/sloc-ci-default.toml)\n' +
-                         '  master      — org-wide shared default environment that many repos inherit; ' +
+                         '  default     - balanced defaults, mirrors web UI defaults  (ci/sloc-ci-default.toml)\n' +
+                         '  master      - org-wide shared default environment that many repos inherit; ' +
                          'change rules once and every project picks them up  (ci/sloc-ci-master.toml)\n' +
-                         '  none        — no preset; individual flags below control everything\n' +
-                         '  strict      — fail the pipeline if binary files are found  (ci/sloc-ci-strict.toml)\n' +
-                         '  full-scope  — count everything including vendor and lockfiles  (ci/sloc-ci-full-scope.toml)'
+                         '  none        - no preset; individual flags below control everything\n' +
+                         '  strict      - fail the pipeline if binary files are found  (ci/sloc-ci-strict.toml)\n' +
+                         '  full-scope  - count everything including vendor and lockfiles  (ci/sloc-ci-full-scope.toml)'
         )
 
         // ── Output formats ─────────────────────────────────────────────────────
@@ -268,13 +268,13 @@ pipeline {
             defaultValue: true,
             description:  'Write an HTML report artifact and publish it via the HTML Publisher plugin. ' +
                           'Appears as "SLOC Report" in the left-hand build menu. ' +
-                          'Requires the "HTML Publisher" plugin — see ci/jenkins/plugins.txt.'
+                          'Requires the "HTML Publisher" plugin - see ci/jenkins/plugins.txt.'
         )
         booleanParam(
             name:         'REPORT_PDF',
             defaultValue: true,
             description:  'Write a PDF report artifact alongside the HTML report. ' +
-                          'Pure-Rust generation — no browser or external tool required on the agent. ' +
+                          'Pure-Rust generation - no browser or external tool required on the agent. ' +
                           'When enabled, the "View PDF" button in the HTML report opens the archived PDF directly.'
         )
 
@@ -284,10 +284,10 @@ pipeline {
             choices: ['code-only', 'code-and-comment', 'comment-only', 'separate-mixed-category'],
             description: 'How lines containing both code and an inline comment are classified. ' +
                          'Overridden by preset when CI_PRESET is not "none".\n' +
-                         '  code-only               — count toward code total (default)\n' +
-                         '  code-and-comment        — count toward both code and comment totals\n' +
-                         '  comment-only            — count toward comment total only\n' +
-                         '  separate-mixed-category — tracked in a dedicated "mixed" bucket'
+                         '  code-only               - count toward code total (default)\n' +
+                         '  code-and-comment        - count toward both code and comment totals\n' +
+                         '  comment-only            - count toward comment total only\n' +
+                         '  separate-mixed-category - tracked in a dedicated "mixed" bucket'
         )
         booleanParam(
             name:         'DOCSTRINGS_AS_CODE',
@@ -342,12 +342,12 @@ pipeline {
         booleanParam(
             name:         'NO_IGNORE_FILES',
             defaultValue: false,
-            description:  'Ignore .gitignore / .slocignore rules — scan everything under SCAN_PATH.'
+            description:  'Ignore .gitignore / .slocignore rules - scan everything under SCAN_PATH.'
         )
         booleanParam(
             name:         'SCAN_ALL_FILES',
             defaultValue: false,
-            description:  'Scan EVERYTHING — the single switch that turns off every file filter at once ' +
+            description:  'Scan EVERYTHING - the single switch that turns off every file filter at once ' +
                           '(--all-files). Superset of NO_IGNORE_FILES: also clears the excluded ' +
                           'directories (.git/node_modules/target/vendor), scans hidden/dotfiles, lifts ' +
                           'the max-file-size cap, and disables vendor/generated/minified/lockfile ' +
@@ -361,13 +361,13 @@ pipeline {
             description:  'Comma-separated sub-folders to scan while keeping git detection, hotspots, ' +
                           'attribution, and reported paths anchored at the repo root (--subdir, ' +
                           'repeatable). Point the scan at the repo root and list only the trees you ' +
-                          'want, e.g. src,crates/foo — src/main.rs still reports as src/main.rs. ' +
+                          'want, e.g. src,crates/foo - src/main.rs still reports as src/main.rs. ' +
                           '".." segments are rejected. Empty = scan the whole root.'
         )
         string(
             name:         'ENABLED_LANGUAGES',
             defaultValue: '',
-            description:  'Comma-separated language filter — restricts analysis to the listed languages. ' +
+            description:  'Comma-separated language filter - restricts analysis to the listed languages. ' +
                           'Example: rust,python,javascript   (empty = all 60 supported languages)'
         )
         string(
@@ -415,12 +415,12 @@ pipeline {
             description: 'Test runner for the Unit tests stage. Default cargo-test so a fresh ' +
                          'agent with no extra tooling passes green. Switch to cargo-nextest to ' +
                          'get the "Test Result" view + trend (requires cargo-nextest on the ' +
-                         'agent — see docs/jenkins-manual-setup.md Step 13). If cargo-nextest ' +
+                         'agent - see docs/jenkins-manual-setup.md Step 13). If cargo-nextest ' +
                          'is selected but is not on the agent and the offline install fails, ' +
                          'the stage falls back to cargo test and marks the build UNSTABLE ' +
                          '(yellow) so the missing JUnit report is visible.\n' +
-                         '  cargo-test    — standard stable cargo test; console output only (no JUnit XML)\n' +
-                         '  cargo-nextest — faster parallel runner with JUnit XML output (needs ' +
+                         '  cargo-test    - standard stable cargo test; console output only (no JUnit XML)\n' +
+                         '  cargo-nextest - faster parallel runner with JUnit XML output (needs ' +
                          'cargo-nextest on the agent; "cargo install --locked cargo-nextest"). ' +
                          'Publishes the "Test Result" trend when PUBLISH_TEST_RESULTS is checked.'
         )
@@ -497,7 +497,7 @@ pipeline {
         // that accepts HTTP PUT.  Set ARTIFACT_REPO_TYPE to "none" (the default) to
         // skip this stage entirely.
         //
-        // Credentials — add these as Jenkins Secret Text credentials before use:
+        // Credentials - add these as Jenkins Secret Text credentials before use:
         //   SLOC_ARTIFACT_REPO_USER  username or access-key ID
         //   SLOC_ARTIFACT_REPO_PASS  password, API token, account key, or secret key
         //
@@ -508,17 +508,17 @@ pipeline {
             choices: ['none', 'artifactory', 'nexus', 'nexus2', 's3', 'minio', 'azure-blob',
                       'gcs', 'gitlab-packages', 'github-packages', 'generic-http'],
             description: 'Artifact repository backend to push scan results to after a successful build.\n' +
-                         '  none            — skip artifact repository push (default)\n' +
-                         '  artifactory     — JFrog Artifactory (REST PUT, user/pass or API key)\n' +
-                         '  nexus           — Sonatype Nexus Repository Manager 3 (raw-format REST upload)\n' +
-                         '  nexus2          — Sonatype Nexus Repository Manager 2 (PUT to content REST API)\n' +
-                         '  s3              — Amazon S3 (requires aws CLI on the agent)\n' +
-                         '  minio           — MinIO via aws CLI with custom --endpoint-url\n' +
-                         '  azure-blob      — Azure Blob Storage (requires az CLI on the agent)\n' +
-                         '  gcs             — Google Cloud Storage (requires gcloud/gsutil on the agent)\n' +
-                         '  gitlab-packages — GitLab generic Package Registry (REST PUT, PRIVATE-TOKEN)\n' +
-                         '  github-packages — GitHub Packages Maven repo (REST PUT, user + PAT)\n' +
-                         '  generic-http    — any HTTP/HTTPS server accepting PUT requests'
+                         '  none            - skip artifact repository push (default)\n' +
+                         '  artifactory     - JFrog Artifactory (REST PUT, user/pass or API key)\n' +
+                         '  nexus           - Sonatype Nexus Repository Manager 3 (raw-format REST upload)\n' +
+                         '  nexus2          - Sonatype Nexus Repository Manager 2 (PUT to content REST API)\n' +
+                         '  s3              - Amazon S3 (requires aws CLI on the agent)\n' +
+                         '  minio           - MinIO via aws CLI with custom --endpoint-url\n' +
+                         '  azure-blob      - Azure Blob Storage (requires az CLI on the agent)\n' +
+                         '  gcs             - Google Cloud Storage (requires gcloud/gsutil on the agent)\n' +
+                         '  gitlab-packages - GitLab generic Package Registry (REST PUT, PRIVATE-TOKEN)\n' +
+                         '  github-packages - GitHub Packages Maven repo (REST PUT, user + PAT)\n' +
+                         '  generic-http    - any HTTP/HTTPS server accepting PUT requests'
         )
         string(
             name:         'ARTIFACT_REPO_URL',
@@ -544,14 +544,14 @@ pipeline {
             name:         'ARTIFACT_REPO_EXTRA',
             defaultValue: '',
             description:  'Provider-specific extra configuration (leave empty when unused):\n' +
-                          '  nexus / nexus2  — Nexus repository name (e.g. sloc-raw-hosted)\n' +
-                          '  azure-blob      — storage container name (e.g. sloc-reports)\n' +
-                          '  minio           — MinIO server endpoint URL (e.g. https://minio.internal:9000)\n' +
-                          '  s3              — extra flags for aws s3 cp (e.g. --sse aws:kms)\n' +
-                          '  gcs             — extra flags for gcloud storage cp (e.g. --cache-control=no-cache)\n' +
-                          '  gitlab-packages — <project-id>/<package>/<version> (e.g. 42/oxide-sloc/1.6.30)\n' +
-                          '  github-packages — extra path segments under the Maven repo (optional)\n' +
-                          '  others          — unused'
+                          '  nexus / nexus2  - Nexus repository name (e.g. sloc-raw-hosted)\n' +
+                          '  azure-blob      - storage container name (e.g. sloc-reports)\n' +
+                          '  minio           - MinIO server endpoint URL (e.g. https://minio.internal:9000)\n' +
+                          '  s3              - extra flags for aws s3 cp (e.g. --sse aws:kms)\n' +
+                          '  gcs             - extra flags for gcloud storage cp (e.g. --cache-control=no-cache)\n' +
+                          '  gitlab-packages - <project-id>/<package>/<version> (e.g. 42/oxide-sloc/1.6.30)\n' +
+                          '  github-packages - extra path segments under the Maven repo (optional)\n' +
+                          '  others          - unused'
         )
         booleanParam(
             name:         'ARTIFACT_PUSH_JSON',
@@ -574,13 +574,13 @@ pipeline {
             name:         'ARTIFACT_PUSH_CSV',
             defaultValue: true,
             description:  'Include report.csv in the artifact repository push. ' +
-                          'CSV is always generated — no separate output flag required.'
+                          'CSV is always generated - no separate output flag required.'
         )
         booleanParam(
             name:         'ARTIFACT_PUSH_XLSX',
             defaultValue: false,
             description:  'Include report.xlsx (Excel workbook) in the artifact repository push. ' +
-                          'XLSX is always generated — no separate output flag required.'
+                          'XLSX is always generated - no separate output flag required.'
         )
         booleanParam(
             name:         'ARTIFACT_PUSH_BINARY',
@@ -618,7 +618,7 @@ pipeline {
         // to Bitbucket after every build (see post{always} → runBitbucketNotify).
         // Both are fully opt-in and plugin-independent: they no-op (exit 0) when
         // their base URL or credential is absent, so leaving these blank changes
-        // nothing.  The API tokens are NOT parameters — add them as Jenkins Secret
+        // nothing.  The API tokens are NOT parameters - add them as Jenkins Secret
         // Text credentials so they are masked in the log:
         //   confluence-api-token   Confluence PAT (Server/DC) or Cloud API token
         //   bitbucket-build-token  Bitbucket HTTP access token / app password
@@ -651,7 +651,7 @@ pipeline {
         string(
             name:         'CONFLUENCE_PAGE_TITLE',
             defaultValue: '',
-            description:  '(optional) Page title to create/update. Blank = "oxide-sloc — <JOB_NAME>". ' +
+            description:  '(optional) Page title to create/update. Blank = "oxide-sloc - <JOB_NAME>". ' +
                           'Re-using the same title updates the existing page (new version) instead of duplicating.'
         )
         string(
@@ -674,14 +674,14 @@ pipeline {
             name:         'BITBUCKET_USER',
             defaultValue: '',
             description:  '(optional) Bitbucket CLOUD username for app-password auth. When set, ' +
-                          'notify-bitbucket.sh uses Basic auth (user:app_password) — required for Cloud ' +
+                          'notify-bitbucket.sh uses Basic auth (user:app_password) - required for Cloud ' +
                           'APP PASSWORDS. Leave BLANK for a Cloud/Server ACCESS TOKEN or Server PAT ' +
                           '(Bearer auth). See docs/ci-integrations.md § Atlassian auth schemes.'
         )
         // ── Jira (optional) ────────────────────────────────────────────────────
         // Post an SLOC summary (and delta, when a baseline exists) to a Jira issue
         // on success. Opt-in and no-op when JIRA_BASE_URL or JIRA_ISSUE_KEY is blank.
-        // The API token is NOT a parameter — add it as a Jenkins Secret Text
+        // The API token is NOT a parameter - add it as a Jenkins Secret Text
         // credential so it is masked in the log:
         //   jira-api-token   Jira Cloud API token OR Server/DC personal access token
         // See docs/ci-integrations.md § Atlassian.
@@ -707,9 +707,9 @@ pipeline {
             name:    'JIRA_MODE',
             choices: ['comment', 'remote-link', 'field'],
             description: 'How to attach the summary to the issue:\n' +
-                         '  comment      — add an issue comment (default)\n' +
-                         '  remote-link  — add a remote link to the HTML report\n' +
-                         '  field        — write to a custom field (set JIRA_FIELD_ID, e.g. customfield_10050)'
+                         '  comment      - add an issue comment (default)\n' +
+                         '  remote-link  - add a remote link to the HTML report\n' +
+                         '  field        - write to a custom field (set JIRA_FIELD_ID, e.g. customfield_10050)'
         )
         string(
             name:         'JIRA_FIELD_ID',
@@ -744,12 +744,12 @@ pipeline {
 
     // NOTE: the OS-dependent environment variables (CARGO_HOME, RUSTUP_HOME, PATH,
     // BINARY, ARTIFACT_PATH, RUST_LOG) are NOT set in a declarative environment{}
-    // block, because that block cannot branch on isUnix() — and the old POSIX-only
+    // block, because that block cannot branch on isUnix() - and the old POSIX-only
     // PATH ("…/cargo/bin:/usr/local/bin:/usr/bin:/bin") destroyed the inherited
     // Windows PATH (System32/Git/Python/cargo) on a Windows agent. They are instead
     // set by h.initEnv() in the "Load helpers" stage below, which:
-    //   * Unix   — sets values BYTE-IDENTICAL to what this block used to set;
-    //   * Windows — PREPENDS the cache cargo/bin dir to the inherited PATH (never
+    //   * Unix   - sets values BYTE-IDENTICAL to what this block used to set;
+    //   * Windows - PREPENDS the cache cargo/bin dir to the inherited PATH (never
     //     replaces it), normalises HOME←USERPROFILE, and points BINARY /
     //     ARTIFACT_PATH at the .exe (POSIX-style path Git Bash accepts).
     // The persistent Rust toolchain cache lives in the agent user's home so it
@@ -761,7 +761,7 @@ pipeline {
     stages {
 
         // ── 0. Checkout ────────────────────────────────────────────────────────
-        // Always check out the tooling repo (TOOL_REPO_URL) at the workspace root — the
+        // Always check out the tooling repo (TOOL_REPO_URL) at the workspace root - the
         // scanner is built from it. When SCAN_REPO_URL is set, also check the
         // project-under-analysis out into ./_target and point SCAN_ROOT at it, so a
         // single job can scan any project. SCAN_ROOT is consumed by the analyze,
@@ -770,13 +770,13 @@ pipeline {
             steps {
                 script {
                     // Resolve the tooling repo (the scanner is built from it) WITHOUT
-                    // ever hardcoding an internet URL — this is what makes the pipeline
+                    // ever hardcoding an internet URL - this is what makes the pipeline
                     // work unchanged on an air-gapped controller. Priority order:
                     //   1. TOOL_REPO_URL build parameter    (explicit per-build override)
                     //   2. TOOL_REPO_URL environment variable (Jenkins global property /
-                    //      node env, typically sourced from ci/jenkins/.env) — the
+                    //      node env, typically sourced from ci/jenkins/.env) - the
                     //      air-gap knob: point it at your local mirror once.
-                    //   3. the job's OWN configured SCM (checkout scm) — on an
+                    //   3. the job's OWN configured SCM (checkout scm) - on an
                     //      air-gapped controller the job already points at a local
                     //      mirror, so a no-parameter build never touches github.com.
                     //
@@ -807,7 +807,7 @@ pipeline {
                         // No explicit URL: reuse whatever SCM this job was configured
                         // from. Guarded so a Pipeline-script (non-SCM) job fails with a
                         // clear, actionable message instead of a raw MissingProperty.
-                        echo 'Checkout: TOOL_REPO_URL unset — reusing the job\'s own SCM (checkout scm).'
+                        echo 'Checkout: TOOL_REPO_URL unset - reusing the job\'s own SCM (checkout scm).'
                         try {
                             scmVars = checkout scm
                         } catch (Throwable t) {
@@ -847,7 +847,7 @@ pipeline {
                         def ref = params.SCAN_REF?.trim() ?: 'main'
                         // A bare name (e.g. "v1.1") may be a branch OR a tag. Fetch both
                         // heads and tags via an explicit refspec, and offer both
-                        // resolutions — the git plugin builds the first that resolves to a
+                        // resolutions - the git plugin builds the first that resolves to a
                         // revision. A SHA or an explicit ref path ("refs/…", "origin/…")
                         // is used verbatim. Without the tags refspec a tag ref fails the
                         // checkout with "Couldn't find any revision to build".
@@ -860,7 +860,7 @@ pipeline {
                         // ("host=jenkins-credentials-id" per line); fall back to the single
                         // SCAN_CREDENTIALS_ID. This lets ONE job scan many GitHub/Bitbucket/
                         // GitLab instances, each authenticated with its own Jenkins
-                        // credential, without editing the job — the git plugin injects the
+                        // credential, without editing the job - the git plugin injects the
                         // secret natively during checkout (never in env / argv / URL).
                         def scanUrl = params.SCAN_REPO_URL.trim()
                         def hostOf = { String u ->
@@ -905,7 +905,7 @@ pipeline {
                                                     userRemoteConfigs: [remoteCfg]])
                             // When scanning an external project, the Bitbucket
                             // build-status must attach to the SCANNED commit (the one
-                            // being analyzed), not the tooling repo's HEAD — mirror the
+                            // being analyzed), not the tooling repo's HEAD - mirror the
                             // SLOC_PROJECT short-SHA logic, which also uses the target.
                             if (tgtVars?.GIT_COMMIT?.trim()) {
                                 env.GIT_COMMIT = tgtVars.GIT_COMMIT
@@ -913,7 +913,7 @@ pipeline {
                         }
                         env.SCAN_ROOT = "${env.WORKSPACE}/_target"
                         def credNote = effCredId
-                            ? " (creds: ${effCredId}${credForHost ? " — matched host ${targetHost}" : ''})"
+                            ? " (creds: ${effCredId}${credForHost ? " - matched host ${targetHost}" : ''})"
                             : ''
                         echo "Scanning external project at ${env.SCAN_ROOT} (ref: ${ref})${credNote}"
                     } else {
@@ -951,8 +951,8 @@ pipeline {
                     // environment (a fresh clone, a fork, or a platform with no committed dist/
                     // archive) that binary is absent, and the old behaviour hard-failed the Build
                     // stage with "no prebuilt Windows binary in dist/". Instead, detect the
-                    // missing archive HERE — before the toolchain/vendor Setup stage, which is
-                    // gated on SLOC_NEEDS_SOURCE — and transparently compile from the vendored
+                    // missing archive HERE - before the toolchain/vendor Setup stage, which is
+                    // gated on SLOC_NEEDS_SOURCE - and transparently compile from the vendored
                     // crates. Prebuilt stays a best-effort accelerator; it never blocks a build.
                     if (!needsSource) {
                         def distPresent
@@ -980,7 +980,7 @@ pipeline {
                                 echo 'dist/ probe: (no dist/ directory in the checkout)'
                             }
                             echo 'BUILD_MODE=prebuilt requested, but no dist/ binary for this ' +
-                                 'platform is committed in the checkout — automatically falling ' +
+                                 'platform is committed in the checkout - automatically falling ' +
                                  'back to a SOURCE build (vendored crates + air-gapped toolchain). ' +
                                  'Commit the matching dist/ archive to restore the fast prebuilt path.'
                         }
@@ -988,7 +988,7 @@ pipeline {
                     env.SLOC_NEEDS_SOURCE = needsSource ? 'true' : 'false'
                     def modeMsg = needsSource
                         ? 'Build mode: SOURCE (Rust toolchain + vendored crates + compile).'
-                        : 'Build mode: PREBUILT (dist/ binary; no toolchain, no tests — fast path).'
+                        : 'Build mode: PREBUILT (dist/ binary; no toolchain, no tests - fast path).'
                     echo modeMsg
                 }
             }
@@ -997,7 +997,7 @@ pipeline {
         // ── 0c. Preflight ──────────────────────────────────────────────────────
         // Host-side prerequisite + compatibility check for the selected BUILD_MODE.
         // Runs the same standalone scripts/preflight.sh that any OTHER project can
-        // invoke to confirm a machine can install/run oxide-sloc — so the Jenkins
+        // invoke to confirm a machine can install/run oxide-sloc - so the Jenkins
         // agent is validated by the exact contract downstream consumers rely on.
         // Fails fast on hard-missing prerequisites; soft issues only warn.
         stage('Preflight') {
@@ -1025,7 +1025,7 @@ pipeline {
         //   5. curl sh.rustup.rs                                       → requires internet
         //
         // Skipped entirely on the fast prebuilt path (BUILD_MODE=prebuilt with no
-        // quality gates / coverage) — no toolchain or vendor archive is needed to run
+        // quality gates / coverage) - no toolchain or vendor archive is needed to run
         // the dist/ binary.
         stage('Setup') {
             when { expression { env.SLOC_NEEDS_SOURCE == 'true' } }
@@ -1112,7 +1112,7 @@ pipeline {
 
         // ── 3. Build ───────────────────────────────────────────────────────────
         // PREBUILT (default): extract the committed dist/ binary into target/release/
-        // — no toolchain, no vendor compile, no network. SOURCE: compile from the
+        // - no toolchain, no vendor compile, no network. SOURCE: compile from the
         // vendored crates with the air-gapped toolchain. h.runBuild() branches on
         // SLOC_NEEDS_SOURCE (set in Load helpers).
         stage('Build') {
@@ -1291,7 +1291,7 @@ pipeline {
             }
         }
         failure {
-            echo 'Build failed — review the stage output above for details.'
+            echo 'Build failed - review the stage output above for details.'
         }
         always {
             script {
@@ -1299,7 +1299,7 @@ pipeline {
             }
         }
         cleanup {
-            // cleanup runs LAST — after success/failure/always — guaranteeing that
+            // cleanup runs LAST - after success/failure/always - guaranteeing that
             // post { success } can still read result.json before the workspace is wiped.
             script {
                 try {

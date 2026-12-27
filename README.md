@@ -21,8 +21,8 @@
 <a href="https://docs.rs/oxide-sloc"><img alt="docs.rs" src="https://img.shields.io/docsrs/oxide-sloc" onerror="this.onerror=null;this.src='docs/badges/docs.svg'"></a>
 <a href="./mcp.json"><img alt="MCP Server" src="https://img.shields.io/badge/MCP-server-orange" onerror="this.onerror=null;this.src='docs/badges/mcp.svg'"></a>
 
-**oxide-sloc** measures, visualizes, and tracks your codebase — line counts, test coverage,
-refactor hotspots, and code ownership — from one fast local tool. No cloud, no telemetry, no
+**oxide-sloc** measures, visualizes, and tracks your codebase - line counts, test coverage,
+refactor hotspots, and code ownership - from one fast local tool. No cloud, no telemetry, no
 account: it runs entirely on your machine.
 
 ## Try it in 10 seconds
@@ -32,7 +32,7 @@ cargo install oxide-sloc --locked
 oxide-sloc .          # instant per-language table, like tokei/scc
 ```
 
-<!-- Tip: record docs/screenshots/cli-demo.gif of the command below and embed it here — an
+<!-- Tip: record docs/screenshots/cli-demo.gif of the command below and embed it here - an
      animated terminal is the single highest-converting asset for this README. -->
 
 ```text
@@ -64,14 +64,14 @@ COCOMO + complexity · HTML/PDF/Excel reports · MCP server callable by AI agent
 
 ## Offline / from source
 
-Every user is assumed to be air-gapped — a plain `git clone` carries the vendored crates and an
+Every user is assumed to be air-gapped - a plain `git clone` carries the vendored crates and an
 optional Rust toolchain, so no network, no pre-installed Rust, and no binary transfer are needed:
 
 ```bash
 bash scripts/run.sh   # installs on first run, then opens http://127.0.0.1:4317
 ```
 
-On **Windows with no Git Bash**, use the native-PowerShell installer instead — it needs no bash
+On **Windows with no Git Bash**, use the native-PowerShell installer instead - it needs no bash
 (see [Windows without Git Bash](#windows-without-git-bash)):
 
 ```powershell
@@ -81,48 +81,48 @@ powershell -ExecutionPolicy Bypass -File scripts\internal\install.ps1
 
 | Platform | What happens |
 |---|---|
-| **Windows 10/11** (Git Bash) | `bash scripts/run.sh` — extracts the pre-built binary from `dist/`, or builds offline |
-| **Windows 10/11** (no Git Bash) | `powershell -File scripts\internal\install.ps1` — native, no bash; extracts `dist/` or builds fully offline (needs a MinGW linker) |
-| **Linux — Rust installed** | Builds offline from the committed `vendor.tar.gz.*` parts |
-| **Linux — no Rust, toolchain committed** | Bootstraps Rust from `toolchain/` archives, builds offline |
-| **Linux — online** | `bash scripts/internal/install.sh --online` downloads the release binary |
+| **Windows 10/11** (Git Bash) | `bash scripts/run.sh` - extracts the pre-built binary from `dist/`, or builds offline |
+| **Windows 10/11** (no Git Bash) | `powershell -File scripts\internal\install.ps1` - native, no bash; extracts `dist/` or builds fully offline (needs a MinGW linker) |
+| **Linux - Rust installed** | Builds offline from the committed `vendor.tar.gz.*` parts |
+| **Linux - no Rust, toolchain committed** | Bootstraps Rust from `toolchain/` archives, builds offline |
+| **Linux - online** | `bash scripts/internal/install.sh --online` downloads the release binary |
 | **Air-gapped** | See [`docs/airgap.md`](./docs/airgap.md) |
 
 ## Features
 
-- **CLI + web UI** — `analyze / report / diff / serve / init / send / git-scan / git-compare / watch / prune / pr-comment / jira / bitbucket-status / validate / completions` commands; guided 4-step web flow with Quick Scan
-- **IEEE 1045-1992 physical SLOC** — configurable mixed-line, continuation-line, compiler-directive, and blank-in-comment policies; symbol counting (functions, classes, variables, imports)
-- **Deep metrics** — COCOMO I effort/cost estimate, approximate cyclomatic complexity (branch-keyword count), ULOC / DRYness, and duplicate-file detection on every run
-- **Git Hotspots** — ranks refactor candidates by `code lines × commit activity` over a configurable window (90 days by default); per-file commit counts and last-changed dates from a single `git log` pass
-- **Code Ownership** — per-author line attribution via `git blame`; contributor leaderboard, per-author file drill-down, hotspot ownership, and `.mailmap` identity merge/export; on by default
-- **Test Metrics** — lexical test-function detection across 36 of the 60 languages; test-to-code density; multi-format coverage import (LCOV, Cobertura XML, JaCoCo XML, coverage.py JSON, Istanbul/NYC JSON)
-- **Flexible output** — HTML reports, PDF, CSV, and 4-sheet Excel export; re-render any saved JSON
-- **Code-scanning exports** — SARIF 2.1.0 (GitHub code scanning / GitLab SAST), GitLab Code Quality (Code Climate) JSON, Bitbucket Code Insights, and cloc-compatible JSON; see [docs/ci-integrations.md](docs/ci-integrations.md#code-scanning--interchange-exports)
-- **Git integration** — branch/tag/commit browser (remote URLs *and* local checkouts), recursive submodule scanning, GitHub/GitLab/Bitbucket webhooks and polling, submodule breakdown
-- **CI/CD** — GitHub Actions, Jenkins, GitLab CI; native Jira + Bitbucket + Confluence publishing; JSON metrics API, SVG badge endpoint, embeddable widget, SMTP/webhook delivery
-- **Offline-first** — vendored deps, Chart.js compiled in, no CDN calls; Docker on GHCR; LAN server mode with API key auth and optional TLS
+- **CLI + web UI** - `analyze / report / diff / serve / init / send / git-scan / git-compare / watch / prune / pr-comment / jira / bitbucket-status / validate / completions` commands; guided 4-step web flow with Quick Scan
+- **IEEE 1045-1992 physical SLOC** - configurable mixed-line, continuation-line, compiler-directive, and blank-in-comment policies; symbol counting (functions, classes, variables, imports)
+- **Deep metrics** - COCOMO I effort/cost estimate, approximate cyclomatic complexity (branch-keyword count), ULOC / DRYness, and duplicate-file detection on every run
+- **Git Hotspots** - ranks refactor candidates by `code lines × commit activity` over a configurable window (90 days by default); per-file commit counts and last-changed dates from a single `git log` pass
+- **Code Ownership** - per-author line attribution via `git blame`; contributor leaderboard, per-author file drill-down, hotspot ownership, and `.mailmap` identity merge/export; on by default
+- **Test Metrics** - lexical test-function detection across 36 of the 60 languages; test-to-code density; multi-format coverage import (LCOV, Cobertura XML, JaCoCo XML, coverage.py JSON, Istanbul/NYC JSON)
+- **Flexible output** - HTML reports, PDF, CSV, and 4-sheet Excel export; re-render any saved JSON
+- **Code-scanning exports** - SARIF 2.1.0 (GitHub code scanning / GitLab SAST), GitLab Code Quality (Code Climate) JSON, Bitbucket Code Insights, and cloc-compatible JSON; see [docs/ci-integrations.md](docs/ci-integrations.md#code-scanning--interchange-exports)
+- **Git integration** - branch/tag/commit browser (remote URLs *and* local checkouts), recursive submodule scanning, GitHub/GitLab/Bitbucket webhooks and polling, submodule breakdown
+- **CI/CD** - GitHub Actions, Jenkins, GitLab CI; native Jira + Bitbucket + Confluence publishing; JSON metrics API, SVG badge endpoint, embeddable widget, SMTP/webhook delivery
+- **Offline-first** - vendored deps, Chart.js compiled in, no CDN calls; Docker on GHCR; LAN server mode with API key auth and optional TLS
 
 ## Why oxide-sloc vs cloc / tokei / scc / UCC?
 
 | Capability | oxide-sloc | cloc | tokei | scc | UCC |
 |---|---|---|---|---|---|
 | Languages | 60 | 250+ | 150+ | 250+ | ~30 |
-| Web UI + HTML/PDF reports | ✓ | — | — | — | — |
-| MCP server (AI agent tools) | ✓ | — | — | — | — |
-| Test function detection | ✓ | — | — | — | — |
-| Trend / history tracking | ✓ | — | — | — | — |
-| Coverage file import | ✓ | — | — | — | — |
-| Git Hotspots (churn × size) | ✓ | — | — | — | — |
-| Code ownership (git-blame attribution) | ✓ | — | — | — | — |
-| COCOMO + complexity¹ + DRYness | ✓ | — | — | ✓ | partial |
-| IEEE 1045-1992 compliance | ✓ | partial | — | — | partial |
-| REST API + SVG badge | ✓ | — | — | — | — |
-| Git webhook integration | ✓ | — | — | — | — |
-| CI/CD marketplace action | ✓ | — | — | — | — |
-| SARIF / code-scanning export² | ✓ | — | — | — | — |
-| Offline / air-gapped build | ✓ | — | — | — | — |
+| Web UI + HTML/PDF reports | ✓ | - | - | - | - |
+| MCP server (AI agent tools) | ✓ | - | - | - | - |
+| Test function detection | ✓ | - | - | - | - |
+| Trend / history tracking | ✓ | - | - | - | - |
+| Coverage file import | ✓ | - | - | - | - |
+| Git Hotspots (churn × size) | ✓ | - | - | - | - |
+| Code ownership (git-blame attribution) | ✓ | - | - | - | - |
+| COCOMO + complexity¹ + DRYness | ✓ | - | - | ✓ | partial |
+| IEEE 1045-1992 compliance | ✓ | partial | - | - | partial |
+| REST API + SVG badge | ✓ | - | - | - | - |
+| Git webhook integration | ✓ | - | - | - | - |
+| CI/CD marketplace action | ✓ | - | - | - | - |
+| SARIF / code-scanning export² | ✓ | - | - | - | - |
+| Offline / air-gapped build | ✓ | - | - | - | - |
 
-¹ Complexity is a lexical approximation — a sum of branch/decision keywords (`if`, `for`, `while`, `||`, `&&`, …) per code line, not a control-flow-graph McCabe computation.
+¹ Complexity is a lexical approximation - a sum of branch/decision keywords (`if`, `for`, `while`, `||`, `&&`, …) per code line, not a control-flow-graph McCabe computation.
 
 ² SARIF 2.1.0 for GitHub code scanning / GitLab SAST, plus GitLab Code Quality (Code Climate), Bitbucket Code Insights, and cloc-compatible JSON.
 
@@ -130,13 +130,13 @@ cloc, tokei, and scc win on raw language count and throughput for pure line-coun
 pipelines; UCC (USC's Unified Code Count) brings rigorous physical/logical SLOC counting,
 cyclomatic complexity, and two-baseline differencing from an academic lineage. oxide-sloc is
 the right choice when you need analysis depth, visual reports, history, or AI-native
-integration — particularly as an MCP tool callable by Claude, Copilot, and other agents.
+integration - particularly as an MCP tool callable by Claude, Copilot, and other agents.
 
 ---
 
 ## Screenshots
 
-![Home — navigation hub with quick-launch cards for every feature](docs/screenshots/home-page.png)
+![Home - navigation hub with quick-launch cards for every feature](docs/screenshots/home-page.png)
 
 | View Reports | Scan Delta |
 |---|---|
@@ -146,7 +146,7 @@ integration — particularly as an MCP tool callable by Claude, Copilot, and oth
 | **PDF Report** | **Excel Export** |
 | ![PDF Report](docs/screenshots/report-pdf.png) | ![Excel Export](docs/screenshots/export-excel.png) |
 
-![Per-run report — summary stat chips, export options, and submodule breakdown](docs/screenshots/report-summary.png)
+![Per-run report - summary stat chips, export options, and submodule breakdown](docs/screenshots/report-summary.png)
 
 ---
 
@@ -177,7 +177,7 @@ docker pull ghcr.io/oxide-sloc/oxide-sloc:latest
 
 Tags: `latest` (current `main`), a minor series (e.g. `1.6`), and exact versions (e.g. `1.6.35`).
 
-**Web UI** — the image runs `serve --server` by default, binding `0.0.0.0:4317`. Server mode is
+**Web UI** - the image runs `serve --server` by default, binding `0.0.0.0:4317`. Server mode is
 fail-closed, so provide an API key (sent as `Authorization: Bearer <key>`):
 
 ```bash
@@ -195,7 +195,7 @@ docker run --rm -p 4317:4317 \
   ghcr.io/oxide-sloc/oxide-sloc:latest
 ```
 
-**CLI** — append a subcommand to override the default and mount the repo read-only:
+**CLI** - append a subcommand to override the default and mount the repo read-only:
 
 ```bash
 docker run --rm -v /path/to/your/repo:/repo:ro \
@@ -217,7 +217,7 @@ container without `SYS_ADMIN`, add `-e SLOC_BROWSER_NOSANDBOX=1`. See
 
 The bash launchers (`run.sh` / `install.sh`) need Git Bash. On a locked-down or
 air-gapped Windows host where you cannot install Git for Windows,
-use the native-PowerShell installer — it reproduces the full offline flow
+use the native-PowerShell installer - it reproduces the full offline flow
 (checksum-verify → reassemble split parts → extract with the built-in `tar.exe` →
 bootstrap the bundled toolchain → `cargo build --release --offline`) using only tools
 that ship with Windows 10/11:
@@ -235,7 +235,7 @@ installer auto-locates it from a **PortableGit** folder (a no-install extract),
 `-MingwBin <dir>`, `$env:SLOC_MINGW_BIN`, or a `gcc` already on PATH:
 
 ```powershell
-# Stage a portable Git Bash once (no installer) — provides both the
+# Stage a portable Git Bash once (no installer) - provides both the
 # bash.exe for CI and the mingw64\bin linker for the native build:
 powershell -ExecutionPolicy Bypass -File ci\jenkins\stage-portable-git.ps1 PortableGit-2.47.0-64-bit.7z.exe
 $env:SLOC_PORTABLE_GIT = 'C:\Tools\PortableGit'   # only if staged outside the workspace
@@ -270,7 +270,7 @@ UI running *and* use the CLI, open a second terminal for option 2 or 3. For a de
 with API-key setup see `bash scripts/serve-server.sh`.
 
 ```bash
-# Analyze — common forms
+# Analyze - common forms
 oxide-sloc analyze ./my-repo                            # colored summary
 oxide-sloc analyze ./my-repo --plain                    # machine-readable key=value (CI-friendly)
 oxide-sloc analyze ./my-repo -j out.json -H out.html -c out.csv -x out.xlsx
@@ -306,7 +306,7 @@ oxide-sloc prune --older-than 30                        # preview; add --yes to 
 oxide-sloc validate                                     # check .oxide-sloc.toml
 oxide-sloc completions bash > oxide-sloc.bash           # shell tab-completion
 
-# Batch / queue — scan many projects in one run (each gets its own report + a combined index)
+# Batch / queue - scan many projects in one run (each gets its own report + a combined index)
 oxide-sloc batch --from ./projects-dir --html           # each subdirectory is one project
 oxide-sloc batch --from projects.txt --out-dir out/batch --html --csv
 # projects.txt: one "path[, profile]" per line (# comments allowed); or pass a JSON array
@@ -317,14 +317,14 @@ The batch feature is also in the web UI: the **Batch Scan** card on the home pag
 pasted list of project paths (optionally `path, profile` per line), scans each one, and links every
 report from a combined index.
 
-#### Automated scans — run profiles and triggers
+#### Automated scans - run profiles and triggers
 
 A **webhook/polling schedule** (web UI → *Git Browser → Integrations*, or the `/api/schedules` endpoint)
 can fire a scan on specific repository activity. Tick the activities under **Run on**:
 
-- **Commit push** — any push to the watched branch
-- **PR / MR merged** — a pull/merge request merged into the watched (target) branch
-- **Tag pushed** / **Release published** — scans that tag
+- **Commit push** - any push to the watched branch
+- **PR / MR merged** - a pull/merge request merged into the watched (target) branch
+- **Tag pushed** / **Release published** - scans that tag
 
 Leaving every box unticked means *any* event triggers (the historical default). GitHub `pull_request`
 (merged) and `release` (published) deliveries are handled alongside push/tag.
@@ -350,7 +350,7 @@ oxide-sloc serve   # → http://127.0.0.1:4317
 
 A guided 4-step flow: select project → counting rules → outputs → review & run. **Quick Scan** submits from step 1 with all defaults. Reports include a ranked **Git Hotspots** table (when run against a git repo) alongside the SLOC, complexity, and COCOMO breakdowns.
 
-Additional pages: **Test Metrics** (`/test-metrics`), **Trend Reports** (`/trend-reports`), **Compare Scans** (`/compare-scans`), **Code Ownership** (`/code-ownership`) for per-author blame attribution and the contributor leaderboard, **Integrations** (`/integrations`) for webhook and Jira/Bitbucket/Confluence setup, and the **Git Browser** (`/git-browser`) for scanning any branch, tag, or commit — from a remote URL or a local checkout, with recursive submodule support.
+Additional pages: **Test Metrics** (`/test-metrics`), **Trend Reports** (`/trend-reports`), **Compare Scans** (`/compare-scans`), **Code Ownership** (`/code-ownership`) for per-author blame attribution and the contributor leaderboard, **Integrations** (`/integrations`) for webhook and Jira/Bitbucket/Confluence setup, and the **Git Browser** (`/git-browser`) for scanning any branch, tag, or commit - from a remote URL or a local checkout, with recursive submodule support.
 
 ### Configuration
 
@@ -358,7 +358,7 @@ Additional pages: **Test Metrics** (`/test-metrics`), **Trend Reports** (`/trend
 oxide-sloc init    # generates .oxide-sloc.toml with all options documented inline
 ```
 
-IEEE 1045-1992 counting parameters — `mixed_line_policy`, `continuation_line_policy`, `blank_in_block_comment_policy`, `count_compiler_directives` — are configurable via TOML or CLI flags. CLI flags always override config file values.
+IEEE 1045-1992 counting parameters - `mixed_line_policy`, `continuation_line_policy`, `blank_in_block_comment_policy`, `count_compiler_directives` - are configurable via TOML or CLI flags. CLI flags always override config file values.
 
 ---
 
@@ -366,7 +366,7 @@ IEEE 1045-1992 counting parameters — `mixed_line_policy`, `continuation_line_p
 
 Ada, Assembly, Awk, C, C++, C#, Clojure, CMake, Crystal, CSS, D, Dart, Dockerfile, Elixir, Elm, Erlang, F#, Fortran, GLSL/HLSL, Go, GraphQL, Groovy, Haskell, HCL/Terraform, HTML, Java, JavaScript, Julia, Kotlin, Lisp/Scheme, Lua, Makefile, Nim, Nix, Objective-C, OCaml, Pascal/Delphi, Perl, PHP, PowerShell, Protocol Buffers, Python, R, Ruby, Rust, Scala, SCSS/Sass, Shell, Solidity, SQL, Svelte, Swift, Tcl, TypeScript, Verilog/SystemVerilog, VHDL, Visual Basic, Vue, XML/SVG, Zig.
 
-> TOML, Markdown, and YAML are intentionally not supported — no meaningful SLOC metric applies.
+> TOML, Markdown, and YAML are intentionally not supported - no meaningful SLOC metric applies.
 
 ---
 
@@ -396,10 +396,10 @@ Full OpenAPI 3.1 spec: `GET /api/openapi.yaml` or [`docs/openapi.yaml`](./docs/o
 
 | Platform | File |
 |---|---|
-| GitHub Actions | `ci/sloc-github-action.yml` — copy to `.github/workflows/` |
+| GitHub Actions | `ci/sloc-github-action.yml` - copy to `.github/workflows/` |
 | GitHub Marketplace | `uses: NimaShafie/oxide-sloc@main` (see [`action.yml`](./action.yml)) |
 | Jenkins | `testing/examples/jenkins/Jenkinsfile` |
-| GitLab CI | `ci/sloc-gitlab.yml` — include via `include:` |
+| GitLab CI | `ci/sloc-gitlab.yml` - include via `include:` |
 | Bitbucket Pipelines | `testing/examples/bitbucket/bitbucket-pipelines.yml` |
 | Azure Pipelines | `testing/examples/azure/azure-pipelines.yml` |
 
@@ -416,7 +416,7 @@ Full OpenAPI 3.1 spec: `GET /api/openapi.yaml` or [`docs/openapi.yaml`](./docs/o
 
 For Jenkins/GitLab setup, native Jira / Bitbucket / Confluence publishing, and artifact repository integration, see [`docs/ci-integrations.md`](./docs/ci-integrations.md).
 
-To scan repositories hosted on **different git instances** than the tool/pipeline (e.g. tooling on `bitbucket.instance1.com`, code on `bitbucket.instance2.com`) — with per-host credentials, corporate proxy/VLAN support, and air-gapped offline import — across local, server, and Jenkins modes, see [`docs/multi-instance.md`](./docs/multi-instance.md).
+To scan repositories hosted on **different git instances** than the tool/pipeline (e.g. tooling on `bitbucket.instance1.com`, code on `bitbucket.instance2.com`) - with per-host credentials, corporate proxy/VLAN support, and air-gapped offline import - across local, server, and Jenkins modes, see [`docs/multi-instance.md`](./docs/multi-instance.md).
 
 ---
 
@@ -527,4 +527,4 @@ Copyright (C) 2026 Nima Shafie.
 
 ---
 
-**Nima Shafie** — [github.com/NimaShafie](https://github.com/NimaShafie)
+**Nima Shafie** - [github.com/NimaShafie](https://github.com/NimaShafie)

@@ -4,12 +4,12 @@
 //! # oxide-sloc
 //!
 //! **Cross-platform source line analysis tool** implementing IEEE 1045-1992 SLOC
-//! metrics, unit-test detection, coverage reporting, and CI/CD enforcement — with
+//! metrics, unit-test detection, coverage reporting, and CI/CD enforcement - with
 //! a localhost web UI, rich HTML/PDF reports, and deep Git integration.
 //!
 //! ## Overview
 //!
-//! `oxide-sloc` is a binary crate — its primary interface is the `oxide-sloc`
+//! `oxide-sloc` is a binary crate - its primary interface is the `oxide-sloc`
 //! executable. All analytical logic lives in focused library crates published
 //! separately on crates.io for programmatic use:
 //!
@@ -30,7 +30,7 @@
 //!
 //! Or clone the repository and run `bash scripts/run.sh` for a fully offline,
 //! no-Rust-required build (all Rust crates and the toolchain are vendored in the
-//! repository — no internet connection or pre-installed Rust required).
+//! repository - no internet connection or pre-installed Rust required).
 //!
 //! ## Quick Start
 //!
@@ -61,7 +61,7 @@
 //!
 //! | Subcommand | Description |
 //! |---|---|
-//! | *(none)* | Alias for `serve` — starts the web UI |
+//! | *(none)* | Alias for `serve` - starts the web UI |
 //! | `analyze` | Scan one or more directories and produce metrics |
 //! | `report` | Re-render a saved JSON result as HTML / PDF / CSV / XLSX |
 //! | `diff` | Compare two JSON results and show the delta |
@@ -91,7 +91,7 @@
 //!
 //! ## CI/CD Integration
 //!
-//! ### GitHub Actions / Jenkins — basic scan
+//! ### GitHub Actions / Jenkins - basic scan
 //!
 //! ```text
 //! oxide-sloc analyze . \
@@ -119,7 +119,7 @@
 //! # Save the current scan as a named snapshot
 //! oxide-sloc analyze . --json-out sloc.json --set-baseline main
 //!
-//! # On the next PR — fail if code grew more than 5 %
+//! # On the next PR - fail if code grew more than 5 %
 //! oxide-sloc analyze . --json-out sloc.json \
 //!     --fail-above-baseline main --max-delta-pct 5
 //! ```
@@ -214,12 +214,12 @@
 //! Running `oxide-sloc` with no arguments (or `oxide-sloc serve`) starts the
 //! Axum web UI at `http://127.0.0.1:4317`.
 //!
-//! - **Step 1** — pick a directory with the native file picker, choose output
+//! - **Step 1** - pick a directory with the native file picker, choose output
 //!   formats, configure discovery and analysis options.
-//! - **Step 2** — review the live analysis results, download JSON/HTML/PDF/CSV/XLSX.
-//! - **View Reports** — browse all past runs with trend charts.
-//! - **Compare Scans** — side-by-side delta between any two saved runs.
-//! - **Git Tools** — webhook configuration and repository integration.
+//! - **Step 2** - review the live analysis results, download JSON/HTML/PDF/CSV/XLSX.
+//! - **View Reports** - browse all past runs with trend charts.
+//! - **Compare Scans** - side-by-side delta between any two saved runs.
+//! - **Git Tools** - webhook configuration and repository integration.
 //!
 //! For LAN / multi-user access:
 //!
@@ -298,7 +298,7 @@
 //! Shell (bash/sh/zsh/ksh), Solidity, SQL, Svelte, Swift, Tcl, TypeScript,
 //! Verilog/SystemVerilog, VHDL, Visual Basic, Vue, XML/SVG, and Zig.
 //!
-//! TOML, Markdown, and YAML are intentionally excluded — no meaningful SLOC
+//! TOML, Markdown, and YAML are intentionally excluded - no meaningful SLOC
 //! metric applies to them.
 //!
 //! Extension-to-language mappings can be overridden per project:
@@ -326,6 +326,6 @@
 //!
 //! - [Repository & full documentation](https://github.com/oxide-sloc/oxide-sloc)
 //! - [Changelog](https://github.com/oxide-sloc/oxide-sloc/releases)
-//! - [`sloc-core`](https://docs.rs/sloc-core) — programmatic analysis API
-//! - [`sloc-config`](https://docs.rs/sloc-config) — configuration schema
-//! - [`sloc-languages`](https://docs.rs/sloc-languages) — per-language analyzers
+//! - [`sloc-core`](https://docs.rs/sloc-core) - programmatic analysis API
+//! - [`sloc-config`](https://docs.rs/sloc-config) - configuration schema
+//! - [`sloc-languages`](https://docs.rs/sloc-languages) - per-language analyzers

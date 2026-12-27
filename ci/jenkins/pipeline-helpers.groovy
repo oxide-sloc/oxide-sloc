@@ -15,7 +15,7 @@
 // runs them unchanged on BOTH Linux and Windows agents. On Unix the `sh` step
 // works natively. On Windows there is no /bin/sh, so we route the SAME command
 // body through a Git-Bash `bash.exe` via a `bat` step. This is the only place
-// that knows about the OS split — every other step calls shx()/shxStatus()/
+// that knows about the OS split - every other step calls shx()/shxStatus()/
 // shxStdout() so the command bodies stay identical across platforms.
 //
 // The Windows path does NOT use `bash -lc "<inline>"` (fragile with %, ", `,
@@ -30,17 +30,17 @@
 // none is found. On Unix returns null (the native `sh` step is used instead, so
 // no bash discovery is needed). Discovery order:
 //   1. SLOC_BASH env override (explicit operator escape hatch), if it exists.
-//   2. SLOC_PORTABLE_GIT env — a *no-install* PortableGit folder root; we probe
+//   2. SLOC_PORTABLE_GIT env - a *no-install* PortableGit folder root; we probe
 //      <root>\\bin\\bash.exe and <root>\\usr\\bin\\bash.exe under it.
 //   3. `where bash` on PATH, skipping the WSL System32 shim (that bash.exe is a
 //      launcher for a Linux distro, not a usable POSIX shell for our scripts).
 //   4. Known Git-for-Windows locations, INCLUDING no-admin ones: a PortableGit
 //      folder staged in the workspace / common tools dirs, and the per-user
-//      LocalAppData install (%LOCALAPPDATA%\Programs\Git — no admin required).
+//      LocalAppData install (%LOCALAPPDATA%\Programs\Git - no admin required).
 //
 // The no-install path matters: installing Git for Windows system-wide needs
 // admin and is a non-starter on locked-down agents. A PortableGit ZIP (or the
-// per-user LocalAppData install) needs neither an installer nor admin — extract
+// per-user LocalAppData install) needs neither an installer nor admin - extract
 // a folder, and this resolver finds bash.exe (and the bundled MinGW gcc/ld that
 // initEnv() puts on PATH for the windows-gnu build) inside it.
 def resolveBash() {
@@ -75,7 +75,7 @@ def resolveBash() {
         }
     }
 
-    // 3. `where bash` — prefer a Git bash over the WSL System32 launcher.
+    // 3. `where bash` - prefer a Git bash over the WSL System32 launcher.
     def hits = ''
     try {
         hits = bat(returnStdout: true, script: '@where bash 2>NUL').trim()
@@ -89,7 +89,7 @@ def resolveBash() {
         if (!p) { return }
         if (anyHit == null) { anyHit = p }
         def lower = p.toLowerCase()
-        // Skip the WSL shim (lives under System32\bash.exe) — it is not a POSIX
+        // Skip the WSL shim (lives under System32\bash.exe) - it is not a POSIX
         // shell we can run .sh scripts through.
         if (lower.contains('system32')) { return }
         if (gitHit == null) { gitHit = p }
@@ -198,10 +198,10 @@ def stagePortableGitFallback() {
 // The actionable error shown on a Windows agent with no usable POSIX shell.
 def noBashError() {
     error('No POSIX shell found on this Windows agent, and no PortableGit archive ' +
-          'was available to auto-stage. No admin/system install is required — provide ' +
+          'was available to auto-stage. No admin/system install is required - provide ' +
           'a portable Git Bash once (no installer, no admin) by ANY of: (1) drop a ' +
-          'PortableGit-*.7z.exe (or .zip) into the job workspace — or set ' +
-          'SLOC_PORTABLE_GIT_ARCHIVE to its path — and re-run; the pipeline stages it ' +
+          'PortableGit-*.7z.exe (or .zip) into the job workspace - or set ' +
+          'SLOC_PORTABLE_GIT_ARCHIVE to its path - and re-run; the pipeline stages it ' +
           'automatically. (2) Run `powershell -File ci/jenkins/stage-portable-git.ps1 ' +
           '<PortableGit-*.7z.exe>` yourself to extract it into ' +
           '<workspace>\\.tools\\PortableGit. (3) Point SLOC_PORTABLE_GIT at an already-' +
@@ -218,7 +218,7 @@ def noBashError() {
 
 // Write a command body to a unique temp script in the workspace and return the
 // workspace-relative path. The body is written VERBATIM (no `set -e...` is
-// prepended — many existing bodies already start with their own `set` line, and
+// prepended - many existing bodies already start with their own `set` line, and
 // double-setting would change behaviour). CRLF is normalised to LF so Git Bash
 // on Windows never chokes on a `\r` at the end of a `set -o pipefail` line.
 def writeShxScript(String cmd) {
@@ -233,7 +233,7 @@ def writeShxScript(String cmd) {
 
 // Run a shell command. On Unix: native `sh` (unchanged). On Windows: the SAME
 // body is written to a temp .sh file and executed by Git Bash via a `bat` step
-// — NOT `bash -lc "<inline>"`, which is fragile with %, ", `, $, and heredocs.
+// - NOT `bash -lc "<inline>"`, which is fragile with %, ", `, $, and heredocs.
 // The temp file is removed in a finally so a workspace never accumulates them.
 def shx(String cmd) {
     if (isUnix()) {
@@ -251,7 +251,7 @@ def shx(String cmd) {
 }
 
 // Stdout-returning variant of shx (mirrors sh(returnStdout: true)). Returns the
-// captured stdout as a String (NOT trimmed — callers .trim() as today). The
+// captured stdout as a String (NOT trimmed - callers .trim() as today). The
 // leading `@` suppresses cmd.exe echoing the command line into the captured
 // output, so callers get only the script's own stdout.
 def shxStdout(String cmd) {
@@ -310,8 +310,8 @@ def initEnv() {
         // as a locked-down user whose HOME/USERPROFILE points at a read-only or
         // ACL-restricted profile (and the old 'C:\\Users\\Default' fallback is NEVER
         // writable). Resolve with an explicit operator override first, then the
-        // usual profile vars, then WORKSPACE — which the agent guarantees is
-        // writable — so the persistent Rust cache always lands somewhere usable:
+        // usual profile vars, then WORKSPACE - which the agent guarantees is
+        // writable - so the persistent Rust cache always lands somewhere usable:
         //   SLOC_CACHE_DIR (escape hatch) -> HOME -> USERPROFILE -> WORKSPACE
         def cacheRoot = (env.SLOC_CACHE_DIR?.trim()
                             ?: env.HOME?.trim()
@@ -334,7 +334,7 @@ def initEnv() {
         //
         // Derive the root by LAYOUT, not by a '\Git\' name marker: bash.exe lives
         // at <root>\\bin\\bash.exe or <root>\\usr\\bin\\bash.exe under EVERY Git-for-
-        // Windows layout — system, per-user (…\Programs\Git), and a PortableGit
+        // Windows layout - system, per-user (…\Programs\Git), and a PortableGit
         // folder (whose name is 'PortableGit', so a '\Git\' marker would miss it).
         // Guarded: only when a Windows bash path was actually resolved.
         def gccPrefix = ''
@@ -358,14 +358,14 @@ def initEnv() {
             }
         }
         // PREPEND the cache cargo bin dir (POSIX form) + the MinGW/usr dirs to the
-        // INHERITED PATH — never replace it, or System32/Git/Python/cargo vanish.
+        // INHERITED PATH - never replace it, or System32/Git/Python/cargo vanish.
         // Windows path separator is ';'.
         env.PATH = "${cacheRootPosix}/.rust-cache/cargo/bin;${gccPrefix}${env.PATH}"
 
         // BINARY/ARTIFACT_PATH are consumed INSIDE bash (shx / run-web-check.sh
         // reference "${BINARY}"). A POSIX-style forward-slash path WITH the .exe
         // suffix is what bash resolves correctly on Windows, so use that form.
-        // WORKSPACE on Windows uses backslashes — convert to forward slashes.
+        // WORKSPACE on Windows uses backslashes - convert to forward slashes.
         def wsPosix = env.WORKSPACE?.replace('\\', '/')
         env.BINARY        = "${wsPosix}/target/release/oxide-sloc.exe"
         env.ARTIFACT_PATH = "${wsPosix}/target/release/oxide-sloc.exe"
@@ -385,14 +385,14 @@ def initEnv() {
 // summary, Confluence notify). Corporate / air-gapped agents frequently have NO
 // system Python, or one too old, so a bundled portable CPython 3.14 ships in the
 // repo under python/ (see python/README.md). Resolution order (first that works):
-//   1. SLOC_PY override           — explicit operator escape hatch.
-//   2. Bundled portable Python    — extracted on demand by ci/jenkins/setup-python.sh
+//   1. SLOC_PY override           - explicit operator escape hatch.
+//   2. Bundled portable Python    - extracted on demand by ci/jenkins/setup-python.sh
 //      (offline, checksum-verified). This is the air-gap default: no system Python
 //      needed at all.
-//   3. system python3 → python → py — on hosts that already have a modern Python.
+//   3. system python3 → python → py - on hosts that already have a modern Python.
 // Resolved once and cached on env for the rest of the build. Callers use
 // "${h.pyBin()} script.py ...". Every .py call in the pipeline is best-effort
-// (guarded / "|| true"), so if none of these resolve the build still succeeds —
+// (guarded / "|| true"), so if none of these resolve the build still succeeds -
 // only the optional dashboard/trend extras are skipped.
 def pyBin() {
     if (env.SLOC_RESOLVED_PY?.trim()) {
@@ -404,7 +404,7 @@ def pyBin() {
         env.SLOC_RESOLVED_PY = override
         return override
     }
-    // 2. Bundled portable Python — extract (idempotent, offline) and capture the
+    // 2. Bundled portable Python - extract (idempotent, offline) and capture the
     //    interpreter path from setup-python.sh's LAST stdout line. A non-zero exit
     //    (no bundle for this platform) is expected on unbundled arches; fall through.
     if (!env.SLOC_PY_BUNDLE_TRIED) {
@@ -459,7 +459,7 @@ def runSetup() {
     // offline rustup tries to sync the "1.97" channel manifest from
     // static.rust-lang.org and aborts ("connection reset by peer"). setup-toolchain.sh
     // records the concrete name in .rust-toolchain-name; each shx() is a fresh
-    // shell so its own export cannot carry — read it here and set it on env.
+    // shell so its own export cannot carry - read it here and set it on env.
     try {
         def tcName = shxStdout('cat .rust-toolchain-name 2>/dev/null || true')
             .readLines().findAll { it?.trim() }.last()?.trim()
@@ -473,7 +473,7 @@ def runSetup() {
 
     shx 'bash ci/jenkins/setup-vendor.sh'
 
-    // ── Artifact-viewer CSP (OPTIONAL — the build succeeds without it) ─────────
+    // ── Artifact-viewer CSP (OPTIONAL - the build succeeds without it) ─────────
     //
     // Relaxing the CSP only affects the styling/interactivity of the INTERACTIVE
     // artifact viewer on very old controllers. It is genuinely optional:
@@ -482,15 +482,15 @@ def runSetup() {
     //   * modern Jenkins (2.387.x+) serves CSP report-only (non-blocking).
     // So this whole block is best-effort and NEVER fails the build. One in-pipeline
     // tier, then the permanent out-of-band fix, in order of preference:
-    //   1. Script Console REST API     — needs the OPTIONAL 'jenkins-api-token'
-    //   2. init.groovy.d/relax-csp.groovy — the permanent, credential-free,
+    //   1. Script Console REST API     - needs the OPTIONAL 'jenkins-api-token'
+    //   2. init.groovy.d/relax-csp.groovy - the permanent, credential-free,
     //      sandbox-proof fix (bash ci/jenkins/preflight.sh --install-csp)
     //
     // A direct in-pipeline System.setProperty is deliberately NOT attempted. A
     // Pipeline-from-SCM job is always Groovy-sandboxed (see job-config.xml), so the
     // static call is rejected AND the script-security plugin logs its own alarming
     // "Scripts not permitted to use staticMethod java.lang.System setProperty" line
-    // at the point of rejection — which a surrounding try/catch canNOT suppress. That
+    // at the point of rejection - which a surrounding try/catch canNOT suppress. That
     // noise would appear on 100% of runs for zero benefit. The sandbox-OFF niche
     // where a direct set would actually work is covered by the init.groovy.d tier.
     def RELAXED_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
@@ -498,12 +498,12 @@ def runSetup() {
                       "font-src 'self' data:;"
     def cspSet = false
 
-    // Tier 1 — Script Console REST API, using the OPTIONAL 'jenkins-api-token'
+    // Tier 1 - Script Console REST API, using the OPTIONAL 'jenkins-api-token'
     // credential. A missing credential is the EXPECTED path, not an error: the
     // withCredentials binding throws "credentials entry ... not found" when the
     // token is absent, which we classify as the quiet path and route to the calm
     // summary below (never a raw exception dump). Any OTHER error still gets a
-    // short note. This runs quietly under the sandbox — no static Jenkins API
+    // short note. This runs quietly under the sandbox - no static Jenkins API
     // calls are made from Groovy (those would be RejectedAccessException anyway).
     if (!cspSet) {
         try {
@@ -514,7 +514,7 @@ def runSetup() {
                     withEnv(["SLOC_JENKINS_BASE=${base}",
                              "SLOC_CSP=${RELAXED_CSP}",
                              // Derive the API user from the same place runArchivePublish
-                             // does — JENKINS_API_USER, defaulting to admin — rather than
+                             // does - JENKINS_API_USER, defaulting to admin - rather than
                              // hardcoding 'admin'.
                              "SLOC_JENKINS_USER=${env.JENKINS_API_USER ?: 'admin'}"]) {
                         // Report success ONLY when the Script Console POST returns 200.
@@ -555,7 +555,7 @@ def runSetup() {
                 }
             }
         } catch (Throwable ex) {
-            // A "credentials entry ... not found" is the expected/quiet path —
+            // A "credentials entry ... not found" is the expected/quiet path -
             // stay silent and let the friendly summary below explain the
             // (optional) situation. Any OTHER error is worth a short note.
             def msg = ex.message ?: ''
@@ -567,11 +567,11 @@ def runSetup() {
     }
 
     // Single, calm INFO summary when the in-pipeline API tier did not apply the CSP.
-    // This is expected on a sandboxed Pipeline-from-SCM job with no api token —
+    // This is expected on a sandboxed Pipeline-from-SCM job with no api token -
     // it is optional and non-fatal, so say so plainly (no exception dump).
     if (!cspSet) {
         echo 'CSP auto-relax skipped (Groovy sandbox active and no ' +
-             "'jenkins-api-token' credential). This is OPTIONAL and non-fatal — " +
+             "'jenkins-api-token' credential). This is OPTIONAL and non-fatal - " +
              'HTML reports still render (inline CSS/JS is externalised by ' +
              'extract-report-assets.py, and modern Jenkins serves CSP report-only). ' +
              'For interactive artifact-viewer styling on older Jenkins, install ' +
@@ -582,10 +582,10 @@ def runSetup() {
 
 // Obtain the oxide-sloc scanner binary for this build. Two modes, decided in the
 // Jenkinsfile "Load helpers" stage and carried on env.SLOC_NEEDS_SOURCE:
-//   PREBUILT (default, fast) — extract the committed dist/ binary into
+//   PREBUILT (default, fast) - extract the committed dist/ binary into
 //     target/release/. No Rust toolchain, no vendor archive, no compile, no
 //     network. This is what makes a standard scan finish in a couple of minutes.
-//   SOURCE — compile from the vendored crates with the air-gapped toolchain. Used
+//   SOURCE - compile from the vendored crates with the air-gapped toolchain. Used
 //     for release verification and whenever RUN_QUALITY_GATES / RUN_COVERAGE is on
 //     (those need the toolchain to lint / instrument the workspace).
 def runBuild() {
@@ -626,10 +626,10 @@ def runUnitTests() {
             'cargo nextest --version >/dev/null 2>&1'
         ) == 0
         if (!alreadyInstalled) {
-            echo 'cargo-nextest not found — attempting offline install from vendor...'
+            echo 'cargo-nextest not found - attempting offline install from vendor...'
             // Redirect to a log rather than piping to tail: Jenkins `sh` is dash,
             // which has no `pipefail`, so a pipeline's exit status is tail's
-            // (always 0) and `installed` would be unconditionally true — making
+            // (always 0) and `installed` would be unconditionally true - making
             // the unstable() branch below dead code.
             //
             // `cargo install cargo-nextest --offline` alone can never resolve from
@@ -670,10 +670,10 @@ def runUnitTests() {
             } else {
                 // TEST_RUNNER explicitly requested cargo-nextest but it is not on
                 // PATH and the offline install failed. Do NOT degrade silently to a
-                // green build with no JUnit report — mark the build UNSTABLE so the
+                // green build with no JUnit report - mark the build UNSTABLE so the
                 // regression is visible (yellow, notified), while still running the
                 // cargo test fallback below so the suite is not skipped entirely.
-                unstable('cargo-nextest was requested (TEST_RUNNER=cargo-nextest) but is unavailable and the offline install failed — falling back to cargo test with NO JUnit report. Bake cargo-nextest into the agent image to restore the Tests report.')
+                unstable('cargo-nextest was requested (TEST_RUNNER=cargo-nextest) but is unavailable and the offline install failed - falling back to cargo test with NO JUnit report. Bake cargo-nextest into the agent image to restore the Tests report.')
                 echo '  JUnit XML output will not be produced this run.'
                 echo '  To enable: cargo install --locked cargo-nextest  on the agent (then re-run install-rust-cache.sh).'
                 echo '  Falling back to cargo test (build marked UNSTABLE).'
@@ -686,7 +686,7 @@ def runUnitTests() {
     if (useNextest) {
         def failFastFlag = params.TEST_FAIL_FAST ? '--fail-fast' : '--no-fail-fast'
         // Capture nextest's status instead of letting `| tee` swallow it (a bash
-        // shebang + pipefail is required — dash rejects `set -o pipefail`). The
+        // shebang + pipefail is required - dash rejects `set -o pipefail`). The
         // status is acted on AFTER the junit move/publish below, so a red or
         // aborted run still gets its report collected.
         def testStatus = shxStatus("""#!/bin/bash
@@ -706,7 +706,7 @@ def runUnitTests() {
             fi
         """
         if (params.PUBLISH_TEST_RESULTS) {
-            // Guarded so a controller WITHOUT the JUnit plugin still passes — the
+            // Guarded so a controller WITHOUT the JUnit plugin still passes - the
             // junit.xml is archived regardless, so nothing is lost but the sidebar
             // "Test Result" view. Throwable (not Exception): a missing step throws
             // NoSuchMethodError, which is an Error.
@@ -720,7 +720,7 @@ def runUnitTests() {
         }
         // Decide only after the report is collected. junit() flags a red suite on
         // its own, but a nextest run that dies WITHOUT writing junit.xml (compile
-        // error, missing test binary, OOM) leaves nothing to parse — this keeps
+        // error, missing test binary, OOM) leaves nothing to parse - this keeps
         // that case off green.
         if (testStatus != 0) {
             unstable("cargo nextest exited ${testStatus}")
@@ -759,11 +759,11 @@ def runCoverage() {
                 cargo install --offline --path .ci-tools/cargo-llvm-cov \
                     > .llvmcov-install.log 2>&1 \
                     || echo "cargo-llvm-cov offline install failed; see the install log below."
-                # Surface the log in the console — cleanWs deletes it post-build, so a
+                # Surface the log in the console - cleanWs deletes it post-build, so a
                 # failure would otherwise be undiagnosable (mirrors the nextest block).
                 tail -20 .llvmcov-install.log 2>/dev/null || true
             else
-                echo "cargo-llvm-cov is not vendored under vendor/ — skipping offline install."
+                echo "cargo-llvm-cov is not vendored under vendor/ - skipping offline install."
             fi
         fi
         # Announce a fallback ONLY for a tool that is actually present, so the console
@@ -793,7 +793,7 @@ def runCoverage() {
                     --branch-coverage \
                     --title 'oxide-sloc coverage' \
                     > '${coverageDir}/genhtml.log' 2>&1; then
-                echo "WARNING: genhtml failed — HTML coverage report not generated."
+                echo "WARNING: genhtml failed - HTML coverage report not generated."
             fi
             tail -20 '${coverageDir}/genhtml.log' 2>/dev/null || true
         else
@@ -813,14 +813,14 @@ def runCoverage() {
     // XML (sonar-coverage.xml) contains a duplicate element that the Coverage
     // plugin's CoberturaParser rejects, which threw and dropped the whole view;
     // lcov.info already provides line/branch/function coverage. sonar-coverage.xml
-    // is still generated + archived for SonarQube — it's just not fed to Jenkins.
+    // is still generated + archived for SonarQube - it's just not fed to Jenkins.
     def tools = []
     if (fileExists("${env.WORKSPACE}/${lcovFile}")) {
         tools << [parser: 'LCOV', pattern: lcovFile]
     }
 
     if (tools.isEmpty()) {
-        echo 'WARNING: No coverage data files found — recordCoverage skipped.'
+        echo 'WARNING: No coverage data files found - recordCoverage skipped.'
     } else {
         def gates = []
         if (threshold > 0) {
@@ -851,7 +851,7 @@ def runCoverage() {
                 qualityGates:        gates
             )
         } catch (Throwable t) {
-            // Could be a missing Coverage plugin OR a parser error — log the real
+            // Could be a missing Coverage plugin OR a parser error - log the real
             // reason rather than assuming the plugin is absent.
             echo "recordCoverage skipped (Coverage plugin missing, or report parse error): ${t.message}"
         }
@@ -874,7 +874,7 @@ def runCoverage() {
 // Publish an HTML report, degrading cleanly when the HTML Publisher plugin is
 // absent: the report dir is already archived by archiveArtifacts, so without the
 // plugin you simply lose the left-sidebar link, not the report. Throwable, not
-// Exception — a missing publishHTML step throws NoSuchMethodError (an Error).
+// Exception - a missing publishHTML step throws NoSuchMethodError (an Error).
 def publishHtmlSafe(Map target) {
     try {
         publishHTML(target: target)
@@ -966,7 +966,7 @@ def runAnalyze() {
     //   {repo-name}_{short-sha}  (e.g. my-project_a78a632)
     // Name comes from the last path segment of the scanned repo's URL (strip .git).
     // When scanning an external project that is SCAN_REPO_URL; otherwise the tooling
-    // repo — TOOL_REPO_URL if the operator set it, else the URL the job actually checked out
+    // repo - TOOL_REPO_URL if the operator set it, else the URL the job actually checked out
     // from (SLOC_REPO_URL_EFFECTIVE, set in the Checkout stage). This keeps the self-scan
     // slug stable (repo-name_shortsha) even when TOOL_REPO_URL is blank and the pipeline fell
     // back to `checkout scm` on an air-gapped controller.
@@ -1000,7 +1000,7 @@ def runAnalyze() {
     // repo. When the operator LEFT the title at its default (or blank), derive a
     // project-scoped title "<RepoName> CI SLOC Report" where <RepoName> is the
     // human repo name (last URL path segment, .git stripped, ORIGINAL case/hyphens
-    // preserved — NOT the sanitized slug and NOT the short SHA). A custom title is
+    // preserved - NOT the sanitized slug and NOT the short SHA). A custom title is
     // honoured verbatim. Note the new convention adds "SLOC" vs the old "CI Report".
     def defaultTitle = 'oxide-sloc CI Report'
     def rawTitle     = params.REPORT_TITLE?.trim() ?: ''
@@ -1020,7 +1020,7 @@ def runAnalyze() {
                         : ''
     // These six output args are exactly what the interactive shorthand
     // `oxide-sloc analyze <path> --all-formats --out-dir <DIR>` expands to
-    // (result/report .json/.html/.pdf/.csv/.xlsx + scan-config) — same binary,
+    // (result/report .json/.html/.pdf/.csv/.xlsx + scan-config) - same binary,
     // same sloc-report writers, same bytes. CI keeps them explicit rather than
     // using --all-formats because it needs per-project slug filenames
     // (result_<slug>.json) that the dashboard/bundle/test -s steps read, and it
@@ -1075,14 +1075,14 @@ def runAnalyze() {
         '''
     }
 
-    // b. Main artifact run — JSON, CSV, XLSX always written; HTML and PDF are optional.
+    // b. Main artifact run - JSON, CSV, XLSX always written; HTML and PDF are optional.
     // Pass --git-branch explicitly so the report shows the correct branch name even
     // when Jenkins performs a detached-HEAD checkout (env.GIT_BRANCH is empty or is
     // the TOOLING repo's branch on an external scan). Robust resolution:
     //
     //   EXTERNAL scan (SCAN_REPO_URL set): the target was checked out into
     //     ./_target from the SCAN_REF param. Prefer SCAN_REF (the ref the pipeline
-    //     actually asked for; defaults to "main" — see the Checkout stage), else
+    //     actually asked for; defaults to "main" - see the Checkout stage), else
     //     ask the target checkout directly (`git -C <scanRoot> rev-parse
     //     --abbrev-ref HEAD`). A detached-HEAD checkout returns the literal "HEAD";
     //     when that happens, fall back to SCAN_REF.
@@ -1114,7 +1114,7 @@ def runAnalyze() {
     }
     def branchArg = (branchName && branchName != 'HEAD') ? "--git-branch '${branchName}'" : ''
     // Per-author code-ownership metrics (git blame). ON by default in the binary.
-    // Blame walks full history, so the scanned checkout must NOT be shallow — the
+    // Blame walks full history, so the scanned checkout must NOT be shallow - the
     // Jenkinsfile Checkout stage pins CloneOption(shallow:false, depth:0) for this.
     // Unchecked RUN_ATTRIBUTION must actually DISABLE attribution: emit
     // --no-attribution (an empty string would be a no-op and leave it on).
@@ -1162,12 +1162,12 @@ def runAnalyze() {
     shx "test -s '${outDir}/report_${projectSlug}.xlsx'"
     if (params.REPORT_HTML) { shx "test -s '${outDir}/report_${projectSlug}.html'" }
 
-    // b2. Central-pool ingest push — cross-environment report pooling. When
+    // b2. Central-pool ingest push - cross-environment report pooling. When
     // POOL_INGEST_URL is set, POST the verified JSON to <URL>/api/ingest on a shared
     // oxide-sloc `serve` instance so this run's report pools with reports from other
     // environments/agents. Best-effort: a failed push logs a warning and never fails
     // the build. The API key (when a credential is configured) is bound to
-    // SLOC_WEBHOOK_TOKEN in the environment and read there by `send` — it is never
+    // SLOC_WEBHOOK_TOKEN in the environment and read there by `send` - it is never
     // placed on the command line, so it stays out of argv and the console log. The
     // trailing slash of the base URL is trimmed in-shell (${POOL_INGEST_URL%/}), and
     // --allow-private-net permits an RFC-1918/intranet pool server.
@@ -1198,7 +1198,7 @@ def runAnalyze() {
         }
     }
 
-    // c. Per-file breakdown — a self-test pass (console only, no artifact). Gated
+    // c. Per-file breakdown - a self-test pass (console only, no artifact). Gated
     // behind RUN_ANALYZE_SELFTEST: it re-walks the whole repo just to exercise the
     // --per-file path, which is pure overhead on a normal metrics scan.
     if (params.RUN_ANALYZE_SELFTEST) {
@@ -1209,7 +1209,7 @@ def runAnalyze() {
         }
     }
 
-    // d. HTML content sanity checks — grep for the EFFECTIVE title actually passed
+    // d. HTML content sanity checks - grep for the EFFECTIVE title actually passed
     // to --report-title (the auto-derived "<Repo> CI SLOC Report" when the operator
     // left REPORT_TITLE at its default), not the raw param, or the grep would miss.
     if (params.REPORT_HTML) {
@@ -1226,7 +1226,7 @@ def runAnalyze() {
         shx "${pyBin()} ci/jenkins/extract-report-assets.py '${outDir}/report_${projectSlug}.html' || true"
     }
 
-    // f. Mixed-line policy matrix — spot-checks all four policies. Four more full-repo
+    // f. Mixed-line policy matrix - spot-checks all four policies. Four more full-repo
     // walks whose output is discarded; gated behind RUN_ANALYZE_SELFTEST for the same
     // reason as the per-file pass above.
     if (params.RUN_ANALYZE_SELFTEST) {
@@ -1261,7 +1261,7 @@ def runArchivePublish() {
         // defaults to 'admin' to match runSetup, overridable via JENKINS_API_USER.
         withCredentials([string(credentialsId: 'jenkins-api-token',
                                 variable: 'SLOC_JTOKEN')]) {
-            // The token must be read as $SLOC_JTOKEN INSIDE sh — a withCredentials
+            // The token must be read as $SLOC_JTOKEN INSIDE sh - a withCredentials
             // binding is injected into the shell env (masked) but is NOT visible via
             // ${env.SLOC_JTOKEN} in Groovy. Interpolating it in Groovy sent an empty
             // token (so the probe ran anonymously and the dashboard wrongly showed
@@ -1273,7 +1273,7 @@ def runArchivePublish() {
             }
         }
     } catch (Exception ex) {
-        // No 'jenkins-api-token' credential — still probe anonymously so the
+        // No 'jenkins-api-token' credential - still probe anonymously so the
         // dashboard can show the correct (degraded) banner.
         echo "Capability probe running without API credentials: ${ex.message}"
         def base = (env.BUILD_URL ?: '').replaceAll('/job/.*', '').replaceAll('/+$', '')
@@ -1320,7 +1320,7 @@ def runArchivePublish() {
         echo "Artifact bundling (zip + tar.gz) skipped: ${ex.message}"
     }
 
-    // Archive everything except the curated bundle dirs — those are duplicated
+    // Archive everything except the curated bundle dirs - those are duplicated
     // copies published separately below, so keeping them out keeps the archive lean.
     archiveArtifacts artifacts: "${params.OUTPUT_SUBDIR}/**",
         excludes: "${params.OUTPUT_SUBDIR}/ci-report/**,${params.OUTPUT_SUBDIR}/html-report/**",
@@ -1430,7 +1430,7 @@ def runPushArtifacts() {
         error("Invalid ARTIFACT_REPO_TYPE: ${params.ARTIFACT_REPO_TYPE}")
     }
 
-    // POSIX-form paths — outDir/binaryPath/junitPath/srcPath all flow into shx `cp`
+    // POSIX-form paths - outDir/binaryPath/junitPath/srcPath all flow into shx `cp`
     // (and ARTIFACT_DIR into artifact-push.sh); WS_POSIX == WORKSPACE on Unix.
     def outDir = "${env.WS_POSIX}/${params.OUTPUT_SUBDIR}"
 
@@ -1453,7 +1453,7 @@ def runPushArtifacts() {
             shx "cp '${binaryPath}' '${outDir}/${binaryName}'"
             filesToPush << binaryName
         } else {
-            echo "WARNING: binary not found at ${binaryPath} — skipping binary push."
+            echo "WARNING: binary not found at ${binaryPath} - skipping binary push."
         }
     }
 
@@ -1465,7 +1465,7 @@ def runPushArtifacts() {
             shx "cp '${junitPath}' '${outDir}/junit.xml'"
             filesToPush << 'junit.xml'
         } else {
-            echo "WARNING: junit.xml not found at ${junitPath} — skipping junit push."
+            echo "WARNING: junit.xml not found at ${junitPath} - skipping junit push."
         }
     }
 
@@ -1487,7 +1487,7 @@ def runPushArtifacts() {
     }
 
     if (filesToPush.isEmpty()) {
-        echo 'No artifact files selected for push — skipping.'
+        echo 'No artifact files selected for push - skipping.'
         return
     }
 
@@ -1511,7 +1511,7 @@ def runPushArtifacts() {
             }
         }
     } catch (Exception ex) {
-        echo "WARNING: Artifact repo credentials (SLOC_ARTIFACT_REPO_USER / SLOC_ARTIFACT_REPO_PASS) not found in Jenkins credential store — attempting unauthenticated push. (${ex.message})"
+        echo "WARNING: Artifact repo credentials (SLOC_ARTIFACT_REPO_USER / SLOC_ARTIFACT_REPO_PASS) not found in Jenkins credential store - attempting unauthenticated push. (${ex.message})"
         withEnv([
             "ARTIFACT_REPO_TYPE=${params.ARTIFACT_REPO_TYPE}",
             "ARTIFACT_REPO_URL=${params.ARTIFACT_REPO_URL}",
@@ -1560,7 +1560,7 @@ def runGitRefCompare() {
             fi
 
             if [ -z "${BASELINE_REF}" ]; then
-                echo "No baseline ref found — skipping comparison."
+                echo "No baseline ref found - skipping comparison."
                 exit 0
             fi
 
@@ -1570,7 +1570,7 @@ def runGitRefCompare() {
                 CURRENT_JSON="${OUT}/result_${SLOC_PROJECT:-project}.json"
             fi
             if [ ! -f "${CURRENT_JSON}" ]; then
-                echo "No current scan JSON found — cannot compare."
+                echo "No current scan JSON found - cannot compare."
                 exit 1
             fi
 
@@ -1691,7 +1691,7 @@ def runPostSuccess() {
         // Jenkins' default "Plain text" markup formatter, which converts the
         // newlines to <br> itself), and the .html feeds the badge summary box.
         //
-        // The generator is non-fatal — a failure must never flip a green build —
+        // The generator is non-fatal - a failure must never flip a green build -
         // but it is NOT silently suppressed (no `|| true`). We capture the exit
         // code and, on failure, emit a clear console WARNING naming the command
         // and cause so the fall back to the one-line description is diagnosable
@@ -1727,7 +1727,7 @@ def runPostSuccess() {
         }
 
         currentBuild.description = richDesc
-        currentBuild.displayName = "#${env.BUILD_NUMBER} — ${scanLabel}"
+        currentBuild.displayName = "#${env.BUILD_NUMBER} - ${scanLabel}"
 
         // A boxed HTML summary panel (metric table + coloured language bars) on
         // the build page, via the badge plugin's createSummary. Catch Throwable,
@@ -1741,7 +1741,7 @@ def runPostSuccess() {
                               text: panel)
             }
         } catch (Throwable ignore) {
-            // badge/summary plugin not installed — non-fatal by design.
+            // badge/summary plugin not installed - non-fatal by design.
         }
 
         // Compact headline badge on the run row itself (also badge-plugin gated).
@@ -1750,13 +1750,13 @@ def runPostSuccess() {
                      text: "oxide-sloc: ${fmtN(t.code_lines)} code · " +
                            "${fmtN(t.files_analyzed)} files")
         } catch (Throwable ignore) {
-            // badge plugin not installed — non-fatal by design.
+            // badge plugin not installed - non-fatal by design.
         }
     } catch (Throwable ex) {
         echo "Could not set build metadata: ${ex.message}"
     }
     if (currentBuild.result == 'UNSTABLE') {
-        echo 'Build UNSTABLE — artifacts and reports archived; review the stage warnings above.'
+        echo 'Build UNSTABLE - artifacts and reports archived; review the stage warnings above.'
     } else {
         echo 'All stages passed. Artifacts and reports archived.'
     }
@@ -1814,11 +1814,11 @@ def runBitbucketNotify() {
     def state  = result == 'SUCCESS' ? 'SUCCESSFUL' :
                  result == 'FAILURE' ? 'FAILED' : 'STOPPED'
 
-    // 1. Plugin path — used when the bitbucket-build-status-notifier plugin is
+    // 1. Plugin path - used when the bitbucket-build-status-notifier plugin is
     //    installed (i.e. a system-admin build was able to enable it).
     if (env.BITBUCKET_SOURCE_BRANCH || env.GIT_COMMIT) {
         try {
-            // Note: no buildUrl: parameter — the installed plugin version does not
+            // Note: no buildUrl: parameter - the installed plugin version does not
             // accept it (it derives the link from the build) and passing it logs a
             // "WARNING: Unknown parameter(s) found ... buildUrl" line on every build.
             bitbucketStatusNotify(
@@ -1828,14 +1828,14 @@ def runBitbucketNotify() {
             )
         } catch (Throwable e) {
             // An absent plugin makes Pipeline throw java.lang.NoSuchMethodError (a
-            // java.lang.Error, NOT an Exception), so catch Throwable — an untyped
+            // java.lang.Error, NOT an Exception), so catch Throwable - an untyped
             // `catch (e)` compiles to catch(Exception) and would let the Error escape,
             // aborting post{always} and skipping the REST fallback entirely.
             echo "Bitbucket status notify via plugin skipped (plugin not installed): ${e.message}"
         }
     }
 
-    // 2. Plugin-independent path — post the status + a link to the published
+    // 2. Plugin-independent path - post the status + a link to the published
     //    report to Bitbucket, and upsert a Confluence summary page. Both are
     //    fully opt-in via credentials and no-op (exit 0) when unconfigured, so
     //    they work with or without the plugins and never fail the build.
@@ -1848,7 +1848,7 @@ def runBitbucketNotify() {
     try {
         withCredentials([string(credentialsId: 'bitbucket-build-token',
                                 variable: 'SLOC_BB_TOKEN')]) {
-            // Read the token as $SLOC_BB_TOKEN inside sh (masked) — a withCredentials
+            // Read the token as $SLOC_BB_TOKEN inside sh (masked) - a withCredentials
             // binding is not visible via ${env.SLOC_BB_TOKEN} in Groovy, so
             // interpolating it here would pass an empty token and the notifier would
             // silently treat itself as "not configured" and skip.

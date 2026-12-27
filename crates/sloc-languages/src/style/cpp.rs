@@ -234,14 +234,14 @@ const fn ptr_display(s: PointerStyle) -> &'static str {
         PointerStyle::WithType => "Type* var",
         PointerStyle::WithName => "Type *var",
         PointerStyle::Mixed => "Mixed",
-        PointerStyle::Unknown => "\u{2014}",
+        PointerStyle::Unknown => "-",
     }
 }
 
 fn paren_display(with_sp: u32, no_sp: u32) -> &'static str {
     let t = with_sp + no_sp;
     if t == 0 {
-        return "\u{2014}";
+        return "-";
     }
     if f64::from(with_sp) / f64::from(t) >= 0.70 {
         "space before '('"

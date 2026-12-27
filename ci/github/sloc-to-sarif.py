@@ -7,17 +7,17 @@ Surfaces one actionable, per-file signal oxide-sloc computes:
 
 so it shows up inline in the PR "Files changed" tab via upload-sarif. Standard
 library only. (A file-size "hotspot" note used to be emitted too, but it only
-restated the obvious — big files are big — without a maintainability signal, so
+restated the obvious - big files are big - without a maintainability signal, so
 it was dropped.)
 
-Scope: only production Rust source under ``crates/<crate>/src`` is considered —
+Scope: only production Rust source under ``crates/<crate>/src`` is considered -
 the same source set SonarQube analyzes (``sonar.sources=crates`` with tests,
 benches, and examples classified as test code). Shell/CI/build helper scripts,
 docs tooling, and test files are intentionally *not* complexity-gated: their
 branch counts are dominated by sequential setup/dispatch, not maintainability
 risk, so gating them only produces noise.
 
-Complexity is scored by *density* — cyclomatic complexity per code line — not by
+Complexity is scored by *density* - cyclomatic complexity per code line - not by
 the whole-file branch-keyword sum. The raw sum is dominated by file size (a big
 but flat file trips it), which is just a proxy for line count, not complexity.
 Density measures how branch-dense the code actually is, independent of length, so
@@ -72,7 +72,7 @@ _NON_PRODUCTION_SEGMENTS = ("/tests/", "/benches/", "/examples/")
 def _is_production_source(uri):
     """True only for production Rust source under crates/<crate>/src.
 
-    Excludes shell/CI/build scripts, docs tooling, and test/bench/example code —
+    Excludes shell/CI/build scripts, docs tooling, and test/bench/example code -
     the same scope SonarQube gates. Keeps the complexity signal focused on code
     a reviewer would actually be asked to split up.
     """
@@ -133,7 +133,7 @@ def main() -> None:
         sys.stderr.write("usage: sloc-to-sarif.py <result.json> <out.sarif>\n")
         sys.exit(2)
     src, dst = sys.argv[1], sys.argv[2]
-    # Complexity-density thresholds (branches per code line) — see module docstring.
+    # Complexity-density thresholds (branches per code line) - see module docstring.
     dens_warn = _arg("--dens-warn", 0.30, float)
     dens_note = _arg("--dens-note", 0.20, float)
     min_code = _arg("--min-code", 200)

@@ -63,7 +63,7 @@ REQUIRED_KEYS = (
     "enabled",
 )
 
-# Keys that must never appear in an inventory entry — a defensive guard so a
+# Keys that must never appear in an inventory entry - a defensive guard so a
 # provider-adapter change cannot leak a secret into an artifact.
 FORBIDDEN_KEYS = (
     "token",
@@ -286,8 +286,8 @@ def persist_inventory(source, dest: str) -> int:
 
     This is the durable-approved-inventory write path.  ``dest`` is meant to be a
     location that OUTLIVES a single Jenkins build workspace (controller-side or
-    shared-agent storage), so a later push-dispatch build — which runs in its own,
-    different workspace — can resolve webhooks against the last approved inventory
+    shared-agent storage), so a later push-dispatch build - which runs in its own,
+    different workspace - can resolve webhooks against the last approved inventory
     without sharing the discover workspace or re-contacting the SCM.
 
     The document is re-validated on write (every entry must satisfy

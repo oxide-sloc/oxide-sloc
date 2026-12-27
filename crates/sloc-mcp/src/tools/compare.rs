@@ -103,7 +103,7 @@ mod tests {
         let cfg = restricted_cfg();
         // Current directory is almost certainly not inside temp_dir
         let result = compare_runs(".".into(), ".".into(), &cfg).await;
-        // Either the path check passes (cwd is in temp) or it fails — either way, no panic
+        // Either the path check passes (cwd is in temp) or it fails - either way, no panic
         let _ = result;
     }
 
@@ -149,7 +149,7 @@ mod tests {
     #[tokio::test]
     async fn compare_runs_success_with_real_binary() {
         let Some(bin) = find_oxide_sloc_binary() else {
-            eprintln!("oxide-sloc binary not found in target/debug — skipping");
+            eprintln!("oxide-sloc binary not found in target/debug - skipping");
             return;
         };
 
@@ -189,7 +189,7 @@ mod tests {
     #[tokio::test]
     async fn compare_runs_with_nonexistent_json_paths_fails() {
         let Some(bin) = find_oxide_sloc_binary() else {
-            eprintln!("oxide-sloc binary not found in target/debug — skipping");
+            eprintln!("oxide-sloc binary not found in target/debug - skipping");
             return;
         };
         let cfg = McpConfig {
@@ -218,7 +218,7 @@ mod tests {
             server_url: None,
             bin_path: "oxide-sloc".into(),
             api_key: None,
-            // Restrict to only the system temp dir — current dir is almost certainly elsewhere
+            // Restrict to only the system temp dir - current dir is almost certainly elsewhere
             allowed_roots: vec!["/nonexistent/__no_such_allowed_root__".into()],
         };
         let result = compare_runs(

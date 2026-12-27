@@ -7,17 +7,17 @@
 # them at the path the Jenkinsfile's Setup stage checks first.
 #
 # Usage:
-#   # Option A — download from GitHub releases (requires internet, run once):
+#   # Option A - download from GitHub releases (requires internet, run once):
 #   bash ci/jenkins/install-vendor-cache.sh --download vX.Y.Z
 #   #   Override the host for an internal mirror (no github.com):
 #   VENDOR_RELEASE_BASE=https://artifacts.internal/oxide-sloc/releases \
 #     bash ci/jenkins/install-vendor-cache.sh --download vX.Y.Z
 #
-#   # Option B — use a local copy you already have (point at the repo/dir that
+#   # Option B - use a local copy you already have (point at the repo/dir that
 #   #            holds the vendor.tar.gz.* parts + vendor.checksums.sha256):
 #   bash ci/jenkins/install-vendor-cache.sh /path/to/dir-with-parts
 #
-#   # Option C — regenerate from the current workspace (requires Cargo online once):
+#   # Option C - regenerate from the current workspace (requires Cargo online once):
 #   bash scripts/internal/update-vendor.sh
 #   bash ci/jenkins/install-vendor-cache.sh .
 #
@@ -36,7 +36,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CACHE_DIR="${HOME}/.rust-cache"
 DEST_CHECKSUMS="${CACHE_DIR}/vendor.checksums.sha256"
 
-# Split part names — the committed layout (45 MB pieces from `split -b 45m`).
+# Split part names - the committed layout (45 MB pieces from `split -b 45m`).
 VENDOR_PARTS=( vendor.tar.gz.aa vendor.tar.gz.ab vendor.tar.gz.ac )
 
 mkdir -p "${CACHE_DIR}"
@@ -50,7 +50,7 @@ if [ "${1:-}" = "--download" ]; then
     fi
     # Release-asset host is overridable for mirrors / internal artifact stores, so a
     # semi-connected environment can pull the vendor parts from its own server
-    # instead of github.com (fully air-gapped hosts use Option B/C — local files).
+    # instead of github.com (fully air-gapped hosts use Option B/C - local files).
     #   VENDOR_RELEASE_BASE=https://artifacts.internal/oxide-sloc/releases \
     #     bash ci/jenkins/install-vendor-cache.sh --download vX.Y.Z
     RELEASE_BASE="${VENDOR_RELEASE_BASE:-https://github.com/oxide-sloc/oxide-sloc/releases/download}"
@@ -93,7 +93,7 @@ else
         echo "Copying ${SRC_CHECKSUMS} → ${DEST_CHECKSUMS}..."
         cp "${SRC_CHECKSUMS}" "${DEST_CHECKSUMS}"
     else
-        echo "No vendor.checksums.sha256 beside source — computing from copied parts..."
+        echo "No vendor.checksums.sha256 beside source - computing from copied parts..."
         ( cd "${CACHE_DIR}" && sha256sum "${VENDOR_PARTS[@]}" > "vendor.checksums.sha256" )
     fi
 fi

@@ -4,7 +4,7 @@
 #
 # Polls the server's /healthz endpoint and emails ONLY on a state transition
 # (up -> down or down -> up), so a sustained outage produces one "DOWN" mail and
-# one "RECOVERED" mail — never a flood every tick. Run periodically from
+# one "RECOVERED" mail - never a flood every tick. Run periodically from
 # oxide-sloc-health.timer.
 #
 # This catches "process alive but not serving" (hang, deadlock, wedged port),
@@ -39,7 +39,7 @@ if [ "$cur" != "$prev" ]; then
 The systemd service may be crash-looping or the process is alive but not
 serving. Check:  systemctl status oxide-sloc  and  journalctl -u oxide-sloc -n 100"; then
             # Only persist the new state if the alert was sent successfully, so a mail
-            # outage doesn't silently swallow the transition — we retry next tick.
+            # outage doesn't silently swallow the transition - we retry next tick.
             echo "$cur" > "$STATE_FILE"
         else
             echo "Failed to send DOWN alert; not updating health state." >&2
@@ -49,7 +49,7 @@ serving. Check:  systemctl status oxide-sloc  and  journalctl -u oxide-sloc -n 1
             "[oxide-sloc] RECOVERED on ${HOST}" \
             "Health check to ${HEALTH_URL} is OK again (HTTP 200) at $(date -R)."; then
             # Only persist the new state if the alert was sent successfully, so a mail
-            # outage doesn't silently swallow the transition — we retry next tick.
+            # outage doesn't silently swallow the transition - we retry next tick.
             echo "$cur" > "$STATE_FILE"
         else
             echo "Failed to send RECOVERED alert; not updating health state." >&2

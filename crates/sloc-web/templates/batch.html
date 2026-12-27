@@ -124,12 +124,12 @@
       <h1>Batch / Queue Scan</h1>
       <p class="panel-subtitle">Scan a queue of projects in one run. Each project is scanned on its own and gets its own report; a combined index links them all with aggregate totals.</p>
       <form method="post" action="/batch/run">
-        <div class="field-label">Projects &mdash; one per line</div>
+        <div class="field-label">Projects - one per line</div>
         <textarea class="projects" name="projects" spellcheck="false" placeholder="One project directory per line. Add &quot;, profile&quot; to override the default profile for that project:&#10;&#10;C:\code\service-a&#10;C:\code\service-b, strict&#10;/home/me/lib-c, full-scope&#10;# lines starting with # are ignored"></textarea>
         <p class="mini">__SERVER_NOTE__</p>
 
         <div class="field-label">Default profile (optional)</div>
-        <input class="inp" type="text" name="profile" autocomplete="off" spellcheck="false" placeholder="e.g. strict &mdash; leave blank to use built-in defaults" style="width:min(360px,100%);">
+        <input class="inp" type="text" name="profile" autocomplete="off" spellcheck="false" placeholder="e.g. strict - leave blank to use built-in defaults" style="width:min(360px,100%);">
         <p class="mini">Applied to every project that does not name its own profile. The profile must exist in the project's .oxide-sloc.toml.</p>
 
         <div class="field-label">Per-project reports to write</div>
@@ -142,7 +142,7 @@
 
         <div class="field-label">Concurrency</div>
         <input class="inp" type="number" name="jobs" min="1" max="8" value="1" style="width:110px;">
-        <p class="mini">Projects to scan at once (1&ndash;8). Higher values finish faster on multi-core hosts but use more memory.</p>
+        <p class="mini">Projects to scan at once (1-8). Higher values finish faster on multi-core hosts but use more memory.</p>
 
         <div class="btn-row">
           <button type="submit" class="btn-primary">Run Batch</button>
@@ -153,7 +153,7 @@
   </div>
 
   <footer class="site-footer">
-    oxide-sloc v__VERSION__ &mdash; local code metrics workbench &nbsp;&middot;&nbsp;
+    oxide-sloc v__VERSION__ - local code metrics workbench &nbsp;&middot;&nbsp;
     Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;&middot;&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>
     &nbsp;&middot;&nbsp; <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>

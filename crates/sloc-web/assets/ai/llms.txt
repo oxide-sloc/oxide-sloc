@@ -1,6 +1,6 @@
 # oxide-sloc
 
-> IEEE 1045-1992 SLOC analysis workbench — CLI, web UI, MCP server, 60 languages, offline-first.
+> IEEE 1045-1992 SLOC analysis workbench - CLI, web UI, MCP server, 60 languages, offline-first.
 
 oxide-sloc counts source lines of code (SLOC), detects unit tests, and produces HTML and PDF
 reports. It runs as a CLI tool, a localhost web UI (Axum, port 4317), and an MCP server that
@@ -13,7 +13,7 @@ AI agents can call directly without any API key or network configuration.
 - Per-file, per-language, and workspace-level aggregation with configurable policies
 - HTML reports (Askama templates, light/dark theme) and PDF via headless Chromium
 - REST API with full OpenAPI 3.1 spec at `/api/openapi.yaml`
-- MCP server (7 tools) for direct AI agent integration — no config needed beyond pointing at the binary
+- MCP server (7 tools) for direct AI agent integration - no config needed beyond pointing at the binary
 - Offline-first: single `git clone` is sufficient to build with no internet connection
 - CI/CD: GitHub Actions marketplace action, Jenkins, GitLab CI, Bitbucket, Azure DevOps
 - Git integration: branch/tag/commit browser, webhooks, scan scheduling, submodule breakdown
@@ -50,7 +50,7 @@ oxide-sloc diff baseline.json current.json
 
 # Start the web UI at http://127.0.0.1:4317
 oxide-sloc serve
-oxide-sloc            # same — serve is the default subcommand
+oxide-sloc            # same - serve is the default subcommand
 ```
 
 ## Installation
@@ -70,7 +70,7 @@ Pascal/Delphi, Perl, PHP, PowerShell, Protocol Buffers, Python, R, Ruby, Rust, S
 Shell, Solidity, SQL, Svelte, Swift, Tcl, TypeScript, Verilog/SystemVerilog, VHDL, Visual Basic,
 Vue, XML/SVG, Zig.
 
-Note: TOML, Markdown, and YAML are intentionally excluded — no meaningful SLOC metric applies.
+Note: TOML, Markdown, and YAML are intentionally excluded - no meaningful SLOC metric applies.
 
 ## Links
 

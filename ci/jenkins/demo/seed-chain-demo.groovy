@@ -1,9 +1,9 @@
-// oxide-sloc — Pipeline-of-Pipelines chaining demo (Job DSL seed)
+// oxide-sloc - Pipeline-of-Pipelines chaining demo (Job DSL seed)
 //
 // Stands up two lightweight demo jobs that exercise the oxide-sloc pipeline's
 // existing upstream/downstream chaining (the DOWNSTREAM_JOB parameter +
 // runPostSuccess's `build job:` trigger). No changes to the oxide-sloc job are
-// needed — this only adds the partner jobs so the chain can be run and observed:
+// needed - this only adds the partner jobs so the chain can be run and observed:
 //
 //     oxide-sloc-chain-upstream   (orchestrator)
 //                 │  build job: 'oxide-sloc', wait: true, propagate: true
@@ -41,7 +41,7 @@ pipelineJob(downstreamName) {
     description('Downstream consumer for the oxide-sloc chaining demo. ' +
                'Triggered automatically by the oxide-sloc pipeline via DOWNSTREAM_JOB.')
     logRotator { numToKeep(20) }
-    // Declare the parameters at the JOB level so they exist on build #1 — the
+    // Declare the parameters at the JOB level so they exist on build #1 - the
     // upstream trigger passes them immediately, before any manual run.
     parameters {
         stringParam('CHAIN_UPSTREAM_JOB',   '', 'Name of the job that triggered this build')
@@ -76,11 +76,11 @@ pipeline {
                         }
                         currentBuild.description = "downstream of ${params.CHAIN_UPSTREAM_JOB} #${params.CHAIN_UPSTREAM_BUILD}"
                     } else {
-                        echo 'No upstream context set — run this through oxide-sloc-chain-upstream, not directly.'
+                        echo 'No upstream context set - run this through oxide-sloc-chain-upstream, not directly.'
                         currentBuild.description = 'run directly (no upstream context)'
                     }
                 }
-                echo '=== downstream consumer complete — chain verified ==='
+                echo '=== downstream consumer complete - chain verified ==='
             }
         }
     }
@@ -128,7 +128,7 @@ pipeline {
                         wait: true,
                         propagate: true
                     echo "${params.TARGET_JOB} #${run.number} finished with result ${run.result}"
-                    echo "On success it fire-and-forget triggers ${params.DOWNSTREAM_JOB} — check that job's builds."
+                    echo "On success it fire-and-forget triggers ${params.DOWNSTREAM_JOB} - check that job's builds."
                     currentBuild.description = "ran ${params.TARGET_JOB} #${run.number} -> ${run.result}"
                 }
             }

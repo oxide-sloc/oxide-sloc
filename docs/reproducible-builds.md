@@ -3,7 +3,7 @@
 oxide-sloc release binaries are **reproducible**: rebuilding the same tagged commit with the
 pinned toolchain produces a byte-for-byte identical binary. This is the verification layer under
 the signing and provenance already in place (cosign keyless signatures, SLSA build-provenance
-attestation, GPG, VirusTotal — see [supply-chain.md](./supply-chain.md)). Signatures prove *who*
+attestation, GPG, VirusTotal - see [supply-chain.md](./supply-chain.md)). Signatures prove *who*
 built a binary; reproducibility lets anyone independently prove *what* the source compiles to, so
 a published, attested binary can be confirmed free of hidden changes.
 
@@ -22,7 +22,7 @@ a published, attested binary can be confirmed free of hidden changes.
 [`.github/workflows/reproducible-build.yml`](../.github/workflows/reproducible-build.yml) checks
 out the repository **twice, into two different directories**, builds the release binary in each
 with the settings above, and fails if the two SHA-256 hashes differ. It runs weekly and on
-manual dispatch (report-only — never on the release critical path).
+manual dispatch (report-only - never on the release critical path).
 
 ## Verifying locally
 

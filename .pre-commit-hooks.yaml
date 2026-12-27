@@ -11,7 +11,7 @@
 #
 # All hooks use `language: system`, so they invoke the `oxide-sloc` binary already on PATH
 # (install via `cargo install oxide-sloc`, the release archive, or `scripts/install.sh`). This
-# keeps pre-commit runs fully offline — pre-commit never builds or downloads the tool itself.
+# keeps pre-commit runs fully offline - pre-commit never builds or downloads the tool itself.
 
 - id: oxide-sloc
   name: oxide-sloc code metrics

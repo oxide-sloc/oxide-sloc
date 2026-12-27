@@ -6,7 +6,7 @@ Usage: generate-trend-csv.py <out_dir> <project_slug> <history_file>
 Persistent history schema (per-job CSV at <history_file>):
     timestamp,build,code_lines,comment_lines,blank_lines,files_analyzed,repo_url,branch,commit
 
-The last three columns — repo_url, branch, commit — were appended to the original
+The last three columns - repo_url, branch, commit - were appended to the original
 six-column schema so each row records which repository/branch/commit produced it.
 They are appended at the END so pre-existing six-column CSVs remain parseable (the
 dashboard reads the new columns with an empty-string default when absent).
@@ -129,7 +129,7 @@ def _row_identity(data):
 
     repo_url/branch/commit come from the env the pipeline exports; repo_url falls
     back to the result JSON's own git_remote_url, commit to git_commit_(short|long),
-    branch to git_branch — so a self-scan (no external SCAN_REPO_URL) still records
+    branch to git_branch - so a self-scan (no external SCAN_REPO_URL) still records
     identity. repo_url is normalized for credential-agnostic same-repo comparison.
     """
     repo_url = os.environ.get('SLOC_TREND_REPO_URL', '').strip()

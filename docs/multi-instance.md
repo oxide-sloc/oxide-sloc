@@ -1,13 +1,13 @@
 # Scanning multiple git instances (multi-instance & cross-network)
 
 oxide-sloc is built to scan code that lives on a **different** git host than the one hosting the
-tool or the pipeline — including across corporate networks, proxies, VLANs, subnet segmentation,
+tool or the pipeline - including across corporate networks, proxies, VLANs, subnet segmentation,
 and fully air-gapped environments.
 
 > **The scenario this solves.** Your tooling / pipeline definition lives on
 > `bitbucket.instance1.com`. The code you want to scan lives on `bitbucket.instance2.com` (and
 > maybe `github.enterprise.instance3.com`, and an internal GitLab, and …). Each instance may need
-> its own credentials, and some may be reachable only over the internal network — or not reachable
+> its own credentials, and some may be reachable only over the internal network - or not reachable
 > at all, requiring an offline copy.
 
 Everything below works identically whether you run oxide-sloc **locally (CLI)**, **in server
@@ -21,8 +21,8 @@ mode**, or **from Jenkins/CI**.
 2. [Per-host credentials (the credential registry)](#per-host-credentials-the-credential-registry)
 3. [Corporate networks: proxies, VLANs, subnets, TLS inspection](#corporate-networks-proxies-vlans-subnets-tls-inspection)
 4. [Air-gapped instances](#air-gapped-instances)
-   - [Case A — reachable on the internal network](#case-a--reachable-on-the-internal-network)
-   - [Case B — fully disconnected (offline import)](#case-b--fully-disconnected-offline-import)
+   - [Case A - reachable on the internal network](#case-a--reachable-on-the-internal-network)
+   - [Case B - fully disconnected (offline import)](#case-b--fully-disconnected-offline-import)
 5. [Running it three ways](#running-it-three-ways)
    - [Locally (CLI)](#locally-cli)
    - [Server mode](#server-mode)
@@ -35,16 +35,16 @@ mode**, or **from Jenkins/CI**.
 ## What already works out of the box
 
 - **Any host, any layout.** Browse URLs for GitHub, GitLab, Bitbucket Server/Data Center, and
-  Bitbucket Cloud — including self-hosted enterprise instances on any hostname — are normalized to
+  Bitbucket Cloud - including self-hosted enterprise instances on any hostname - are normalized to
   a clone URL automatically. SSH (`git@host:…`, `ssh://…`) and `git://` are also accepted.
 - **Internal IPs are allowed.** RFC 1918 / IPv6 ULA private addresses (10.x, 192.168.x,
   172.16-31.x, `fd00::/8`) are permitted, so an internal instance on a corporate VLAN clones
   directly. Only loopback, link-local, and cloud-metadata targets are blocked.
-- **All three run modes accept a remote target** — CLI `git-scan` / `git-compare` / `watch`, the
+- **All three run modes accept a remote target** - CLI `git-scan` / `git-compare` / `watch`, the
   web **Git Browser** (`/git-browser`, `/api/git/*`) and the `git_repo` scan field, and the
   Jenkins `SCAN_REPO_URL` parameter (kept fully separate from the tooling `TOOL_REPO_URL`).
 
-The one thing you must supply for a **private** instance is credentials — see the next section.
+The one thing you must supply for a **private** instance is credentials - see the next section.
 
 ---
 
@@ -54,7 +54,7 @@ oxide-sloc resolves a credential **per hostname** at clone/fetch time. This is w
 run authenticate to `instance1` with token A and `instance2` with token B.
 
 Secrets are supplied through the **environment** (or an optional secrets file) and are **never**
-placed on a git command line, never embedded in a URL, and never written to disk — the git
+placed on a git command line, never embedded in a URL, and never written to disk - the git
 credential helper reads them from the child-process environment at the moment of the fetch.
 
 ### Convention
@@ -71,7 +71,7 @@ character with `_`:
 Then set **one** of:
 
 ```bash
-# HTTPS personal-access-token (PAT) — value is "username:token"
+# HTTPS personal-access-token (PAT) - value is "username:token"
 export SLOC_GIT_CRED_BITBUCKET_INSTANCE2_COM="svc-scanner:ATBB…token…"
 
 # …or an SSH private key for that host
@@ -108,7 +108,7 @@ github.enterprise.acme  = "svc-scanner:ghp-token-b"
 
 For each host, resolution is: `SLOC_GIT_CRED_<HOSTKEY>` → `SLOC_GIT_SSHKEY_<HOSTKEY>` →
 `SLOC_GIT_CRED_FILE`. If **none** matches, oxide-sloc falls back to git's own resolution (OS
-credential helper / Git Credential Manager, `~/.netrc`, `ssh-agent`) exactly as before — so
+credential helper / Git Credential Manager, `~/.netrc`, `ssh-agent`) exactly as before - so
 existing setups keep working with no changes.
 
 > **HOSTKEY collision note.** The mapping is lossy: `a.b.com`, `a-b.com`, and `a_b.com` all map to
@@ -119,7 +119,7 @@ existing setups keep working with no changes.
 
 SSH clones use `BatchMode=yes` and **strict** host-key checking, so a first contact with a host
 that isn't yet in `known_hosts` fails with an opaque `Host key verification failed` (Jenkins) or
-`could not read from remote repository` / "check access rights" (CLI) — the key was never the
+`could not read from remote repository` / "check access rights" (CLI) - the key was never the
 problem. On a fresh agent, seed the host key once before scanning:
 
 ```bash
@@ -129,7 +129,7 @@ ssh-keyscan -p 22 git.corp >> ~/.ssh/known_hosts   # use -p <port> for a non-sta
 On Jenkins, configure **Manage Jenkins → Security → Git Host Key Verification Configuration**
 (e.g. "Accept first connection" or a known-hosts file) instead.
 
-If you accept trust-on-first-use, set `SLOC_GIT_SSH_ACCEPT_NEW=1` — oxide-sloc then adds
+If you accept trust-on-first-use, set `SLOC_GIT_SSH_ACCEPT_NEW=1` - oxide-sloc then adds
 `StrictHostKeyChecking=accept-new` to its SSH command so the first connection records the host key
 instead of failing. The default stays strict; only opt in on trusted networks.
 
@@ -137,7 +137,7 @@ instead of failing. The default stays strict; only opt in on trusted networks.
 
 ## Corporate networks: proxies, VLANs, subnets, TLS inspection
 
-A **single system proxy** covers all instances — git honours the standard variables, and oxide-sloc
+A **single system proxy** covers all instances - git honours the standard variables, and oxide-sloc
 does nothing to override them:
 
 ```bash
@@ -152,11 +152,11 @@ export NO_PROXY=bitbucket.instance2.com,10.0.0.0/8,192.168.0.0/16,.corp
   Put internal hosts in `NO_PROXY` so they take the direct LAN route rather than the egress proxy.
 - **TLS-inspecting proxies.** On Windows, oxide-sloc validates against the Windows system
   certificate store (`http.sslBackend=schannel`), so an enterprise root CA that IT already deploys
-  is trusted automatically — the same reason the repo opens in a browser. On Linux, install the
+  is trusted automatically - the same reason the repo opens in a browser. On Linux, install the
   corporate root CA into the system trust store. Only as a last resort (a self-signed cert in no
   trust store) set `SLOC_GIT_SSL_NO_VERIFY=1`.
 - **Slow / flaky links.** A stalled clone aborts fast (low-speed guard) and the whole git call has
-  a wall-clock ceiling — raise it with `SLOC_GIT_TIMEOUT=<seconds>` on very large repos or slow
+  a wall-clock ceiling - raise it with `SLOC_GIT_TIMEOUT=<seconds>` on very large repos or slow
   VPNs.
 - **Pin reachable instances.** For an internet-facing or multi-tenant deployment, restrict which
   hosts may be cloned with `SLOC_GIT_HOST_ALLOWLIST=bitbucket.instance2.com,github.enterprise.acme`
@@ -166,13 +166,13 @@ export NO_PROXY=bitbucket.instance2.com,10.0.0.0/8,192.168.0.0/16,.corp
 
 ## Air-gapped instances
 
-### Case A — reachable on the internal network
+### Case A - reachable on the internal network
 
 If the instance is on the corporate network (internal DNS / RFC 1918) with no internet, this is
 just the normal remote path: set the per-host credential and clone directly over the LAN. Use
 `NO_PROXY` so internal hosts skip any egress proxy. Nothing special is required.
 
-### Case B — fully disconnected (offline import)
+### Case B - fully disconnected (offline import)
 
 When the target cannot be reached at all, bring the code in as an offline copy and scan that. This
 is **off by default** (a bare `file:///…` clone would otherwise be a local-file-read risk on a
@@ -195,7 +195,7 @@ A git bundle is usually the best air-gap carrier: it is a single file that prese
 and branches/tags, so the resulting scan (and `git-compare` between refs) behaves like the real
 repo.
 
-Rejected on purpose: `file://host/…` and UNC `\\server\share` — those are SMB **network** fetches
+Rejected on purpose: `file://host/…` and UNC `\\server\share` - those are SMB **network** fetches
 to an arbitrary host, so they are treated as remote and refused under the local gate.
 
 ---
@@ -205,7 +205,7 @@ to an arbitrary host, so they are treated as remote and refused under the local 
 ### Locally (CLI)
 
 ```bash
-# Private remote instance — credential comes from the env registry, resolved by hostname.
+# Private remote instance - credential comes from the env registry, resolved by hostname.
 export SLOC_GIT_CRED_BITBUCKET_INSTANCE2_COM="svc-scanner:ATBB-token"
 oxide-sloc git-scan https://bitbucket.instance2.com/scm/proj/widget.git --git-ref main \
   --html-out out/widget.html
@@ -224,7 +224,7 @@ explicit `SLOC_GIT_*` env var always wins over the flag.
 ### Server mode
 
 Set the registry (and, if you need offline import, the local gate) in the **server's** environment
-before starting it — credentials then apply to every scan the server runs, per host:
+before starting it - credentials then apply to every scan the server runs, per host:
 
 ```bash
 export SLOC_API_KEY=…                                   # server mode requires auth
@@ -248,7 +248,7 @@ allow_local = true
 local_root = "/srv/oxide-sloc/imports"
 ```
 
-(Secrets are **never** read from the TOML — only from the environment or `SLOC_GIT_CRED_FILE`.)
+(Secrets are **never** read from the TOML - only from the environment or `SLOC_GIT_CRED_FILE`.)
 
 ### Jenkins / CI
 
@@ -260,13 +260,13 @@ normal case. Three credential options:
    one `host=jenkins-credentials-id` per line. The pipeline auto-selects the Jenkins credential whose
    host matches `SCAN_REPO_URL` (falling back to the single `SCAN_CREDENTIALS_ID`), so **one job can
    scan many GitHub/Bitbucket/GitLab instances**, each credential injected natively by the git plugin
-   — never in an env var, argv, or the URL. This mirrors the app-side per-host
+   - never in an env var, argv, or the URL. This mirrors the app-side per-host
    `SLOC_GIT_CRED_<HOSTKEY>` registry described above.
 2. **Single Jenkins credential.** Set `SCAN_CREDENTIALS_ID` to one Jenkins credential
    (username+token, or SSH key). Jenkins injects it during the target checkout. Best when the whole
    fan-out is one instance per run.
 3. **Per-host env registry (app does the clone).** Expose the tokens as Jenkins secrets and
-   map them to `SLOC_GIT_CRED_<HOSTKEY>` in the environment for the scan step — handy when the app
+   map them to `SLOC_GIT_CRED_<HOSTKEY>` in the environment for the scan step - handy when the app
    itself does the clone (webhook-triggered scans).
 
 For an **air-gapped agent**, enable offline import: check the `SCAN_ALLOW_LOCAL` parameter and set

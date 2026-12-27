@@ -1,13 +1,13 @@
 // Example: trigger an oxide-sloc scan from a modern Declarative Jenkins pipeline.
 //
-// The `post { success { ... } }` block is the success gate — it only runs when
+// The `post { success { ... } }` block is the success gate - it only runs when
 // the whole pipeline succeeded. Store the shared HMAC secret as a Jenkins
 // "Secret text" credential (id: oxide-sloc-secret) and the server URL wherever
 // you keep such config.
 //
 // NOTE: for Jenkins triggering the oxide-sloc project ITSELF as a downstream
 // Jenkins job (not a server), use the existing CHAIN_DOWNSTREAM_JOB parameter on
-// the bundled Jenkinsfile instead — see docs/ci-integrations.md. This example is
+// the bundled Jenkinsfile instead - see docs/ci-integrations.md. This example is
 // the server-webhook path, which also works cross-tool.
 pipeline {
   agent any

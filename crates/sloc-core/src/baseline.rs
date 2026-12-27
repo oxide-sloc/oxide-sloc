@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
 
-//! Named baseline snapshots — save a scan result as a pinned reference point
+//! Named baseline snapshots - save a scan result as a pinned reference point
 //! and compare future scans against it.
 //!
 //! Baselines are stored in `baselines.json` alongside the scan registry and

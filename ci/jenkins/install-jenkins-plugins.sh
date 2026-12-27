@@ -4,21 +4,21 @@
 #
 # This script works in two source modes and two destination modes:
 #
-# Source mode 1 — tar.xz bundle (default):
+# Source mode 1 - tar.xz bundle (default):
 #   Extracts plugins from jenkins-plugins.tar.xz (includes full transitive deps).
 #   Requires bundle-jenkins-plugins.sh to have been run first.
 #
-# Source mode 2 — directory of .hpi files (--from-dir):
+# Source mode 2 - directory of .hpi files (--from-dir):
 #   Copies .hpi files from a local directory (e.g. ci/jenkins/plugins/).
 #   Only direct plugins are copied; Jenkins resolves transitive deps from the
 #   Update Center at startup.  If the host has no Update Center access, use the
 #   tar.xz bundle (source mode 1) instead.
 #
-# Destination mode A — live Jenkins instance (Docker or native):
+# Destination mode A - live Jenkins instance (Docker or native):
 #   Installs .hpi files directly into $JENKINS_HOME/plugins/ and
 #   optionally restarts Jenkins.  Run from the repo root on the Jenkins host.
 #
-# Destination mode B — target directory (Dockerfile use):
+# Destination mode B - target directory (Dockerfile use):
 #   Copies .hpi files into a caller-specified directory.  Used by
 #   Dockerfile.controller to populate /usr/share/jenkins/ref/plugins/.
 #
@@ -87,7 +87,7 @@ if [ -z "${FROM_DIR}" ] && [ ! -f "${ARCHIVE}" ]; then
     if compgen -G "${BUNDLED_PLUGINS_DIR}/*.hpi" > /dev/null 2>&1; then
         echo "NOTE: jenkins-plugins.tar.xz not found, but .hpi files detected in"
         echo "      ci/jenkins/plugins/.  Using that directory as the plugin source."
-        echo "      (Only direct plugins will be installed — transitive dependencies"
+        echo "      (Only direct plugins will be installed - transitive dependencies"
         echo "       must already be present or reachable from the Update Center.)"
         echo ""
         FROM_DIR="${BUNDLED_PLUGINS_DIR}"
@@ -100,18 +100,18 @@ if [ -z "${FROM_DIR}" ] && [ ! -f "${ARCHIVE}" ]; then
     echo ""
     echo "Available options:"
     echo ""
-    echo "  Option 1 — Full bundle (includes transitive deps, requires Docker):"
+    echo "  Option 1 - Full bundle (includes transitive deps, requires Docker):"
     echo "    bash ci/jenkins/bundle-jenkins-plugins.sh"
     echo "    git add jenkins-plugins.tar.xz jenkins-plugins.tar.xz.sha256"
     echo "    git commit -m 'ci: bundle Jenkins plugins for air-gapped install'"
     echo ""
-    echo "  Option 2 — Directory of direct plugins (no Docker required):"
+    echo "  Option 2 - Directory of direct plugins (no Docker required):"
     echo "    bash ci/jenkins/plugins/download.sh"
     echo "    bash ci/jenkins/install-jenkins-plugins.sh --from-dir ci/jenkins/plugins"
     exit 1
 fi
 
-# ── Verify checksum (tar.xz only — skipped when --from-dir is set) ──────────
+# ── Verify checksum (tar.xz only - skipped when --from-dir is set) ──────────
 if [ -z "${FROM_DIR}" ]; then
     if [ "${SKIP_CHECKSUM}" -eq 0 ]; then
         if [ -f "${SHA_FILE}" ]; then

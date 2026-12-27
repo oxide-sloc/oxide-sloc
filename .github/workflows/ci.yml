@@ -62,7 +62,7 @@ jobs:
       - name: Test
         run: bash ci/test.sh
 
-  # Industry-standard filesystem scan with Trivy (Aqua Security) — complements the
+  # Industry-standard filesystem scan with Trivy (Aqua Security) - complements the
   # Rust-native cargo-audit/cargo-deny gate above with the recognized tool procurement
   # and security reviewers look for. Report-only: results surface in the repo
   # Security → Code scanning tab; cargo-audit/cargo-deny remain the hard merge gate.
@@ -83,7 +83,7 @@ jobs:
           scanners: vuln,secret,misconfig
           format: sarif
           output: trivy-fs.sarif
-          exit-code: '0'          # report-only — never gates CI
+          exit-code: '0'          # report-only - never gates CI
           ignore-unfixed: true
           severity: HIGH,CRITICAL
           # `severity` filters only the table/exit-code; the SARIF uploaded to
@@ -91,7 +91,7 @@ jobs:
           # noise would open alerts that contradict the HIGH,CRITICAL policy.
           limit-severities-for-sarif: true
           # Path-scoped misconfig suppressions for the build-only (FROM scratch)
-          # image and the SLOC test fixture — see config/.trivyignore.yaml for why.
+          # image and the SLOC test fixture - see config/.trivyignore.yaml for why.
           trivyignores: config/.trivyignore.yaml
         # A transient Trivy DB fetch (GHCR) must not fail the whole CI run.
         continue-on-error: true
@@ -107,7 +107,7 @@ jobs:
 
   check-windows:
     name: Quality gates (Windows)
-    runs-on: windows-2022  # windows-latest is rolling out to windows-2025-vs2026 (June 2026); ncc-bundled actions (rust-cache dist) fail on that image — stay on 2022 until upstream fixes land
+    runs-on: windows-2022  # windows-latest is rolling out to windows-2025-vs2026 (June 2026); ncc-bundled actions (rust-cache dist) fail on that image - stay on 2022 until upstream fixes land
     defaults:
       run:
         shell: bash
@@ -203,7 +203,7 @@ jobs:
 
       - name: Upload CI reports
         if: always()
-        # Diagnostic artifact only — a transient FinalizeArtifact ECONNRESET from
+        # Diagnostic artifact only - a transient FinalizeArtifact ECONNRESET from
         # GitHub's blob storage must not fail the smoke-test job after all checks pass.
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -315,7 +315,7 @@ jobs:
             diff -rq vendor/ vendor-expected/ >&2 || true
             exit 1
           fi
-          echo "vendor archive matches Cargo.lock — OK"
+          echo "vendor archive matches Cargo.lock - OK"
 
   pipeline-sim:
     name: Jenkins pipeline simulation
@@ -323,7 +323,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      # Pure-stdlib Python harness — proves the CI capability-detection and
+      # Pure-stdlib Python harness - proves the CI capability-detection and
       # graceful-degradation logic across every permission / air-gap scenario.
       # No Rust build needed, so it runs in seconds and guards against regressions
       # in detect-capabilities.py / install-plugins.sh / the dashboard banner.
@@ -331,11 +331,11 @@ jobs:
         run: python3 ci/jenkins/tests/simulate-scenarios.py
 
       # Atlassian CI integration regression tests. Lock in the P0/P1 fixes and the
-      # notify-bitbucket.sh auth/URL/state logic. Pure stdlib — no Rust, no network.
-      - name: Atlassian notify — Confluence regression tests
+      # notify-bitbucket.sh auth/URL/state logic. Pure stdlib - no Rust, no network.
+      - name: Atlassian notify - Confluence regression tests
         run: python3 ci/jenkins/tests/test-notify-confluence.py
 
-      - name: Atlassian notify — pipeline-helpers static guards (P0/P3)
+      - name: Atlassian notify - pipeline-helpers static guards (P0/P3)
         run: python3 ci/jenkins/tests/test-pipeline-helpers-guards.py
 
       - name: Jenkins REPO_URL air-gap resilience guards
@@ -344,7 +344,7 @@ jobs:
       - name: Jenkins Windows-agent portability guards (resolveBash / shx / initEnv)
         run: python3 ci/jenkins/tests/test-windows-agent-dispatch.py
 
-      - name: Atlassian notify — Bitbucket state/URL/auth tests
+      - name: Atlassian notify - Bitbucket state/URL/auth tests
         run: bash ci/jenkins/tests/test-notify-bitbucket.sh
 
   self-analysis:

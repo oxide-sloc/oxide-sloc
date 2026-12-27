@@ -1,7 +1,7 @@
 // Further coverage for reachable-but-previously-uncovered handler branches in
 // sloc-web/src/lib.rs, driven through the real router:
 //
-//   * cleanup_runs_handler's expired-run deletion loop — only runs when the
+//   * cleanup_runs_handler's expired-run deletion loop - only runs when the
 //     registry actually holds an entry older than the cutoff (existing tests only
 //     posted an empty registry, so the loop body never executed);
 //   * locate_report_handler's "found HTML but no matching JSON / no registry entry"
@@ -287,7 +287,7 @@ fn make_scan_folder_with_json(actual_run_id: &str) -> tempfile::TempDir {
 async fn locate_report_mismatched_run_id_returns_different_scan_error() {
     let scan = make_scan_folder_with_json("actual-777");
     let app = make_test_router();
-    // Ask to link folder as run "expected-999" — but the JSON says "actual-777".
+    // Ask to link folder as run "expected-999" - but the JSON says "actual-777".
     let body = format!(
         "file_path={}&expected_run_id=expected-999",
         pct_encode(scan.path().join("html").to_str().unwrap())

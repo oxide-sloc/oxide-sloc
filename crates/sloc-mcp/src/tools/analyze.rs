@@ -250,7 +250,7 @@ mod tests {
     #[tokio::test]
     async fn analyze_path_success_with_real_binary() {
         let Some(bin) = find_oxide_sloc_binary() else {
-            eprintln!("oxide-sloc binary not found in target/debug — skipping");
+            eprintln!("oxide-sloc binary not found in target/debug - skipping");
             return;
         };
         let dir = tempfile::tempdir().unwrap();
@@ -276,7 +276,7 @@ mod tests {
     #[tokio::test]
     async fn analyze_path_with_config_file_option() {
         let Some(bin) = find_oxide_sloc_binary() else {
-            eprintln!("oxide-sloc binary not found in target/debug — skipping");
+            eprintln!("oxide-sloc binary not found in target/debug - skipping");
             return;
         };
         let dir = tempfile::tempdir().unwrap();
@@ -322,7 +322,7 @@ mod tests {
     #[tokio::test]
     async fn analyze_path_with_real_binary_nonexistent_dir_produces_result() {
         let Some(bin) = find_oxide_sloc_binary() else {
-            eprintln!("oxide-sloc binary not found in target/debug — skipping");
+            eprintln!("oxide-sloc binary not found in target/debug - skipping");
             return;
         };
         let cfg = McpConfig {
@@ -335,7 +335,7 @@ mod tests {
         // This exercises the success branch after the binary runs.
         let result =
             analyze_path("/nonexistent/__sloc_test_path_xyz__".to_owned(), None, &cfg).await;
-        // Either Ok (empty result) or Err (binary rejected it) — no panic either way
+        // Either Ok (empty result) or Err (binary rejected it) - no panic either way
         let _ = result;
     }
 

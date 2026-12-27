@@ -42,7 +42,7 @@ Language support touches two crates and must be kept in sync:
    - Add a `ScanConfig` entry in `analyze_text()`
    - Add to `supported_languages()`
 
-2. **`crates/sloc-config/src/lib.rs`** — verify that the new language name is accepted via `enabled_languages` filtering (it uses `Language::from_name` so no change is usually needed).
+2. **`crates/sloc-config/src/lib.rs`** - verify that the new language name is accepted via `enabled_languages` filtering (it uses `Language::from_name` so no change is usually needed).
 
 3. Add a small test file for the new language under `testing/fixtures/basic/` so the smoke test covers it.
 
@@ -60,7 +60,7 @@ oxide-sloc implements **physical SLOC** per **IEEE Std 1045-1992**. The configur
 
 - `total_physical_lines` must equal the number of `\n`-terminated lines in the file, regardless of any policy setting.
 - `compiler_directive_lines` must always be a strict subset of `code_only_lines` (never incremented for mixed or comment-only lines).
-- `effective_counts.code_lines` must never go negative — use `saturating_sub` when subtracting directive lines.
+- `effective_counts.code_lines` must never go negative - use `saturating_sub` when subtracting directive lines.
 - All new counting options must be mirrored in three places: `AnalysisConfig` (config + TOML), `AnalysisOptions` / `IeeeFlags` in `sloc-languages` (state machine), and the CLI `AnalyzeArgs` struct (flag).
 
 ## Vendor archive (for air-gapped builds and releases)
@@ -76,7 +76,7 @@ git add vendor.tar.gz.* vendor.checksums.sha256
 git commit -m "chore: update vendor archive"
 ```
 
-Verify + reassemble + extract with `sha256sum -c vendor.checksums.sha256 && cat vendor.tar.gz.* | tar -xzf -`. Never commit the `vendor.tar.gz.*` parts without updating `vendor.checksums.sha256` — both the Docker build and Jenkins CI verify the checksums before extracting.
+Verify + reassemble + extract with `sha256sum -c vendor.checksums.sha256 && cat vendor.tar.gz.* | tar -xzf -`. Never commit the `vendor.tar.gz.*` parts without updating `vendor.checksums.sha256` - both the Docker build and Jenkins CI verify the checksums before extracting.
 
 For air-gapped builds, see [`docs/airgap.md`](./docs/airgap.md).
 
@@ -95,9 +95,9 @@ The release workflow (`release.yml`) uses several optional GitHub repository sec
 | `APPLE_NOTARIZE_APPLE_ID` | Apple ID email for notarization | Optional |
 | `APPLE_NOTARIZE_PASSWORD` | App-specific password for notarization | Optional |
 | `APPLE_NOTARIZE_TEAM_ID` | Apple Developer Team ID | Optional |
-| `VT_API_KEY` | VirusTotal API v3 key — submit binaries for malware scanning on every release | Optional |
+| `VT_API_KEY` | VirusTotal API v3 key - submit binaries for malware scanning on every release | Optional |
 
-All secrets are optional — the corresponding workflow steps skip gracefully when the secret is absent.
+All secrets are optional - the corresponding workflow steps skip gracefully when the secret is absent.
 
 ### VirusTotal scanning
 
@@ -117,7 +117,7 @@ type: short imperative summary (≤72 chars)
 
 Common types: `feat`, `fix`, `refactor`, `docs`, `chore`, `ci`, `test`.
 
-The first line is the summary shown in `git log` and in the GitHub file listing —
+The first line is the summary shown in `git log` and in the GitHub file listing -
 keep the `type:` at the very start with no stray leading characters, and put any
 longer explanation in the body after a blank line.
 

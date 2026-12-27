@@ -83,7 +83,7 @@ async fn request_with_consent_cookie_passes_through() {
 #[tokio::test]
 async fn exempt_path_is_not_gated() {
     enable_banner();
-    // /healthz is on the exempt list — never intercepted even as a browser GET.
+    // /healthz is on the exempt list - never intercepted even as a browser GET.
     let resp = make_test_router()
         .oneshot(
             Request::get("/healthz")

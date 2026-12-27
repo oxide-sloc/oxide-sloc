@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
 //
-// Combined Integrations page — webhook-based automated scanning and Confluence
+// Combined Integrations page - webhook-based automated scanning and Confluence
 // report publishing in a single tabbed view at /integrations.
 
 use askama::Template;
@@ -21,7 +21,7 @@ use super::{AppState, CspNonce};
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OxideSLOC — Integrations</title>
+  <title>OxideSLOC - Integrations</title>
   <link rel="icon" type="image/png" href="/images/logo/small-logo.png">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js"></script>
@@ -187,7 +187,7 @@ use super::{AppState, CspNonce};
             <span class="sx-d60f2ef3" id="server-ping-ms" ></span>
           </div>
           <div class="server-status-tip">
-            OxideSLOC is running — accessible on your network.
+            OxideSLOC is running - accessible on your network.
             <span class="sx-238af6bc" id="server-tip-ping" ></span>
           </div>
         </div>
@@ -206,7 +206,7 @@ use super::{AppState, CspNonce};
     <div class="integrations-module">
       <div class="integrations-header">
         <h1>Integrations</h1>
-        <p class="subtitle">Connect OxideSLOC to external platforms — automate scanning via webhooks, or publish results directly to Atlassian Confluence.</p>
+        <p class="subtitle">Connect OxideSLOC to external platforms - automate scanning via webhooks, or publish results directly to Atlassian Confluence.</p>
         <div class="tab-bar">
           <button class="tab-btn" data-tab="webhooks" type="button">
             <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
@@ -226,8 +226,8 @@ use super::{AppState, CspNonce};
         <div class="card-title">Add Schedule</div>
         <div class="form-row">
           <div class="form-group">
-            <div class="label-row"><label>Label</label><button type="button" class="info-btn" aria-label="About label">i<span class="info-tip">A friendly name for this schedule shown in the Active Schedules list, e.g. "My Repo — main".</span></button></div>
-            <input id="fLabel" type="text" placeholder="My Repo — main"/>
+            <div class="label-row"><label>Label</label><button type="button" class="info-btn" aria-label="About label">i<span class="info-tip">A friendly name for this schedule shown in the Active Schedules list, e.g. "My Repo - main".</span></button></div>
+            <input id="fLabel" type="text" placeholder="My Repo - main"/>
           </div>
           <div class="form-group">
             <div class="label-row"><label>Type</label><button type="button" class="info-btn" aria-label="About schedule type">i<span class="info-tip">Webhook: triggered instantly by push events from GitHub, GitLab, or Bitbucket. Polling: checks the branch on a fixed interval and scans when a new commit is detected.</span></button></div>
@@ -249,7 +249,7 @@ use super::{AppState, CspNonce};
         </div>
         <div class="form-row" id="providerRow">
           <div class="form-group">
-            <div class="label-row"><label>Provider</label><button type="button" class="info-btn" aria-label="About provider">i<span class="info-tip">The git hosting platform sending webhook payloads. Each provider signs payloads differently — select the one that matches where your repository is hosted.</span></button></div>
+            <div class="label-row"><label>Provider</label><button type="button" class="info-btn" aria-label="About provider">i<span class="info-tip">The git hosting platform sending webhook payloads. Each provider signs payloads differently - select the one that matches where your repository is hosted.</span></button></div>
             <select id="fProvider"><option value="github">GitHub</option><option value="gitlab">GitLab</option><option value="bitbucket">Bitbucket</option><option value="gitea">Gitea</option><option value="azure">Azure DevOps</option></select>
           </div>
         </div>
@@ -348,7 +348,7 @@ use super::{AppState, CspNonce};
           </div>
           <div class="form-group">
             <div class="label-row"><label>Page Title</label><button type="button" class="info-btn" aria-label="About page title">i<span class="info-tip">Title of the Confluence page to create or update. If a page with this exact title already exists it will be updated in place.</span></button></div>
-            <input id="mPageTitle" type="text" placeholder="OxideSLOC Report — my-repo"/>
+            <input id="mPageTitle" type="text" placeholder="OxideSLOC Report - my-repo"/>
           </div>
         </div>
         <div class="form-row">
@@ -457,8 +457,8 @@ use super::{AppState, CspNonce};
           + '<div class="empty-rich-title">No schedules configured yet</div>'
           + '<div class="empty-rich-desc">Add a webhook or polling schedule below to automatically trigger SLOC scans whenever code is pushed to your repository.</div>'
           + '<div class="empty-rich-tips">'
-          + '<div class="empty-rich-tip"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span><strong>Webhook</strong> \u2014 GitHub, GitLab, or Bitbucket sends a push event and a scan triggers instantly.</span></div>'
-          + '<div class="empty-rich-tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span><strong>Polling</strong> \u2014 OxideSLOC checks the branch on a fixed interval and scans when a new commit appears.</span></div>'
+          + '<div class="empty-rich-tip"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span><strong>Webhook</strong> - GitHub, GitLab, or Bitbucket sends a push event and a scan triggers instantly.</span></div>'
+          + '<div class="empty-rich-tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span><strong>Polling</strong> - OxideSLOC checks the branch on a fixed interval and scans when a new commit appears.</span></div>'
           + '</div>'
           + '</div>';
         return;
@@ -529,7 +529,7 @@ use super::{AppState, CspNonce};
       document.getElementById('fSpaceKey').value = d.space_key || '';
       document.getElementById('fParentId').value = d.parent_page_id || '';
       if (d.api_token_set) {
-        document.getElementById('fCredential').placeholder = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022  (saved \u2014 leave blank to keep)';
+        document.getElementById('fCredential').placeholder = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022  (saved - leave blank to keep)';
       }
       return d;
     }
@@ -646,7 +646,7 @@ use super::{AppState, CspNonce};
         var orig = btn.textContent;
         btn.textContent = 'Copied!';
         setTimeout(function() { btn.textContent = orig; }, 2000);
-      } catch(e) { showStatus('manualStatus', 'Clipboard write failed \u2014 check browser permissions.', false); }
+      } catch(e) { showStatus('manualStatus', 'Clipboard write failed - check browser permissions.', false); }
     }
 
     // ── Background effects ────────────────────────────────────────────────────
@@ -722,7 +722,7 @@ use super::{AppState, CspNonce};
   })();
   </script>
   <footer class="site-footer">
-    oxide-sloc v{{ version }} — local code analysis - metrics, history and reports
+    oxide-sloc v{{ version }} - local code analysis - metrics, history and reports
     &nbsp;·&nbsp; <em class="footer-mode sx-e01b0d98" id="footer-mode" >Mode: Local</em>
     &nbsp;·&nbsp; Built by <a href="https://github.com/NimaShafie" target="_blank" rel="noopener">Nima Shafie</a>
     &nbsp;·&nbsp; <a href="https://github.com/oxide-sloc/oxide-sloc" target="_blank" rel="noopener">View on GitHub</a>

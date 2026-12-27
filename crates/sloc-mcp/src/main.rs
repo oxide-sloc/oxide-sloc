@@ -18,7 +18,7 @@ async fn main() -> anyhow::Result<()> {
     // not required for this localhost MCP stdio client.
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
-    // Tracing goes to stderr — stdout is reserved for the MCP wire protocol.
+    // Tracing goes to stderr - stdout is reserved for the MCP wire protocol.
     tracing_subscriber::fmt()
         .with_writer(std::io::stderr)
         .with_env_filter(EnvFilter::from_default_env())
@@ -37,7 +37,7 @@ async fn main() -> anyhow::Result<()> {
             continue;
         }
         let response: Option<McpResponse> = match serde_json::from_str::<McpRequest>(&line) {
-            // Notifications dispatch to `None` — process side effects, emit no response.
+            // Notifications dispatch to `None` - process side effects, emit no response.
             Ok(req) => srv.dispatch(req).await,
             Err(e) => Some(McpResponse::parse_error(&e)),
         };

@@ -28,7 +28,7 @@ pub async fn get_metrics_history(
 /// authenticated server URL. Without this, dot-segment values like
 /// `../schedules` are normalized by the URL parser into a different endpoint
 /// (e.g. `GET /api/schedules`, which returns plaintext webhook secrets) while
-/// still carrying the operator's bearer token — a confused-deputy URL
+/// still carrying the operator's bearer token - a confused-deputy URL
 /// injection. Mirrors the server-side `[A-Za-z0-9._-]{1,128}` rule and
 /// explicitly rejects the `.`/`..` dot-segments the charset alone would admit.
 fn validate_run_id(run_id: &str) -> Result<()> {

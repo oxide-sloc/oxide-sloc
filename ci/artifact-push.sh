@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ci/artifact-push.sh — push oxide-sloc artifacts to an external artifact repository
+# ci/artifact-push.sh - push oxide-sloc artifacts to an external artifact repository
 #
 # All configuration is passed via environment variables (set by the Jenkinsfile,
 # a GitLab CI job, a Bitbucket Pipelines step, or by hand for local testing).
@@ -141,7 +141,7 @@ generate_manifest() {
         echo "  Checksums: ${count} file(s) → checksums.sha256"
         ARTIFACT_FILES="${ARTIFACT_FILES} checksums.sha256"
     else
-        echo "  WARNING: no files found to checksum — manifest skipped." >&2
+        echo "  WARNING: no files found to checksum - manifest skipped." >&2
         rm -f "${manifest}"
     fi
 }
@@ -344,7 +344,7 @@ push_minio() {
     fi
 
     if [ -z "${endpoint}" ]; then
-        echo "WARNING: ARTIFACT_REPO_EXTRA not set — cannot construct MinIO endpoint URL." >&2
+        echo "WARNING: ARTIFACT_REPO_EXTRA not set - cannot construct MinIO endpoint URL." >&2
         echo "         Set ARTIFACT_REPO_EXTRA to your MinIO server URL (e.g. https://minio.internal:9000)." >&2
         PUSH_FAILURES=$((PUSH_FAILURES + 1))
         return
@@ -440,7 +440,7 @@ push_azure_blob() {
 # ── Provider: Google Cloud Storage ───────────────────────────────────────────
 #
 # Uses the gcloud CLI: gcloud storage cp <file> <gs://bucket/path/file>
-# Authentication is taken from the ambient gcloud credential chain — a service
+# Authentication is taken from the ambient gcloud credential chain - a service
 # account activated with `gcloud auth activate-service-account`, the
 # GOOGLE_APPLICATION_CREDENTIALS key file, or a workload-identity/metadata
 # credential on a GCP runner. No key material is read from ARTIFACT_REPO_*.
@@ -551,7 +551,7 @@ push_gitlab_packages() {
 # ── Provider: GitHub Packages (Maven repository) ─────────────────────────────
 #
 # GitHub Packages has no raw/generic file store, so reports are published to the
-# repo's Maven registry — the one GitHub Packages surface that accepts arbitrary
+# repo's Maven registry - the one GitHub Packages surface that accepts arbitrary
 # file uploads over a plain HTTP PUT:
 #   PUT https://maven.pkg.github.com/OWNER/REPO/<path>/<file>
 # Auth: HTTP Basic with the GitHub username (ARTIFACT_REPO_USER) and a PAT or the
@@ -666,7 +666,7 @@ esac
 
 echo ""
 if [ "${PUSH_FAILURES}" -gt 0 ]; then
-    echo "RESULT: ${PUSH_FAILURES} artifact(s) failed to push — see output above." >&2
+    echo "RESULT: ${PUSH_FAILURES} artifact(s) failed to push - see output above." >&2
     exit 1
 fi
 

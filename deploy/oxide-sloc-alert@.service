@@ -2,7 +2,7 @@
 # Hard-failure alert handler for oxide-sloc.
 #
 # Referenced from the main unit via `OnFailure=oxide-sloc-alert@%n.service`, so it
-# fires when oxide-sloc.service enters the "failed" state — i.e. it crashed and
+# fires when oxide-sloc.service enters the "failed" state - i.e. it crashed and
 # systemd exhausted its restart attempts. The instance name (%i) is the failed
 # unit, passed through to the alert for context.
 #

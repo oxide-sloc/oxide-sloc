@@ -1,13 +1,13 @@
-# oxide-sloc API contract — embedding oxide-sloc in another project
+# oxide-sloc API contract - embedding oxide-sloc in another project
 
 This is the **stable, embeddable contract** for driving oxide-sloc from another
 project: a CI pipeline, a dashboard, a service, or a plain shell job. Everything
-here is a long-lived interface — code against it directly.
+here is a long-lived interface - code against it directly.
 
 The machine-readable source of truth is the OpenAPI 3.1 spec:
 
 - **In the repo:** [`openapi.yaml`](openapi.yaml)
-- **Live from a running server:** `GET /api/openapi.yaml` (no auth) — its
+- **Live from a running server:** `GET /api/openapi.yaml` (no auth) - its
   `info.version` is stamped from the running binary at request time, so it always
   reflects the deployed version.
 
@@ -29,7 +29,7 @@ Generate a typed client from either (`openapi-generator`, `oapi-codegen`,
   requires `Authorization: Bearer <key>` **except** the always-public set:
   `/healthz`, `/readyz`, `/api/health`, `/api/version`, `/api/openapi.yaml`,
   `/badge/{metric}`, and the `/webhooks/*` receivers.
-- In **server mode** (`serve --server`) a key is mandatory — the server refuses to
+- In **server mode** (`serve --server`) a key is mandatory - the server refuses to
   start unauthenticated (set `SLOC_ALLOW_UNAUTHENTICATED=1` only on a trusted,
   isolated network).
 - `/webhooks/*` are authenticated differently: each inbound event is signed
@@ -53,8 +53,8 @@ Generate a typed client from either (`openapi-generator`, `oapi-codegen`,
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/healthz` | Liveness — `200 ok`. Container/systemd probe. |
-| GET | `/readyz` | Readiness — `200` when it can persist state + write artifacts, else `503`. |
+| GET | `/healthz` | Liveness - `200 ok`. Container/systemd probe. |
+| GET | `/readyz` | Readiness - `200` when it can persist state + write artifacts, else `503`. |
 | GET | `/api/health` | Structured status + build info (`status: ok\|degraded`). |
 | GET | `/api/version` | `{ name, version, git_sha, build_time }`. |
 | GET | `/api/openapi.yaml` | This contract, machine-readable. |
@@ -69,7 +69,7 @@ Generate a typed client from either (`openapi-generator`, `oapi-codegen`,
 | GET | `/api/metrics/history?root=&limit=` | Time-ordered history for trend charts. |
 | GET | `/api/metrics/submodules` | Per-submodule breakdown of the latest scan. |
 
-### Ingest — push a headless scan result into a shared server
+### Ingest - push a headless scan result into a shared server
 
 Run `oxide-sloc analyze --json-out result.json` anywhere, then POST the document:
 
@@ -83,7 +83,7 @@ curl -X POST "$OXIDE_SLOC_URL/api/ingest" \
 
 The run then appears in `/view-reports` and is queryable via `/api/metrics/{run_id}`.
 
-### Schedules — register what inbound events match against
+### Schedules - register what inbound events match against
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -99,7 +99,7 @@ curl -X POST "$OXIDE_SLOC_URL/api/schedules" -H 'Content-Type: application/json'
            "webhook_secret":"<SHARED_SECRET>"}'
 ```
 
-### Webhooks — trigger a scan when an upstream build finishes (public, HMAC)
+### Webhooks - trigger a scan when an upstream build finishes (public, HMAC)
 
 The provider-agnostic receiver is `POST /webhooks/ci`; native push events go to
 `/webhooks/{github,gitlab,bitbucket,gitea,azure}`. GitHub, Bitbucket, and Gitea
@@ -124,7 +124,7 @@ X-Sloc-Signature: sha256=<hmac-hex>
 }
 ```
 
-## Delivery from the CLI — the `send` subcommand
+## Delivery from the CLI - the `send` subcommand
 
 No server required: `oxide-sloc send result.json` pushes a finished scan outward.
 
@@ -136,7 +136,7 @@ No server required: `oxide-sloc send result.json` pushes a finished scan outward
 | Confluence | `--confluence-url`, `--confluence-space`, `--confluence-token`/`SLOC_CONFLUENCE_TOKEN`, … |
 | Pool into a server | `send … --webhook-url <serve>/api/ingest` (use `--allow-private-net` for RFC-1918 targets) |
 
-## Preflight — before you integrate
+## Preflight - before you integrate
 
 Confirm a host can install/build/run oxide-sloc and is compatible with a target
 server **before** wiring it in. The preflight is a single standalone file you can
@@ -153,7 +153,7 @@ pwsh scripts/preflight.ps1 -Mode run -ServerUrl $env:OXIDE_SLOC_URL -RequireVers
 
 It checks platform/arch, git & curl, mode prerequisites (extraction tooling or a
 Rust toolchain), a PDF browser, the resolved binary version (with an optional hard
-pin), and — with `--server-url` — server reachability, health, and version
+pin), and - with `--server-url` - server reachability, health, and version
 compatibility. Exit `0` = ready, `1` = a hard prerequisite is missing. Add `--json`
 for a machine-readable summary line.
 

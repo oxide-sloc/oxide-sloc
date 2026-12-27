@@ -374,7 +374,7 @@ async fn real_analyze_renders_result_page_and_all_artifacts() {
         "analyze run should reach complete state"
     );
 
-    // Result page — async_run_result_handler + render_result_page.
+    // Result page - async_run_result_handler + render_result_page.
     let (status, body) = get_shared(app.clone(), &format!("/runs/result/{run_id}")).await;
     assert_eq!(status, StatusCode::OK, "result page should render");
     assert!(
@@ -382,7 +382,7 @@ async fn real_analyze_renders_result_page_and_all_artifacts() {
         "result page should be HTML"
     );
 
-    // Every artifact kind — serve_html_artifact / serve_json_artifact / artifact_handler.
+    // Every artifact kind - serve_html_artifact / serve_json_artifact / artifact_handler.
     for artifact in ["html", "json", "csv", "xlsx"] {
         let (st, _) = get_shared(app.clone(), &format!("/runs/{artifact}/{run_id}")).await;
         assert!(
@@ -620,7 +620,7 @@ fn make_scan_folder(run_id: &str) -> tempfile::TempDir {
 async fn locate_report_with_real_folder_succeeds() {
     let scan = make_scan_folder("locate-001");
     let app = make_test_router();
-    // JSON branch — exercises validate_locate_request + redirect_or_json_ok.
+    // JSON branch - exercises validate_locate_request + redirect_or_json_ok.
     let body = format!(
         "file_path={}",
         pct_encode(scan.path().join("html").to_str().unwrap())
@@ -698,10 +698,10 @@ async fn compare_with_submodule_scope_exercises_filters() {
             < 500
     );
 
-    // Whole-project compare — exercises render_submodule_chips.
+    // Whole-project compare - exercises render_submodule_chips.
     let (st, _) = get_shared(app.clone(), "/compare?a=cmp-sub-old&b=cmp-sub-new").await;
     assert!(st.as_u16() < 500);
-    // Submodule-scoped compare — exercises apply_submodule_filter.
+    // Submodule-scoped compare - exercises apply_submodule_filter.
     let (st, _) = get_shared(
         app.clone(),
         "/compare?a=cmp-sub-old&b=cmp-sub-new&sub=vendor%2Flib-a",
@@ -786,7 +786,7 @@ async fn cleanup_policy_roundtrip_and_run_now() {
 #[tokio::test]
 async fn export_pdf_invalid_body_does_not_5xx() {
     let app = make_test_router();
-    // Missing/garbage fields — should be a 4xx, never a 5xx.
+    // Missing/garbage fields - should be a 4xx, never a 5xx.
     let st = post_json_shared(app.clone(), "/export/pdf", r#"{"html":""}"#).await;
     assert!(
         st.as_u16() < 500,
@@ -837,7 +837,7 @@ fn make_local_git_repo() -> Option<(tempfile::TempDir, String, String, String)> 
 
 // The git-browser endpoints clone the requested repo through clone_or_fetch,
 // whose validate_clone_url intentionally rejects local filesystem paths (an
-// SSRF guard) — so against a local repo each endpoint returns its handled
+// SSRF guard) - so against a local repo each endpoint returns its handled
 // BAD_GATEWAY rejection. This still exercises api_list_refs / api_scan_ref /
 // api_compare_refs request parsing and their error branches; the clone success
 // path requires a real allowlisted remote and cannot run offline.

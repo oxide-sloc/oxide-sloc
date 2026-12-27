@@ -2,7 +2,7 @@
 //
 // Focus areas:
 //   1. JSON-body upload API in server mode (upload_directory_handler, upload_file_handler,
-//      upload_tarball_handler) — previously all hit 404 because tests used non-server-mode router.
+//      upload_tarball_handler) - previously all hit 404 because tests used non-server-mode router.
 //   2. Auth lockout path (auth_lockout_response, is_auth_locked_out expiry).
 //   3. Rate-limiter inline functions exercised via HTTP.
 
@@ -22,8 +22,8 @@ use tower::ServiceExt;
 //
 // These helpers attach the server-mode bearer token to every request. The
 // keyless local-mode router ignores the header (auth middleware short-circuits
-// when no key is configured), while the server-mode router — which now requires
-// authentication — validates it. Auth-specific tests below craft their own
+// when no key is configured), while the server-mode router - which now requires
+// authentication - validates it. Auth-specific tests below craft their own
 // requests directly via `.oneshot()` and do not use these helpers.
 
 fn bearer() -> String {
@@ -140,7 +140,7 @@ async fn upload_dir_json_path_traversal_rejected_after_5_attempts() {
 async fn upload_dir_json_continuation_batch_with_upload_id() {
     let app = make_test_router_server_mode();
     let content = b64(b"let x = 1;\n");
-    // First batch — creates a new staging dir, returns an upload_id
+    // First batch - creates a new staging dir, returns an upload_id
     let body1 = format!(r#"{{"files":[{{"path":"proj/a.rs","content":"{content}"}}]}}"#);
     let (status1, resp1) = post_json(app.clone(), "/api/upload-directory", &body1).await;
     if status1 != StatusCode::OK {
@@ -152,7 +152,7 @@ async fn upload_dir_json_continuation_batch_with_upload_id() {
     if upload_id.is_empty() {
         return;
     }
-    // Second batch — continuation using the upload_id
+    // Second batch - continuation using the upload_id
     let content2 = b64(b"let y = 2;\n");
     let body2 = format!(
         r#"{{"files":[{{"path":"proj/b.rs","content":"{content2}"}}],"upload_id":"{upload_id}"}}"#
@@ -248,7 +248,7 @@ async fn upload_tarball_local_mode_returns_404() {
 #[tokio::test]
 async fn upload_tarball_invalid_gzip_returns_4xx() {
     let app = make_test_router_server_mode();
-    // Send garbage bytes — not a valid gzip/tar → should return 400
+    // Send garbage bytes - not a valid gzip/tar → should return 400
     let (status, _) = post_raw(
         app,
         "/api/upload-tarball",
@@ -493,7 +493,7 @@ async fn test_metrics_server_mode_returns_html() {
     assert!(resp.status().as_u16() < 500);
 }
 
-// ── Session cookie auth — exercises check_session_valid (auth.rs 119-130) ──────
+// ── Session cookie auth - exercises check_session_valid (auth.rs 119-130) ──────
 
 #[tokio::test]
 async fn session_cookie_grants_access_after_login() {

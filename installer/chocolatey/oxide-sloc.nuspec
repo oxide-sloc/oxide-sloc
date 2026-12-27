@@ -26,7 +26,7 @@ oxide-sloc is a Rust-based local code analysis workbench.
 - CI/CD integration for Jenkins, GitHub Actions, GitLab, Bitbucket, Azure Pipelines
 - Artifact publishing to Artifactory, Nexus, S3, MinIO, Azure Blob
 - REST API with OpenAPI specification
-- Fully offline/air-gap capable — no internet required after install
+- Fully offline/air-gap capable - no internet required after install
 
 **Usage:**
 ```

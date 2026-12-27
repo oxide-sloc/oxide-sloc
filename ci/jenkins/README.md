@@ -6,10 +6,10 @@
 
 ## Operator workflow (overview)
 
-1. `cp ci/jenkins/.env.example ci/jenkins/.env` — fill in `JENKINS_TOKEN`
-2. _(One-time, controller setup)_ Deploy `ci/jenkins/init.groovy.d/relax-csp.groovy` to `$JENKINS_HOME/init.groovy.d/` and restart Jenkins — required for interactive features (charts, sorting, expand modals) in the published HTML report. See [§ "Setting the artifact-viewer CSP"](#setting-the-artifact-viewer-csp) below.
-3. _(Recommended)_ Pre-populate the agent rust-cache: run `bash ci/jenkins/install-rust-cache.sh` or build the Docker agent image from `ci/jenkins/Dockerfile.agent`. On air-gapped agents this step is required; on network-connected agents Rust downloads at runtime. To pre-stage the committed Rust crate parts onto the agent's persistent cache as well, run `bash ci/jenkins/install-vendor-cache.sh` (add `--download vX.Y.Z` to fetch the `vendor.tar.gz.*` parts from a GitHub release — or an internal mirror via `VENDOR_RELEASE_BASE` — first); the Jenkinsfile Setup stage checks that cache path before falling back to the committed parts in the repo root.
-4. `set -a; source ci/jenkins/.env; set +a && bash ci/jenkins/preflight.sh` — all checks must pass
+1. `cp ci/jenkins/.env.example ci/jenkins/.env` - fill in `JENKINS_TOKEN`
+2. _(One-time, controller setup)_ Deploy `ci/jenkins/init.groovy.d/relax-csp.groovy` to `$JENKINS_HOME/init.groovy.d/` and restart Jenkins - required for interactive features (charts, sorting, expand modals) in the published HTML report. See [§ "Setting the artifact-viewer CSP"](#setting-the-artifact-viewer-csp) below.
+3. _(Recommended)_ Pre-populate the agent rust-cache: run `bash ci/jenkins/install-rust-cache.sh` or build the Docker agent image from `ci/jenkins/Dockerfile.agent`. On air-gapped agents this step is required; on network-connected agents Rust downloads at runtime. To pre-stage the committed Rust crate parts onto the agent's persistent cache as well, run `bash ci/jenkins/install-vendor-cache.sh` (add `--download vX.Y.Z` to fetch the `vendor.tar.gz.*` parts from a GitHub release - or an internal mirror via `VENDOR_RELEASE_BASE` - first); the Jenkinsfile Setup stage checks that cache path before falling back to the committed parts in the repo root.
+4. `set -a; source ci/jenkins/.env; set +a && bash ci/jenkins/preflight.sh` - all checks must pass
 5. Run the `createItem` curl (Step 1 below)
 6. Run the seed-build curl (Step 2 below)
 7. After the job is created, see [Cleanup](#cleanup) to remove the local credentials file.
@@ -20,7 +20,7 @@ On a network-connected agent, step 2 is optional.
 
 | Scenario | Plugin install path |
 |----------|-------------------|
-| Fully online — no restrictions | Path C (Jenkins Update Center) |
+| Fully online - no restrictions | Path C (Jenkins Update Center) |
 | Online but no Docker | Path B + `download.sh` on a networked machine |
 | Air-gapped with Docker | Path A (bundled controller image) |
 | Air-gapped without Docker | Path B + committed `jenkins-plugins.tar.xz` |
@@ -34,9 +34,9 @@ On a network-connected agent, step 2 is optional.
 
 | File | Role |
 |------|------|
-| `Jenkinsfile` (repo root) | **Canonical full-featured pipeline.** All build parameters, all stages, trend charts, artifact push. Set `SCAN_REPO_URL` to scan **any project** from this single job (checked out into `./_target`); leave it empty to scan oxide-sloc itself. Fast by default (`BUILD_MODE=prebuilt` extracts the committed `dist/` binary — ~2-3 min, no toolchain/compile/tests/lint). Referenced by `ci/jenkins/job-config.xml` and `ci/jenkins/seed-job.groovy`. This is the one you should use. |
-| `ci/jenkins/pipeline-helpers.groovy` | Loaded at runtime by the canonical Jenkinsfile via `load`. Contains all helper functions extracted to stay under the JVM 64 KB per-method bytecode limit. Not a standalone pipeline — do not point a Jenkins job at it. |
-| `testing/examples/jenkins/Jenkinsfile` | Minimal drop-in demo. No build parameters, no trend CSVs, no artifact push — installs the scanner from crates.io and scans the checked-out workspace. Copy into another project's repo as its own `Jenkinsfile`; do not use it as-is for oxide-sloc CI. |
+| `Jenkinsfile` (repo root) | **Canonical full-featured pipeline.** All build parameters, all stages, trend charts, artifact push. Set `SCAN_REPO_URL` to scan **any project** from this single job (checked out into `./_target`); leave it empty to scan oxide-sloc itself. Fast by default (`BUILD_MODE=prebuilt` extracts the committed `dist/` binary - ~2-3 min, no toolchain/compile/tests/lint). Referenced by `ci/jenkins/job-config.xml` and `ci/jenkins/seed-job.groovy`. This is the one you should use. |
+| `ci/jenkins/pipeline-helpers.groovy` | Loaded at runtime by the canonical Jenkinsfile via `load`. Contains all helper functions extracted to stay under the JVM 64 KB per-method bytecode limit. Not a standalone pipeline - do not point a Jenkins job at it. |
+| `testing/examples/jenkins/Jenkinsfile` | Minimal drop-in demo. No build parameters, no trend CSVs, no artifact push - installs the scanner from crates.io and scans the checked-out workspace. Copy into another project's repo as its own `Jenkinsfile`; do not use it as-is for oxide-sloc CI. |
 | `ci/sloc-jenkins.groovy` | Shared-library step (`slocAnalyze`). Copy to `vars/slocAnalyze.groovy` in a Jenkins shared library, then call `slocAnalyze(path: '.')` from any project's Jenkinsfile. Not a standalone Jenkinsfile. |
 
 ---
@@ -50,7 +50,7 @@ Enable each tier by setting the corresponding build parameters.
 
 Set `TEST_RUNNER = cargo-nextest` and `PUBLISH_TEST_RESULTS = true`.
 
-Requires `cargo-nextest` on the agent (`--locked` is mandatory — current nextest
+Requires `cargo-nextest` on the agent (`--locked` is mandatory - current nextest
 refuses to install without it: "Nextest does not support being installed without
 --locked"):
 ```bash
@@ -61,7 +61,7 @@ What you get:
 - JUnit XML written to `<OUTPUT_SUBDIR>/test-results/junit.xml` and archived.
 - **"Test Result"** sidebar link on each build with pass/fail/skip counts.
 - Test trend chart on the job page.
-- `RUST_BACKTRACE=1` always set — full stack traces on panics.
+- `RUST_BACKTRACE=1` always set - full stack traces on panics.
 - Transient test failures retried once (configured in `.config/nextest.toml`).
 
 Use `TEST_FAIL_FAST = true` to abort on the first failure for faster feedback.
@@ -119,8 +119,8 @@ Paste this password into the Jenkins setup wizard at `http://<host>:8080/`.
 After first-run setup completes, Jenkins deletes that file. If you've also lost your token (e.g. you re-cloned and `ci/jenkins/.env` is gone), use one of:
 
 - **Browser:** sign in at `http://<host>:8080/` with your admin password → click your username (top-right) → **Configure** → scroll to **API Token** → **Add new Token**. (The direct URL `/user/<id>/configure` is gone in some recent LTS builds; use the dropdown link instead.)
-- **REST (Path B below):** the same admin password works — no `initialAdminPassword` needed.
-- **Reset admin password (last resort):** `docker exec -u root <container> bash -c 'echo "admin:NEW" | chpasswd'` does NOT work for Jenkins — the password lives in `/var/jenkins_home/users/admin_*/config.xml` as a hashed `passwordHash`. To reset it, edit that file with a known hash (or run Jenkins with `-Djenkins.install.runSetupWizard=true` and reuse `initialAdminPassword`). Avoid this unless the password is genuinely lost.
+- **REST (Path B below):** the same admin password works - no `initialAdminPassword` needed.
+- **Reset admin password (last resort):** `docker exec -u root <container> bash -c 'echo "admin:NEW" | chpasswd'` does NOT work for Jenkins - the password lives in `/var/jenkins_home/users/admin_*/config.xml` as a hashed `passwordHash`. To reset it, edit that file with a known hash (or run Jenkins with `-Djenkins.install.runSetupWizard=true` and reuse `initialAdminPassword`). Avoid this unless the password is genuinely lost.
 
 ### Minting a long-lived API token
 
@@ -129,11 +129,11 @@ After the initial setup wizard is complete:
 1. Open **Manage Jenkins → Users → admin → Configure**
 2. Scroll to **API Token → Add new Token**
 3. Give it a name (e.g. `bootstrap-token`) and click **Generate**
-4. **Copy the token now** — it is shown only once and cannot be retrieved later
+4. **Copy the token now** - it is shown only once and cannot be retrieved later
 
-#### Path B — mint via REST
+#### Path B - mint via REST
 
-If you prefer not to use the GUI, you can mint the token via the Jenkins REST API. The cookie jar is required — the CSRF crumb is only honored within the same session that issued it.
+If you prefer not to use the GUI, you can mint the token via the Jenkins REST API. The cookie jar is required - the CSRF crumb is only honored within the same session that issued it.
 
 ```bash
 # Pre-req: the admin password (initialAdminPassword or the configured one).
@@ -141,7 +141,7 @@ JENKINS_URL=http://10.0.0.8:8080
 JENKINS_USER=admin
 read -rsp "Jenkins admin password: " JENKINS_PASS
 echo
-# Read at the prompt — keeps the password out of shell history.
+# Read at the prompt - keeps the password out of shell history.
 
 cookies=$(mktemp)
 crumb=$(curl -sS -c "$cookies" -u "$JENKINS_USER:$JENKINS_PASS" \
@@ -154,11 +154,11 @@ curl -sS -b "$cookies" -u "$JENKINS_USER:$JENKINS_PASS" -H "$crumb" \
 rm -f "$cookies"
 ```
 
-#### Path C — mint via Groovy init (host-root path, no password needed)
+#### Path C - mint via Groovy init (host-root path, no password needed)
 
 Use this when you have shell (or Docker exec) access to the Jenkins host but have lost both the admin password and the `initialAdminPassword` file. It requires no UI session and takes ~30 seconds.
 
-**Step 1 — write the init script**
+**Step 1 - write the init script**
 
 ```bash
 # Docker:
@@ -185,7 +185,7 @@ new File('/var/jenkins_home/bootstrap-token.txt').text = result.plainValue
 EOF
 ```
 
-**Step 2 — restart Jenkins**
+**Step 2 - restart Jenkins**
 
 ```bash
 # Docker:
@@ -194,7 +194,7 @@ docker restart <container-name>
 sudo systemctl restart jenkins
 ```
 
-**Step 3 — read the token and clean up**
+**Step 3 - read the token and clean up**
 
 ```bash
 # Docker:
@@ -210,11 +210,11 @@ sudo rm $JENKINS_HOME/bootstrap-token.txt \
 echo "Token: $TOKEN"
 ```
 
-**Step 4 — store it**
+**Step 4 - store it**
 
 Copy the printed token value into `JENKINS_TOKEN` in `ci/jenkins/.env`.
 
-> **Important:** delete `mint-token.groovy` immediately after reading the token. Init scripts in `init.groovy.d/` run on every Jenkins restart — leaving the file in place regenerates and overwrites the token file on the next reboot.
+> **Important:** delete `mint-token.groovy` immediately after reading the token. Init scripts in `init.groovy.d/` run on every Jenkins restart - leaving the file in place regenerates and overwrites the token file on the next reboot.
 
 ### Storing credentials locally
 
@@ -223,15 +223,15 @@ cp ci/jenkins/.env.example ci/jenkins/.env
 # Then open ci/jenkins/.env and fill in JENKINS_TOKEN with the value from above.
 ```
 
-`ci/jenkins/.env` is listed in `.gitignore` — it will never be committed.
+`ci/jenkins/.env` is listed in `.gitignore` - it will never be committed.
 
-**URL note:** LAN/remote addresses (e.g., `http://10.0.0.8:8080`) are valid substitutions for `http://localhost:8080`. Strip any trailing slash — `${JENKINS_URL}/createItem` would otherwise produce `//createItem`, which some reverse proxies reject.
+**URL note:** LAN/remote addresses (e.g., `http://10.0.0.8:8080`) are valid substitutions for `http://localhost:8080`. Strip any trailing slash - `${JENKINS_URL}/createItem` would otherwise produce `//createItem`, which some reverse proxies reject.
 
-**Job name:** The SCM-driven job created by `createItem` from `ci/jenkins/job-config.xml` is always named `oxide-sloc` — that is the single canonical job. The name `oxide-sloc-manual` has no special meaning; do not create a second job with that name unless you intend to maintain a completely independent, hand-edited pipeline alongside the SCM-driven one.
+**Job name:** The SCM-driven job created by `createItem` from `ci/jenkins/job-config.xml` is always named `oxide-sloc` - that is the single canonical job. The name `oxide-sloc-manual` has no special meaning; do not create a second job with that name unless you intend to maintain a completely independent, hand-edited pipeline alongside the SCM-driven one.
 
 ---
 
-## Step 0 — Pre-flight check
+## Step 0 - Pre-flight check
 
 Run this before the `createItem` call. It verifies reachability, authentication, plugin presence, and that no conflicting job exists:
 
@@ -240,8 +240,8 @@ set -a; source ci/jenkins/.env; set +a && bash ci/jenkins/preflight.sh
 ```
 
 Fix any `[fail]` before continuing. `[ok]` lines are green; a `[skip]` line is benign
-(a probe that can't self-run — e.g. the agent system-library check when the script
-console is sandbox-gated — with manual-verification guidance inline), and `[warn]`
+(a probe that can't self-run - e.g. the agent system-library check when the script
+console is sandbox-gated - with manual-verification guidance inline), and `[warn]`
 lines are advisory (see below).
 
 If a `[warn]` line reports that `hudson.model.DirectoryBrowserSupport.CSP` is at the default value, re-run with `--install-csp` to copy `relax-csp.groovy` into the running Jenkins container and restart it (requires Docker on the same host as Jenkins):
@@ -254,7 +254,7 @@ If `docker ps` requires root on your host, run as `DOCKER='sudo docker' bash ci/
 
 ---
 
-## Installing plugins (air-gapped — recommended)
+## Installing plugins (air-gapped - recommended)
 
 All required plugins can be bundled for air-gapped installs into `jenkins-plugins.tar.xz`
 following the same model as the `vendor.tar.gz.*` parts for Rust crates.
@@ -280,7 +280,7 @@ using the official `jenkins-plugin-cli` that ships with `jenkins/jenkins:lts-jdk
 After committing, every `git clone` has everything needed for a completely offline setup.
 
 Re-run whenever `ci/jenkins/plugins.txt` changes (added or removed plugins) and
-commit both files atomically — the controller Dockerfile and install script both
+commit both files atomically - the controller Dockerfile and install script both
 verify the SHA-256 checksum before extracting.
 
 ---
@@ -289,7 +289,7 @@ verify the SHA-256 checksum before extracting.
 
 `ci/jenkins/plugins/` is an alternative plugin source to the `jenkins-plugins.tar.xz`
 bundle.  Instead of a single compressed archive, it holds individual `.hpi` files that
-can be inspected, transferred, and installed one at a time — useful when you cannot run
+can be inspected, transferred, and installed one at a time - useful when you cannot run
 Docker or when IT needs to review specific files before installation.
 
 ### Populate the directory
@@ -341,7 +341,7 @@ Regenerate and recommit whenever `plugins.txt` changes.
 
 ---
 
-### Path A — Docker controller image (recommended for Docker setups)
+### Path A - Docker controller image (recommended for Docker setups)
 
 `ci/jenkins/Dockerfile.controller` builds a Jenkins controller with all plugins
 pre-installed from `jenkins-plugins.tar.xz`.  The resulting image needs no network
@@ -375,14 +375,14 @@ Rebuild the image whenever `jenkins-plugins.tar.xz` is updated.
 
 ---
 
-### Path B — Install into a running Jenkins instance
+### Path B - Install into a running Jenkins instance
 
 Use this for native / systemd Jenkins or an already-running Docker container
 where you cannot rebuild the image.
 
 > **Air-gapped hosts (scenarios 4 & 5):** `jenkins-plugins.tar.xz` must already be
 > committed to the repository root.  `install-jenkins-plugins.sh` detects and extracts
-> it automatically — no internet, no Docker, no separate transfer step needed.
+> it automatically - no internet, no Docker, no separate transfer step needed.
 > Run `bash ci/jenkins/bundle-jenkins-plugins.sh` once on a networked + Docker machine
 > to generate the archive, then commit it before deploying to air-gapped hosts.
 
@@ -398,7 +398,7 @@ and optionally restarts Jenkins.
 To install without restarting (then restart manually):
 ```bash
 bash ci/jenkins/install-jenkins-plugins.sh
-# Restart Jenkins manually — Docker:
+# Restart Jenkins manually - Docker:
 docker restart <container-name>
 # Native:
 sudo systemctl restart jenkins
@@ -412,7 +412,7 @@ bash ci/jenkins/install-jenkins-plugins.sh \
 
 ---
 
-### Path C — Online install (internet-connected Jenkins)
+### Path C - Online install (internet-connected Jenkins)
 
 Only use this when the machine has internet access and a running Jenkins instance.
 
@@ -426,7 +426,7 @@ docker restart <container>
 ```
 
 Without `--plugin-download-directory`, plugins land in `/usr/share/jenkins/ref/plugins/`
-which only seeds a brand-new `JENKINS_HOME` on first start — a running instance never
+which only seeds a brand-new `JENKINS_HOME` on first start - a running instance never
 picks them up.  The flag redirects downloads directly into the active plugins directory.
 
 **Native (Jenkins CLI jar):**
@@ -456,15 +456,15 @@ Exit code 0 = all plugins active and enabled.  Non-zero = at least one missing o
 
 ---
 
-## Option A — Job DSL
+## Option A - Job DSL
 
 See `ci/jenkins/seed-job.groovy`.
 
 ---
 
-## Option B — CLI bootstrap
+## Option B - CLI bootstrap
 
-### Step 1 — Create the job
+### Step 1 - Create the job
 
 ```bash
 set -a; source ci/jenkins/.env; set +a
@@ -482,7 +482,7 @@ curl -sS -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
 ```
 
 A 200 response with an empty body means the job was created successfully. A 400
-with `job already exists` means a job named `${JOB_NAME}` is already configured —
+with `job already exists` means a job named `${JOB_NAME}` is already configured -
 since `oxide-sloc` is the single canonical SCM-driven job (see "URL note" above),
 do **not** pick a different name. Delete the existing job and re-run `createItem`:
 
@@ -494,7 +494,7 @@ curl -sS -X POST -u "${JENKINS_USER}:${JENKINS_TOKEN}" -H "${CRUMB}" \
 ```
 
 A successful deletion returns HTTP 302. Re-run `bash ci/jenkins/preflight.sh`
-afterwards — the `[ok] No existing job named 'oxide-sloc' — safe to create`
+afterwards - the `[ok] No existing job named 'oxide-sloc' - safe to create`
 line confirms you may proceed.
 
 > **Trend history survives job deletion.** SLOC trend data is kept per-job on the
@@ -508,7 +508,7 @@ line confirms you may proceed.
 > rm -f ~/.oxide-sloc-history/oxide-sloc.csv   # run on the build agent
 > ```
 
-### Step 2 — Trigger the first (seed) build
+### Step 2 - Trigger the first (seed) build
 
 ```bash
 CRUMB=$(curl -sS -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
@@ -519,7 +519,7 @@ curl -sS -X POST -u "${JENKINS_USER}:${JENKINS_TOKEN}" \
     "${JENKINS_URL}/job/${JOB_NAME}/build"
 ```
 
-The first build runs with no parameters — Jenkins uses it to discover the `parameters {}` block in the Jenkinsfile. From build #2 onward, **Build with Parameters** in the left-hand sidebar shows the full configurable form.
+The first build runs with no parameters - Jenkins uses it to discover the `parameters {}` block in the Jenkinsfile. From build #2 onward, **Build with Parameters** in the left-hand sidebar shows the full configurable form.
 
 > **Note:** current Jenkins LTS exempts API-token-authenticated POST requests from CSRF
 > checks, so the crumb is not strictly required on modern instances. It is included here
@@ -544,7 +544,7 @@ The file is `.gitignore`d and will never be committed, but a long-lived API toke
 ## Setting the artifact-viewer CSP
 
 From Jenkins 2.387.x LTS onward (including the current 2.555.x series), the artifact viewer
-serves a `Content-Security-Policy-Report-Only` header — non-blocking — so the oxide-sloc HTML
+serves a `Content-Security-Policy-Report-Only` header - non-blocking - so the oxide-sloc HTML
 report renders correctly without any changes on a current install.
 
 On **pre-2.387.x Jenkins**, the default CSP was enforcing and blocked inline scripts; the
@@ -565,8 +565,8 @@ This sets the CSP property at startup without requiring in-process script approv
 
 ### Required plugins
 
-- **Bitbucket Branch Source** (`bitbucket`) — enables Bitbucket multibranch projects
-- **Bitbucket Build Status Notifier** (`bitbucket-build-status-notifier`) — posts commit statuses to Bitbucket
+- **Bitbucket Branch Source** (`bitbucket`) - enables Bitbucket multibranch projects
+- **Bitbucket Build Status Notifier** (`bitbucket-build-status-notifier`) - posts commit statuses to Bitbucket
 
 ### Webhook URL
 

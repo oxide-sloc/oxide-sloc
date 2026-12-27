@@ -1,4 +1,4 @@
-# Put Jenkins behind HTTPS with Caddy — the durable fix for the browser's
+# Put Jenkins behind HTTPS with Caddy - the durable fix for the browser's
 # "insecure download blocked" warning (Chrome/Brave refuse .zip/.xlsx downloads
 # served over plain HTTP). Once Jenkins is a secure (https) origin, EVERY
 # download works, including the htmlpublisher "Zip" button.

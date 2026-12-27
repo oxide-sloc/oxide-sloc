@@ -19,7 +19,7 @@ pub enum WebhookProvider {
     Gitea,
     /// Provider-agnostic build-completion trigger (`/webhooks/ci`). Fired by an
     /// upstream CI build finishing rather than by a git push, so it carries no
-    /// native provider payload — any CI system (incl. very old pipelines) can
+    /// native provider payload - any CI system (incl. very old pipelines) can
     /// post a small signed JSON body.
     Ci,
 }
@@ -295,7 +295,7 @@ pub fn parse_bitbucket_push(body: &[u8]) -> Result<WebhookEvent> {
 }
 
 /// Parse a Gitea (or Forgejo) `push` webhook payload. The payload mirrors
-/// GitHub's shape — top-level `ref` + `after` and a `repository.clone_url` — so
+/// GitHub's shape - top-level `ref` + `after` and a `repository.clone_url` - so
 /// the same field extraction applies; only the pusher field name differs.
 ///
 /// # Errors

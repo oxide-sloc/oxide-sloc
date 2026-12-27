@@ -23,7 +23,7 @@ RestartSec=5
 # comes from this env file. install-systemd.sh generates it with a random API key
 # so the service is authenticated out of the box; base a fuller profile on
 # deploy/corp.env.example. The leading '-' means "start even if the file is
-# absent" — but note `serve --server` is fail-closed and will refuse to start
+# absent" - but note `serve --server` is fail-closed and will refuse to start
 # unauthenticated unless the file provides SLOC_API_KEYS or SLOC_ALLOW_UNAUTHENTICATED=1.
 EnvironmentFile=-/etc/oxide-sloc/oxide-sloc.env
 
@@ -44,7 +44,7 @@ Environment=RUST_LOG=info
 # Uncomment to store the scan registry on a separate volume/mount.
 # Environment=SLOC_REGISTRY_PATH=/var/lib/oxide-sloc/registry.json
 
-# Basic sandboxing — drop most Linux capabilities.
+# Basic sandboxing - drop most Linux capabilities.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

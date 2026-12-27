@@ -54,7 +54,7 @@ async fn readonly_key_via_x_api_key_header_also_authenticates_get() {
 #[tokio::test]
 async fn readonly_key_is_forbidden_on_a_state_changing_post() {
     // A valid read-only key on a mutating method is a 403 (valid credential, wrong
-    // privilege) — NOT a 401. The middleware rejects before the handler runs.
+    // privilege) - NOT a 401. The middleware rejects before the handler runs.
     let app = make_test_router_with_readonly_key(FULL, RO);
     let resp = app
         .oneshot(
@@ -106,7 +106,7 @@ async fn full_access_key_passes_auth_on_a_post() {
 #[tokio::test]
 async fn no_credential_is_rejected() {
     // With keys configured, an unauthenticated request is 401 (API client) or a
-    // redirect to login (browser) — never served, never 5xx.
+    // redirect to login (browser) - never served, never 5xx.
     let app = make_test_router_with_readonly_key(FULL, RO);
     let resp = app
         .oneshot(Request::get("/api-docs").body(Body::empty()).unwrap())

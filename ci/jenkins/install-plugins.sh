@@ -10,7 +10,7 @@
 # enrichment plugins to the live controller via the pluginManager REST API.
 #
 # It reads <output-dir>/capabilities.json (from detect-capabilities.py). If the
-# build is NOT permitted to install plugins it prints a note and exits 0 — it
+# build is NOT permitted to install plugins it prints a note and exits 0 - it
 # never fails the build. When permitted, each requested enrichment plugin is
 # installed from the committed offline bundle (jenkins-plugins.tar.xz or
 # ci/jenkins/plugins/*.hpi) or, when the update centre is reachable, by name.
@@ -60,7 +60,7 @@ PY
 }
 
 if [ ! -f "${CAPS}" ]; then
-    echo "install-plugins: no capabilities.json — skipping plugin install."
+    echo "install-plugins: no capabilities.json - skipping plugin install."
     exit 0
 fi
 
@@ -104,7 +104,7 @@ CRUMB_ARG=()
 
 # Snapshot the plugins already installed on the controller so we skip them rather
 # than re-uploading. Re-uploading a plugin that was pinned from the update centre
-# could silently replace it with a different version — a no-op check avoids that
+# could silently replace it with a different version - a no-op check avoids that
 # and stops the summary claiming it "installed" plugins that were already present.
 installed_shortnames() {
     [ -z "${BASE}" ] && return 0
@@ -112,7 +112,7 @@ installed_shortnames() {
     # which curl otherwise parses as a glob range and aborts before sending
     # ("curl: (3) bad range in URL"), leaving the probe empty so every plugin
     # looks "new" and the no-op skip never triggers.
-    # The HTTP body is captured into a variable first, then parsed — curl output
+    # The HTTP body is captured into a variable first, then parsed - curl output
     # is never piped straight into the interpreter.
     local body
     body="$(curl -fsS -g ${USER_ID:+-u "${USER_ID}:${TOKEN}"} \
@@ -133,7 +133,7 @@ for name in "${PLUGINS[@]}"; do
     [ -z "${name}" ] && continue
     case "${PRESENT}" in
         *" ${name} "*)
-            echo "==> ${name} already installed — skipping (no-op)."
+            echo "==> ${name} already installed - skipping (no-op)."
             skipped+=("${name}")
             continue
             ;;

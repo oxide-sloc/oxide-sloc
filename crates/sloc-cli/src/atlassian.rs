@@ -19,9 +19,9 @@ use sloc_core::AnalysisRun;
 /// Atlassian deployment tier, inferred from the base URL.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AtlassianTier {
-    /// Atlassian Cloud (`*.atlassian.net`) — REST v2/v3, ADF comment bodies.
+    /// Atlassian Cloud (`*.atlassian.net`) - REST v2/v3, ADF comment bodies.
     Cloud,
-    /// Server / Data Center (self-hosted) — REST v1/v2, wiki-markup bodies.
+    /// Server / Data Center (self-hosted) - REST v1/v2, wiki-markup bodies.
     ServerDc,
 }
 
@@ -37,9 +37,9 @@ pub fn detect_tier(base_url: &str) -> AtlassianTier {
 
 /// Build an `Authorization` header value for an Atlassian REST call.
 ///
-/// A non-empty username selects HTTP Basic (`user:token` base64-encoded) — the
+/// A non-empty username selects HTTP Basic (`user:token` base64-encoded) - the
 /// shape Cloud uses for email + API token and Server uses for username +
-/// password. An absent/empty username selects `Bearer <token>` — the shape used
+/// password. An absent/empty username selects `Bearer <token>` - the shape used
 /// by personal access tokens (Server/DC) and scoped access tokens (Cloud).
 pub fn atlassian_auth(username: Option<&str>, token: &str) -> String {
     use base64::Engine as _;
@@ -85,7 +85,7 @@ pub fn summary_facts(run: &AnalysisRun) -> Vec<(String, String)> {
     facts
 }
 
-/// Render the SLOC summary as Jira/Confluence Server/DC wiki markup — the body
+/// Render the SLOC summary as Jira/Confluence Server/DC wiki markup - the body
 /// format the v2 comment REST endpoint expects.
 pub fn render_wiki_summary(run: &AnalysisRun, report_url: Option<&str>) -> String {
     use std::fmt::Write as _;
@@ -102,7 +102,7 @@ pub fn render_wiki_summary(run: &AnalysisRun, report_url: Option<&str>) -> Strin
     out
 }
 
-/// Render the SLOC summary as an Atlassian Document Format (ADF) document — the
+/// Render the SLOC summary as an Atlassian Document Format (ADF) document - the
 /// body format the Jira Cloud v3 comment REST endpoint expects. Kept as a
 /// fallback for Cloud base URLs; Server/DC uses [`render_wiki_summary`] instead.
 pub fn render_adf_summary(run: &AnalysisRun, report_url: Option<&str>) -> serde_json::Value {
@@ -156,7 +156,7 @@ pub fn summary_oneline(run: &AnalysisRun) -> String {
 
 /// Guard every outbound Atlassian POST through the same SSRF checks the webhook
 /// and PR-comment paths use. On-premises Server/DC hosts on RFC-1918 ranges
-/// require the explicit `allow_private_net` opt-in — intentionally stricter than
+/// require the explicit `allow_private_net` opt-in - intentionally stricter than
 /// the shell `notify-*.sh` scripts, which do no filtering.
 pub fn atlassian_ssrf_check(url: &str, allow_private_net: bool) -> Result<()> {
     crate::validate_webhook_url(url, allow_private_net)

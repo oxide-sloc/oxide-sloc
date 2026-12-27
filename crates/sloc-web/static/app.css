@@ -1,10 +1,10 @@
-/* Shared utility classes — served at /static/app.css (allowed by CSP `style-src 'self'`).
+/* Shared utility classes - served at /static/app.css (allowed by CSP `style-src 'self'`).
  *
  * Part of the CSP hardening that removes `style-src 'unsafe-inline'`: static inline
  * style="…" attributes in the page templates are migrated to the classes below so the
  * markup carries no inline styles. Grown incrementally as pages are converted; every
  * class name is `sx-<sha256(value)[:8]>` so a given declaration list maps to one stable
- * class. Do NOT hand-edit class names — they are generated from the declaration text.
+ * class. Do NOT hand-edit class names - they are generated from the declaration text.
  */
 
 /* generated utility classes (one per distinct static declaration list) */

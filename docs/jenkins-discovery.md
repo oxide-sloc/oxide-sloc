@@ -3,7 +3,7 @@
 This guide covers the **opt-in** discovery feature: a Jenkins-operated way to
 find repositories in a Bitbucket project and keep a small, managed trigger job
 per repository/branch that invokes the central `oxide-sloc` scan job. It changes
-nothing about the central job itself — if you do not set it up, nothing happens.
+nothing about the central job itself - if you do not set it up, nothing happens.
 
 For the single-job integration (point Jenkins at one repo, or have a repo
 trigger Jenkins), see [`ci/jenkins/INTEGRATION.md`](../ci/jenkins/INTEGRATION.md).
@@ -63,7 +63,7 @@ pushed commit SHA. It never trusts a clone URL or job name from the payload.
 
 ## Configuration reference
 
-All values are pipeline parameters or environment variables — nothing
+All values are pipeline parameters or environment variables - nothing
 organization-specific is hardcoded.
 
 | Name | Default | Purpose |

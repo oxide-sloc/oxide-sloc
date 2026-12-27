@@ -57,7 +57,7 @@ fn config_for(dir: &Path) -> AppConfig {
 #[test]
 fn analyze_populates_git_metadata_and_activity() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let repo = tempfile::tempdir().unwrap();
@@ -130,7 +130,7 @@ fn analyze_non_git_directory_has_no_git_metadata() {
 #[test]
 fn analyze_activity_window_zero_disables_activity() {
     if !git_available() {
-        eprintln!("git not available — skipping");
+        eprintln!("git not available - skipping");
         return;
     }
     let repo = tempfile::tempdir().unwrap();

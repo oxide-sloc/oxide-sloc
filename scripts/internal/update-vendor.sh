@@ -9,17 +9,17 @@
 #   git commit -m "chore: update vendor archive"
 #
 # All files are tracked by git so that a plain `git clone` is sufficient for a fully
-# offline (air-gapped) build — no separate download step required. gzip (not xz) is
+# offline (air-gapped) build - no separate download step required. gzip (not xz) is
 # used so extraction works everywhere (Git for Windows bundles no xz), and the
 # archive is split into 45 MB parts so no single file exceeds GitHub's 100 MB limit.
 #
 # Usage: bash scripts/internal/update-vendor.sh
 #
-# Verifying the offline build — ALWAYS start from a clean extraction, never a pre-existing
+# Verifying the offline build - ALWAYS start from a clean extraction, never a pre-existing
 # vendor/ directory. Both /vendor/ and /.cargo/config.toml are gitignored (regenerated per
 # checkout), so they are NOT the source of truth and a fresh `git clone` contains neither.
 # The only committed vendor source is vendor.tar.gz.* + vendor.checksums.sha256. Therefore:
-#   * `git show HEAD:vendor/<crate>/Cargo.toml` prints NOTHING (vendor/ is untracked) — it is
+#   * `git show HEAD:vendor/<crate>/Cargo.toml` prints NOTHING (vendor/ is untracked) - it is
 #     not a valid acceptance check. Inspect the archive instead:
 #         cat vendor.tar.gz.* | tar -xzO vendor/<crate>/Cargo.toml | grep '^version'
 #   * A stale vendor/ left over from an earlier checkout (or a local overlay) can make a

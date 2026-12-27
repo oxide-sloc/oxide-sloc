@@ -1,6 +1,6 @@
 name: Test Windows install
 
-# Manual-dispatch only — on-demand verification harness, not a CI gate.
+# Manual-dispatch only - on-demand verification harness, not a CI gate.
 # Run via: gh workflow run test-windows-install.yml --ref main
 # Or: Actions tab → "Test Windows install" → Run workflow
 # Expected runtime: ~10-15 minutes. Expected outcome: all steps green.
@@ -40,14 +40,14 @@ jobs:
 
       # Hard-fail the run if cargo is still reachable after the cleanup above.
       # A silent pass here would mean we tested the wrong code path.
-      - name: Guard — cargo must not be on PATH
+      - name: Guard - cargo must not be on PATH
         run: |
           if command -v cargo &>/dev/null; then
-            echo "ERROR: cargo still found at $(command -v cargo) — cleanup failed" >&2
+            echo "ERROR: cargo still found at $(command -v cargo) - cleanup failed" >&2
             echo "       The test-premise is violated; re-examine the cleanup step." >&2
             exit 1
           fi
-          echo "OK: cargo not found — bundled-toolchain bootstrap path will run."
+          echo "OK: cargo not found - bundled-toolchain bootstrap path will run."
 
       # Rust's x86_64-pc-windows-gnu target requires a MinGW GCC linker.
       # Git for Windows ships one; make sure it is on PATH.
@@ -66,7 +66,7 @@ jobs:
             done
           fi
           gcc --version || {
-            echo "[WARN] gcc not found — link step will likely fail."
+            echo "[WARN] gcc not found - link step will likely fail."
             echo "       See POSSIBLE FAILURE MODE (a) in the workflow comments."
           }
 
@@ -88,7 +88,7 @@ jobs:
 
       # Brief end-to-end check: start the web server, hit /healthz, expect 200.
       # Note: sleep 6 rather than 4 (Linux baseline) to give Windows more warmup time.
-      - name: Server smoke test — healthz
+      - name: Server smoke test - healthz
         run: |
           ./oxide-sloc.exe serve &
           SERVER_PID=$!

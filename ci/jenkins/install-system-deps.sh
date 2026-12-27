@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the system packages required by oxide-sloc's build on a native
-# (non-Docker) Jenkins agent — the same packages that Dockerfile.agent provides
+# (non-Docker) Jenkins agent - the same packages that Dockerfile.agent provides
 # to container-based agents.
 #
 # Supports Debian/Ubuntu (apt-get) and RHEL/CentOS/Fedora/Rocky/AlmaLinux (dnf/yum).
@@ -21,7 +21,7 @@ fi
 
 # ── Debian / Ubuntu ────────────────────────────────────────────────────────────
 if command -v apt-get &>/dev/null; then
-    echo "==> Detected Debian/Ubuntu — installing via apt-get..."
+    echo "==> Detected Debian/Ubuntu - installing via apt-get..."
     apt-get update -qq
     apt-get install -y --no-install-recommends \
         python3 \
@@ -38,7 +38,7 @@ if command -v apt-get &>/dev/null; then
 
 # ── RHEL / CentOS / Fedora / Rocky / AlmaLinux ────────────────────────────────
 elif command -v dnf &>/dev/null; then
-    echo "==> Detected RHEL/Fedora family — installing via dnf..."
+    echo "==> Detected RHEL/Fedora family - installing via dnf..."
     dnf install -y \
         python3 \
         gcc \
@@ -53,7 +53,7 @@ elif command -v dnf &>/dev/null; then
     echo "==> Done (dnf)."
 
 elif command -v yum &>/dev/null; then
-    echo "==> Detected older RHEL/CentOS — installing via yum..."
+    echo "==> Detected older RHEL/CentOS - installing via yum..."
     yum install -y \
         python3 \
         gcc \

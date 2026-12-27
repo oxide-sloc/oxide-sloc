@@ -1,5 +1,5 @@
 ---
-# oxide-sloc GitLab CI/CD — full feature parity with the Jenkinsfile, done the
+# oxide-sloc GitLab CI/CD - full feature parity with the Jenkinsfile, done the
 # GitLab-native way.
 #
 # Native GitLab surfaces used instead of Jenkins plugins:
@@ -13,20 +13,20 @@
 # Run-pipeline form: every knob below appears in CI/CD → Run pipeline with a
 # description (the GitLab analogue of the Jenkinsfile `parameters {}` block).
 #
-# Masked CI/CD variables (Settings → CI/CD → Variables — NOT in the form):
-#   SLOC_VCS_TOKEN        MR-comment token (scope: api)          — mr-comment job
-#   SLOC_WEBHOOK_TOKEN    bearer token for `oxide-sloc send`     — deliver:webhook
-#   SLOC_SMTP_HOST/USER/PASS   SMTP credentials                  — deliver:email
-#   SLOC_CONFLUENCE_URL/USER/TOKEN/SPACE   Confluence creds      — notify:confluence
-#   BITBUCKET_BASE_URL/TOKEN/USER/WORKSPACE/REPO   Bitbucket     — notify:bitbucket
-#   SLOC_JIRA_URL/USER/TOKEN + SLOC_JIRA_ISSUE   Jira creds+key  — notify:jira
-#   ARTIFACT_REPO_USER / ARTIFACT_REPO_PASS   artifact-repo creds — artifact-push
+# Masked CI/CD variables (Settings → CI/CD → Variables - NOT in the form):
+#   SLOC_VCS_TOKEN        MR-comment token (scope: api)          - mr-comment job
+#   SLOC_WEBHOOK_TOKEN    bearer token for `oxide-sloc send`     - deliver:webhook
+#   SLOC_SMTP_HOST/USER/PASS   SMTP credentials                  - deliver:email
+#   SLOC_CONFLUENCE_URL/USER/TOKEN/SPACE   Confluence creds      - notify:confluence
+#   BITBUCKET_BASE_URL/TOKEN/USER/WORKSPACE/REPO   Bitbucket     - notify:bitbucket
+#   SLOC_JIRA_URL/USER/TOKEN + SLOC_JIRA_ISSUE   Jira creds+key  - notify:jira
+#   ARTIFACT_REPO_USER / ARTIFACT_REPO_PASS   artifact-repo creds - artifact-push
 #
 # Air-gap scope: this pipeline vendors the Rust *toolchain* (committed under
 # toolchain/, extracted + pinned in the default before_script) and the Rust
 # *crate sources* (vendor.tar.gz.* parts, checksum-verified + extracted, with cargo
 # redirected to them). System packages (build-essential, gtk3, etc.) are NOT
-# vendored — a fully offline runner needs them prebaked into the image (apt is
+# vendored - a fully offline runner needs them prebaked into the image (apt is
 # skipped when they are already present; see apt_ensure) or reachable via an apt
 # mirror. Internet-connected runners just use crates.io and apt normally.
 
@@ -39,13 +39,13 @@ default:
   interruptible: true
   before_script:
     # Prepend the cargo bin dir using the shell's real PATH (see the note in
-    # variables: — PATH must not be set there or it truncates to the empty string).
+    # variables: - PATH must not be set there or it truncates to the empty string).
     - export PATH="${CARGO_HOME}/bin:${PATH}"
     # apt_ensure installs system packages only when some are missing, so a prebaked
     # air-gap image (packages already present) never touches the network, while a
     # networked runner installs them as before. Reused by the test/coverage jobs.
     # A missing package on an offline runner with no prebake fails here, which is
-    # correct — the build cannot proceed without it.
+    # correct - the build cannot proceed without it.
     - |
       apt_ensure() {
         miss=""
@@ -117,7 +117,7 @@ default:
     policy: pull
 
 # Only run for MRs, the default branch, tags, the Run-pipeline form, and
-# parent-child triggers — never a duplicate branch+MR pipeline pair.
+# parent-child triggers - never a duplicate branch+MR pipeline pair.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -148,7 +148,7 @@ variables:
   RUST_LOG: "warn"
   OUT_DIR: "ci-out"
 
-  # — Scan configuration —
+  # - Scan configuration -
   CI_PRESET:
     value: "none"
     options: ["none", "default", "strict", "full-scope"]
@@ -196,7 +196,7 @@ variables:
     value: ""
     description: "Comma-separated exclude glob patterns."
 
-  # — Output formats —
+  # - Output formats -
   GENERATE_HTML:
     value: "true"
     options: ["true", "false"]
@@ -206,7 +206,7 @@ variables:
     options: ["true", "false"]
     description: "Write the PDF report (pure-Rust, no browser)."
 
-  # — Test & coverage —
+  # - Test & coverage -
   TEST_RUNNER:
     value: "cargo-nextest"
     options: ["cargo-nextest", "cargo-test"]
@@ -219,7 +219,7 @@ variables:
     value: "0"
     description: "Minimum line-coverage %% required to pass (0 = disabled)."
 
-  # — Git-ref comparison (MR pipelines) —
+  # - Git-ref comparison (MR pipelines) -
   COMPARE_TO_REF:
     value: ""
     description: "Baseline ref for the diff (blank on an MR = target branch)."
@@ -228,7 +228,7 @@ variables:
     options: ["false", "true"]
     description: "Use the previous release tag as the diff baseline."
 
-  # — External-repo scan (optional) —
+  # - External-repo scan (optional) -
   TARGET_REPO_URL:
     value: ""
     description: "Scan an external repo instead of this one (git URL or path)."
@@ -236,7 +236,7 @@ variables:
     value: "HEAD"
     description: "Ref to scan when TARGET_REPO_URL is set."
 
-  # — Delivery —
+  # - Delivery -
   WEBHOOK_URL:
     value: ""
     description: "POST result.json here after a successful scan (token: SLOC_WEBHOOK_TOKEN)."
@@ -247,7 +247,7 @@ variables:
     value: ""
     description: "From: address for the email report."
 
-  # — Artifact repository push (all backends via ci/artifact-push.sh) —
+  # - Artifact repository push (all backends via ci/artifact-push.sh) -
   ARTIFACT_REPO_TYPE:
     value: "none"
     options: ["none", "artifactory", "nexus", "nexus2", "s3", "minio", "azure-blob", "gcs", "gitlab-packages", "github-packages", "generic-http"]
@@ -266,7 +266,7 @@ variables:
     options: ["false", "true"]
     description: "Upload a checksums.sha256 manifest alongside the artifacts."
 
-  # — Downstream chaining —
+  # - Downstream chaining -
   DOWNSTREAM_PROJECT:
     value: ""
     description: "Trigger this project's pipeline on success (namespace/project)."
@@ -342,14 +342,14 @@ build:
     expire_in: 1 hour
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Test — JUnit (native Tests tab) + Coverage (native badge + MR annotations)
+# Test - JUnit (native Tests tab) + Coverage (native badge + MR annotations)
 # ══════════════════════════════════════════════════════════════════════════════
 
 test:
   stage: test
   needs: []
   # --all-features enables the native-dialog/rfd feature, which needs the
-  # gtk3/xdo/wayland devel headers on Linux (same as the coverage job below) —
+  # gtk3/xdo/wayland devel headers on Linux (same as the coverage job below) -
   # without them the build fails before any test runs.
   script:
     - apt_ensure libgtk-3-dev libxdo-dev libwayland-dev
@@ -375,7 +375,7 @@ test:
         echo "Running cargo-nextest (JUnit output)"
         # Capture the status so a failing test run STILL yields a populated Tests
         # tab: without this, `cargo nextest run` aborting under set -e skips the
-        # copy below — exactly when the junit report matters most.
+        # copy below - exactly when the junit report matters most.
         rc=0
         cargo nextest run --workspace --all-features --profile ci || rc=$?
         # Copy the JUnit report if nextest wrote one, then exit with the captured
@@ -469,7 +469,7 @@ smoke:web-ui:
     - '[ "${HTTP_CODE}" = "200" ] || (echo "Web UI returned HTTP ${HTTP_CODE}" && exit 1)'
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Analyze — the main SLOC scan (mirrors Jenkins runAnalyze)
+# Analyze - the main SLOC scan (mirrors Jenkins runAnalyze)
 # ══════════════════════════════════════════════════════════════════════════════
 
 analyze:
@@ -530,7 +530,7 @@ analyze-external:
   needs:
     - job: build
       artifacts: true
-  # No local checkout needed — git-scan clones TARGET_REPO_URL itself. The
+  # No local checkout needed - git-scan clones TARGET_REPO_URL itself. The
   # default before_script still runs (installs git, which git-scan requires).
   variables:
     GIT_STRATEGY: none
@@ -605,7 +605,7 @@ ref-diff:
     - if: '$COMPARE_TO_PREV_TAG == "true"'
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Deliver — MR comment, webhook, email, Confluence, Bitbucket
+# Deliver - MR comment, webhook, email, Confluence, Bitbucket
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Native MR comment (uses GitLab project ID + MR IID directly).
@@ -668,7 +668,7 @@ notify:confluence:
   script:
     - |
       ./target/release/oxide-sloc send "${OUT_DIR}/result.json" \
-        --confluence-page-title "oxide-sloc — ${CI_PROJECT_PATH}" \
+        --confluence-page-title "oxide-sloc - ${CI_PROJECT_PATH}" \
         ${CI_PAGES_URL:+--confluence-report-url "${CI_PAGES_URL}"}
   rules:
     - if: '$SLOC_CONFLUENCE_URL != "" && $SLOC_CONFLUENCE_SPACE != ""'
@@ -709,13 +709,13 @@ notify:jira:
     - if: '$SLOC_JIRA_URL != "" && $SLOC_JIRA_TOKEN != "" && $SLOC_JIRA_ISSUE != ""'
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Publish — artifact repository push (all 7 backends) + downstream trigger
+# Publish - artifact repository push (all 7 backends) + downstream trigger
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Supersedes the old nexus:push job: drives ci/artifact-push.sh across
 # artifactory / nexus / nexus2 / s3 / minio / azure-blob / gcs /
 # gitlab-packages / github-packages / generic-http.
-# (NEXUS_REPO_URL etc. still work — see the compatibility shim below.)
+# (NEXUS_REPO_URL etc. still work - see the compatibility shim below.)
 artifact-push:
   stage: publish
   needs:
@@ -743,7 +743,7 @@ artifact-push:
       : "${ARTIFACT_REPO_PASS:=${NEXUS_PASS:-}}"
       : "${ARTIFACT_REPO_EXTRA:=${NEXUS_REPO_NAME:-}}"
       if [ -z "${ARTIFACT_REPO_TYPE}" ] || [ "${ARTIFACT_REPO_TYPE}" = "none" ] || [ -z "${ARTIFACT_REPO_URL}" ]; then
-        echo "No artifact repository configured (ARTIFACT_REPO_TYPE/URL) — nothing to push."
+        echo "No artifact repository configured (ARTIFACT_REPO_TYPE/URL) - nothing to push."
         exit 0
       fi
       STAGE="${CI_PROJECT_DIR}/artifact-upload"
@@ -791,7 +791,7 @@ trigger-downstream:
     - if: '$DOWNSTREAM_PROJECT != ""'
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Pages — browsable HTML report + coverage site (default branch)
+# Pages - browsable HTML report + coverage site (default branch)
 # ══════════════════════════════════════════════════════════════════════════════
 
 pages:
