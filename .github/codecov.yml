@@ -30,4 +30,9 @@ ignore:
   # create worktrees, and scan real repositories, so the bulk of it cannot run
   # in CI. Excluded for parity with git_webhook.rs.
   - "crates/sloc-web/src/git_browser.rs"
+  # pdf_browser.rs spawns a headless Chromium (CDP) or wkhtmltopdf subprocess to
+  # render PDFs - neither is available on a headless CI runner. Browser discovery
+  # and the pure-Rust PDF renderer remain in sloc-report/src/lib.rs and stay
+  # measured; only the external-process paths are excluded here.
+  - "crates/sloc-report/src/pdf_browser.rs"
   - "fuzz/**"
