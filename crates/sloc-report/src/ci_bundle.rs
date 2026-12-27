@@ -595,4 +595,72 @@ mod tests {
         );
         assert_eq!(strip_nonce("<script src=\"x\">"), "<script src=\"x\">");
     }
+
+    #[test]
+    fn strip_nonce_leaves_malformed_attributes_untouched() {
+        // `nonce=` at the very end with no value char.
+        assert_eq!(strip_nonce("<script nonce="), "<script nonce=");
+        // Unquoted value: only quoted nonce values are stripped.
+        assert_eq!(
+            strip_nonce("<script nonce=abc src=\"x\">"),
+            "<script nonce=abc src=\"x\">"
+        );
+        // Opening quote with no closing quote.
+        assert_eq!(
+            strip_nonce("<script nonce=\"abc src=x>"),
+            "<script nonce=\"abc src=x>"
+        );
+        // `nonce=` not preceded by a space (here a `;`): value removed, no space swallowed.
+        assert_eq!(strip_nonce("<script;nonce=\"abc\">"), "<script;>");
+    }
+
+    #[test]
+    fn pct_is_none_when_denominator_is_zero() {
+        assert_eq!(pct(0, 0), None);
+        assert_eq!(pct(7, 0), None);
+        assert_eq!(pct(1, 2), Some(50.0));
+    }
+
+    #[test]
+    fn externalize_handles_style_with_no_script() {
+        // (Some, None) arm: a `<style>` present and no `<script>` anywhere.
+        let html = "<head><style>a{color:blue}</style></head><body>hi</body>";
+        let b = externalize_report_assets(html);
+        assert!(!b.html.contains("<style"));
+        assert!(b.html.contains("assets/report.css"));
+        assert!(
+            b.assets
+                .iter()
+                .any(|(n, c)| n == "assets/report.css" && c.contains("color:blue"))
+        );
+    }
+
+    #[test]
+    fn externalize_prepends_css_link_when_no_head_close() {
+        // With no `</head>`, the stylesheet link is inserted at the document start.
+        let html = "<style>a{}</style><body>x</body>";
+        let b = externalize_report_assets(html);
+        assert!(
+            b.html
+                .starts_with("<link rel=\"stylesheet\" href=\"assets/report.css\">")
+        );
+    }
+
+    #[test]
+    fn externalize_passes_through_malformed_tags() {
+        // Opening tag never closed with `>`: remainder emitted verbatim, no assets.
+        let no_gt = externalize_report_assets("<body>ok</body><style");
+        assert!(no_gt.html.ends_with("<style"));
+        assert!(no_gt.assets.is_empty());
+
+        // `<style>` without a closing `</style>`.
+        let no_style_close = externalize_report_assets("<head><style>a{color:red}");
+        assert!(no_style_close.html.contains("<style>a{color:red}"));
+        assert!(no_style_close.assets.is_empty());
+
+        // Inline `<script>` without a closing `</script>`.
+        let no_script_close = externalize_report_assets("<body><script>var x=1;");
+        assert!(no_script_close.html.contains("<script>var x=1;"));
+        assert!(no_script_close.assets.is_empty());
+    }
 }

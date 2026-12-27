@@ -6,8 +6,8 @@
 
 use sloc_config::AppConfig;
 use sloc_core::{
-    AnalysisRun, CoverageDiagnostics, CoverageOutcome, EnvironmentMetadata, LanguageSummary,
-    SummaryTotals, ToolMetadata,
+    AnalysisRun, CoverageDiagnostics, CoverageOutcome, EnvironmentMetadata, LanguageStyleGroup,
+    LanguageSummary, StyleSummary, SummaryTotals, ToolMetadata,
 };
 use sloc_languages::Language;
 use sloc_report::{
@@ -159,6 +159,70 @@ fn ci_dashboard_links_every_artifact() {
     }
     // Clearly separates lexical detections from executed results.
     assert!(html.contains("lexical detections, NOT executed"));
+}
+
+#[test]
+fn ci_summary_includes_style_projection_when_present() {
+    let mut run = make_run();
+    run.style_summary = Some(StyleSummary {
+        files_analyzed: 3,
+        common_indent_style: "Spaces(4)".into(),
+        line80_compliant_pct: 90,
+        line_col_compliant_pct: 88,
+        col_threshold: 100,
+        by_language: vec![LanguageStyleGroup {
+            language_family: "Rust".into(),
+            files_count: 3,
+            dominant_guide: "Rust Official".into(),
+            dominant_score_pct: 95,
+            common_indent_style: "Spaces(4)".into(),
+            guide_avg_scores: vec![("Rust Official".into(), 95)],
+            line80_compliant_pct: 90,
+            line_col_compliant_pct: 88,
+        }],
+    });
+    let s = build_ci_summary(&run);
+    let style = s.style.expect("style projection present");
+    assert_eq!(style.files_analyzed, 3);
+    assert_eq!(style.common_indent_style, "Spaces(4)");
+    assert_eq!(style.line_col_compliant_pct, 88);
+    assert_eq!(style.col_threshold, 100);
+}
+
+#[test]
+fn dashboard_shows_ingestion_warning_when_coverage_unmatched() {
+    // A coverage file was supplied (diagnostics present) but produced no displayed
+    // coverage (found == 0): the dashboard renders the warn card, not the coverage card.
+    let mut run = make_run();
+    run.summary_totals.coverage_lines_found = 0;
+    run.summary_totals.coverage_lines_hit = 0;
+    run.coverage_diagnostics = Some(CoverageDiagnostics {
+        resolved_path: "/tmp/coverage.info".into(),
+        outcome: CoverageOutcome::NoMatch,
+        entries_parsed: 5,
+        files_matched: 0,
+        files_unmatched: 5,
+        detail: String::new(),
+    });
+    let s = build_ci_summary(&run);
+    assert!(
+        s.coverage.is_none(),
+        "found==0 must yield no coverage block"
+    );
+    let html = render_ci_dashboard_html(&run);
+    assert!(html.contains("Ingestion status"));
+    assert!(html.contains("card warn"));
+}
+
+#[test]
+fn dashboard_prompts_for_coverage_file_when_none_supplied() {
+    // No coverage and no diagnostics: the dashboard prompts for --coverage-file.
+    let mut run = make_run();
+    run.summary_totals.coverage_lines_found = 0;
+    run.summary_totals.coverage_lines_hit = 0;
+    run.coverage_diagnostics = None;
+    let html = render_ci_dashboard_html(&run);
+    assert!(html.contains("No coverage file supplied"));
 }
 
 #[test]
