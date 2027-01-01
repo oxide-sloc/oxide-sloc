@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 //
 // Git browser: browse branches/tags/commits of a local or remote repo and
 // trigger scans or ref-to-ref comparisons directly from the web UI.

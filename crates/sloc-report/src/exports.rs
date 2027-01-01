@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 
 //! Machine-readable interchange exports that let oxide-sloc slot into the code-scanning and
 //! line-counting ecosystems other tools already speak:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 
 //! Style-guide analysis for Java, Kotlin, Groovy, and Scala.
 //! Java guides: Google Java, Oracle/Sun, Spring Framework.

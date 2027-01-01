@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 
 static IMG_LOGO_TEXT: &[u8] = include_bytes!("../assets/logo/logo-text.png");
 static IMG_LOGO_SMALL: &[u8] = include_bytes!("../assets/logo/small-logo.png");

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 //
 // "Report a Bug" page (`/report-bug`). Lets a user file a bug against the repository this
 // build came from. Two audiences, one page:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Nima Shafie <nimzshafie@gmail.com>
+// Copyright (C) 2026-2027 Nima Shafie <nimzshafie@gmail.com>
 
 //! Integration tests for the standalone CI bundle (summary payload, CSP externalization, and the
 //! full `write_ci_bundle` artifact set). Runs on every platform, not just the Windows Pester gate.
