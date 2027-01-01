@@ -8,10 +8,10 @@ a plain `git clone` is enough to build and run oxide-sloc with no network.
 
 ## What these are
 
-Prebuilt, relocatable **CPython 3.14.7** builds from
+Prebuilt, relocatable **CPython 3.14.11** builds from
 [astral-sh/python-build-standalone](https://github.com/astral-sh/python-build-standalone),
-release `20260807`, `install_only_stripped` variant (the smallest self-contained
-layout — no build tooling, debug symbols stripped). No installer, no compiler,
+release `20261215`, `install_only_stripped` variant (the smallest self-contained
+layout - no build tooling, debug symbols stripped). No installer, no compiler,
 and no system dependencies are required to use them; extract and run.
 
 ## Platforms
@@ -21,8 +21,8 @@ and no system dependencies are required to use them; extract and run.
 | Windows x64 | `cpython-3.14-windows-x64.tar.gz` | `x86_64-pc-windows-msvc` |
 | Linux x86_64 | `cpython-3.14-linux-x86_64.tar.gz` | `x86_64-unknown-linux-gnu` |
 
-Both archives are under 45 MB (21 MB and 34 MB respectively), so — unlike the
-Rust toolchain and vendor archives — they are **not** split into parts.
+Both archives are under 45 MB (23 MB and 32 MB respectively), so - unlike the
+Rust toolchain and vendor archives - they are **not** split into parts.
 
 `python/checksums.sha256` carries the SHA-256 of each archive; the extractor
 verifies the relevant line before unpacking. Verify manually with:
@@ -52,7 +52,7 @@ caller continues without it.
 Run once on any machine with internet access, then commit the results:
 
 ```bash
-bash ci/jenkins/bundle-python.sh          # defaults: release 20260807, CPython 3.14.7
+bash ci/jenkins/bundle-python.sh          # defaults: release 20261215, CPython 3.14.11
 git add python/
 git commit -m "chore: update bundled Python"
 ```

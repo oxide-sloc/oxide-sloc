@@ -20,8 +20,8 @@
 set -euo pipefail
 
 # ── Parameters (override via environment) ─────────────────────────────────────
-RELEASE="${RELEASE:-20260807}"   # python-build-standalone release tag (date)
-PYVER="${PYVER:-3.14.7}"         # CPython version within that release
+RELEASE="${RELEASE:-20261215}"   # python-build-standalone release tag (date)
+PYVER="${PYVER:-3.14.11}"        # CPython version within that release
 VARIANT="install_only_stripped"  # smallest self-contained layout
 
 # MINOR is used for the committed archive name (e.g. 3.14) - matches the
