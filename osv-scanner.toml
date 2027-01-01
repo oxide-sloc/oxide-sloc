@@ -1,8 +1,8 @@
 # osv-scanner / OpenSSF Scorecard vulnerability suppressions.
 #
 # No active suppressions. RUSTSEC-2026-0187 (lopdf deeply-nested-PDF parser DoS)
-# was previously ignored here because printpdf pinned an old lopdf; printpdf 0.13
-# now pulls lopdf >= 0.47, which carries the >=0.42 fix, so the advisory no longer
+# was previously ignored here because printpdf pinned an old lopdf; printpdf 0.14
+# now pulls lopdf >= 0.48, which carries the >=0.42 fix, so the advisory no longer
 # appears in the dependency tree and the suppression has been removed.
 #
 # Add a new [[IgnoredVulns]] block here only for a genuinely unreachable advisory,

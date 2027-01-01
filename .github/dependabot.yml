@@ -33,8 +33,6 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-patch"]
-      - dependency-name: "printpdf"
-        versions: [">=0.8.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

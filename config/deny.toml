@@ -80,8 +80,8 @@ skip = [
 
 [advisories]
 version = 2
-# Previously-ignored advisories are all resolved - lopdf is >= 0.47 (RUSTSEC-2026-0187
-# patched), anyhow is on a fixed release (RUSTSEC-2026-0190), and printpdf 0.13 no longer
+# Previously-ignored advisories are all resolved - lopdf is >= 0.48 (RUSTSEC-2026-0187
+# patched), anyhow is on a fixed release (RUSTSEC-2026-0190), and printpdf 0.14 no longer
 # pulls the unmaintained ttf-parser (RUSTSEC-2026-0192). Add a scoped ignore here only
 # if a genuinely unreachable advisory surfaces.
 ignore = [
